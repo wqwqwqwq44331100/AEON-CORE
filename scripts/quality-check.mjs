@@ -92,11 +92,14 @@ const scanHtml=html=>{
         if(opening<0)break;
         if(html.startsWith('<!--',opening)){
             const commentEnd=html.indexOf('-->',opening+4);
-            if(commentEnd<0){
+            const bangCommentEnd=html.indexOf('--!>',opening+4);
+            const useBangCommentEnd=bangCommentEnd>=0&&(commentEnd<0||bangCommentEnd<commentEnd);
+            const end=useBangCommentEnd?bangCommentEnd:commentEnd;
+            if(end<0){
                 issues.push('Unclosed HTML comment.');
                 break;
             }
-            cursor=commentEnd+3;
+            cursor=end+(useBangCommentEnd?4:3);
             continue;
         }
         if(html[opening+1]==='!'||html[opening+1]==='?'){
@@ -144,6 +147,8 @@ const scanHtml=html=>{
     }
     return {tags,scripts,issues};
 };
+const htmlRecoveryProbe=scanHtml('<!-- comment ends with bang --!><script>window.probe = true;</script data-probe><div id="after-html-recovery"></div>');
+if(htmlRecoveryProbe.issues.length||htmlRecoveryProbe.scripts.length!==1||!htmlRecoveryProbe.tags.some(tag=>tag.name==='div'&&tag.attributes.id==='after-html-recovery'))errors.push('Browser-compatible HTML comment and raw-text closing-tag parsing is missing.');
 const checkReferences=(file,parsed)=>{
     for(const tag of parsed.tags){
         for(const attribute of ['src','href']){
