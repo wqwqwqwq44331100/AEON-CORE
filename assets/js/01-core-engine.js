@@ -1560,20 +1560,69 @@ const getPhilosophyContext = (domain, subject, id = '') => {
 
 const renderPhilosophyContext = q => {
     const c = q.philosophyContext || getPhilosophyContext(q.domain, q.subjectWord, q.id);
-    return `<div class="philosophy-context-heading"><span>КОНЦЕПТУАЛЬНЫЙ КОНТЕКСТ</span><h2>${escapeHtml(c.name)} • ${escapeHtml(q.subjectWord)}</h2><p>${escapeHtml(c.angle)}</p></div>
-        <div class="philosophy-context-grid">
-            <article class="philosophy-context-card"><span>ПОНЯТИЙНАЯ РАМКА</span><p>${escapeHtml(c.core)}</p></article>
-            <article class="philosophy-context-card"><span>ГЛАВНОЕ НАПРЯЖЕНИЕ</span><p>${escapeHtml(c.tension)}</p></article>
-            <article class="philosophy-context-card"><span>ПРИМЕР ИЗ ОПЫТА</span><p>${escapeHtml(c.example)}</p></article>
-            <article class="philosophy-context-card"><span>СМЫСЛ ВИЗУАЛЬНОГО ОБРАЗА</span><p>${escapeHtml(c.visual)}</p></article>
-        </div>
-        <div class="philosophy-context-footer"><div><span>ВОПРОС ДЛЯ РАЗМЫШЛЕНИЯ</span><p>${escapeHtml(c.question)}</p></div><div><span>ГРАНИЦЫ ИНТЕРПРЕТАЦИИ</span><p>${escapeHtml(c.limit)}</p></div></div>`;
+    if (window.AEON_LANG === 'en') {
+        const topic = String(q.subjectWord || 'this subject');
+        const content = {
+            angle: 'The topic "' + topic + '" is examined through its assumptions, practical consequences, and the perspectives of people affected by it.',
+            core: 'Clarify the meaning of "' + topic + '", define its scope, and separate observations from interpretations before drawing conclusions.',
+            tension: 'A clear explanation can simplify a difficult question, yet it may overlook context, trade-offs, competing interests, or evidence that challenges the initial view.',
+            example: 'As an illustrative example, consider a hypothetical decision related to "' + topic + '". Compare the goals, available information, constraints, and likely consequences for each participant.',
+            visual: 'The ' + (q.archetype || 'procedural geometry') + ' represents relationships and multiple perspectives around "' + topic + '". The composition is a visual interpretation, not evidence for a factual claim.',
+            question: 'Which assumption about "' + topic + '" would be most important to test, and what evidence could change the current interpretation?',
+            limit: 'This conceptual framework is a procedural aid for reflection. It does not verify factual claims or replace current primary sources, specialist evidence, or independent research.'
+        };
+        return '<div class="philosophy-context-heading"><span>CONCEPTUAL CONTEXT</span><h2>' + escapeHtml(q.domain || 'Conceptual analysis') + ' • ' + escapeHtml(topic) + '</h2><p>' + escapeHtml(content.angle) + '</p></div>' +
+        '<div class="philosophy-context-grid">' +
+            '<article class="philosophy-context-card"><span>CONCEPTUAL FRAME</span><p>' + escapeHtml(content.core) + '</p></article>' +
+            '<article class="philosophy-context-card"><span>CENTRAL TENSION</span><p>' + escapeHtml(content.tension) + '</p></article>' +
+            '<article class="philosophy-context-card"><span>ILLUSTRATIVE EXAMPLE</span><p>' + escapeHtml(content.example) + '</p></article>' +
+            '<article class="philosophy-context-card"><span>VISUAL INTERPRETATION</span><p>' + escapeHtml(content.visual) + '</p></article>' +
+        '</div>' +
+        '<div class="philosophy-context-footer"><div><span>QUESTION FOR REFLECTION</span><p>' + escapeHtml(content.question) + '</p></div><div><span>LIMITS OF INTERPRETATION</span><p>' + escapeHtml(content.limit) + '</p></div></div>';
+    }
+    return '<div class="philosophy-context-heading"><span>КОНЦЕПТУАЛЬНЫЙ КОНТЕКСТ</span><h2>' + escapeHtml(c.name) + ' • ' + escapeHtml(q.subjectWord) + '</h2><p>' + escapeHtml(c.angle) + '</p></div>' +
+        '<div class="philosophy-context-grid">' +
+            '<article class="philosophy-context-card"><span>ПОНЯТИЙНАЯ РАМКА</span><p>' + escapeHtml(c.core) + '</p></article>' +
+            '<article class="philosophy-context-card"><span>ГЛАВНОЕ НАПРЯЖЕНИЕ</span><p>' + escapeHtml(c.tension) + '</p></article>' +
+            '<article class="philosophy-context-card"><span>ПРИМЕР ИЗ ОПЫТА</span><p>' + escapeHtml(c.example) + '</p></article>' +
+            '<article class="philosophy-context-card"><span>СМЫСЛ ВИЗУАЛЬНОГО ОБРАЗА</span><p>' + escapeHtml(c.visual) + '</p></article>' +
+        '</div>' +
+        '<div class="philosophy-context-footer"><div><span>ВОПРОС ДЛЯ РАЗМЫШЛЕНИЯ</span><p>' + escapeHtml(c.question) + '</p></div><div><span>ГРАНИЦЫ ИНТЕРПРЕТАЦИИ</span><p>' + escapeHtml(c.limit) + '</p></div></div>';
 };
 
 const philosophyContextPlainText = q => {
     const c = q.philosophyContext || getPhilosophyContext(q.domain, q.subjectWord, q.id);
-    return `КОНЦЕПТУАЛЬНЫЙ КОНТЕКСТ • ${c.name}\n${c.angle}\nПонятийная рамка: ${c.core}\nГлавное напряжение: ${c.tension}\nПример: ${c.example}\nВизуальный образ: ${c.visual}\nВопрос: ${c.question}\nГраницы интерпретации: ${c.limit}`;
+    if (window.AEON_LANG === 'en') {
+        const topic = String(q.subjectWord || 'this subject');
+        return [
+            'CONCEPTUAL CONTEXT • ' + (q.domain || 'Conceptual analysis'),
+            'The topic "' + topic + '" is examined through its assumptions, practical consequences, and the perspectives of people affected by it.',
+            '',
+            'CONCEPTUAL FRAME: Clarify the meaning of "' + topic + '", define its scope, and separate observations from interpretations before drawing conclusions.',
+            '',
+            'CENTRAL TENSION: A clear explanation can simplify a difficult question, yet it may overlook context, trade-offs, competing interests, or evidence that challenges the initial view.',
+            '',
+            'ILLUSTRATIVE EXAMPLE: Consider a hypothetical decision related to "' + topic + '". Compare goals, available information, constraints, and likely consequences for each participant.',
+            '',
+            'VISUAL INTERPRETATION: The ' + (q.archetype || 'procedural geometry') + ' represents relationships and multiple perspectives around "' + topic + '". The composition is a visual interpretation, not evidence for a factual claim.',
+            '',
+            'QUESTION FOR REFLECTION: Which assumption about "' + topic + '" would be most important to test, and what evidence could change the current interpretation?',
+            '',
+            'LIMITS OF INTERPRETATION: This conceptual framework is a procedural aid for reflection. It does not verify factual claims or replace current primary sources, specialist evidence, or independent research.'
+        ].join('\n');
+    }
+    return [
+        'КОНЦЕПТУАЛЬНЫЙ КОНТЕКСТ • ' + c.name,
+        c.angle,
+        'Понятийная рамка: ' + c.core,
+        'Главное напряжение: ' + c.tension,
+        'Пример: ' + c.example,
+        'Визуальный образ: ' + c.visual,
+        'Вопрос: ' + c.question,
+        'Границы интерпретации: ' + c.limit
+    ].join('\n');
 };
+
 
 const buildData = (id) => {
     if (window.AEON_LANG === 'en') {

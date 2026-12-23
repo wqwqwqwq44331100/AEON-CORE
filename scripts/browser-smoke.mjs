@@ -187,6 +187,9 @@ try{
     assert.ok((await englishPage.locator('#studio-output-status').textContent()).trim().startsWith('READY • ')&&(await englishPage.locator('#studio-output-status').textContent()).trim().endsWith(' CHARACTERS'));
     assert.ok((await englishPage.locator('.domain-pill').textContent()).trim().length>0);
     assert.ok((await englishPage.locator('.quote-author').textContent()).includes('School:'));
+    const generatedEnglish=await englishPage.locator('#studio-output').inputValue();
+    assert.ok(!/[А-Яа-яЁё]/.test(generatedEnglish));
+    assert.ok((await englishPage.locator('#philosophy-context').innerText()).includes('CONCEPTUAL CONTEXT'));
     assert.ok(await englishPage.locator('#music-next-track').count());
     assert.equal(await englishPage.locator('#music-next-track').getAttribute('title'),'Create next composition');
     await englishPage.locator('#music-volume').evaluate(element=>{
