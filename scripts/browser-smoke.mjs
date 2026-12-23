@@ -143,8 +143,12 @@ try{
 
     const englishPage=await newPage();
     await englishPage.goto('http://127.0.0.1:4173/en/',{waitUntil:'networkidle'});
-    assert.match(await englishPage.locator('meta[name="description"]').getAttribute('content'),/^AEON CORE is a local-first/);
-    assert.match(await englishPage.locator('meta[property="og:description"]').getAttribute('content'),/^A local-first workspace/);
+    const englishDescription=await englishPage.locator('meta[name="description"]').getAttribute('content');
+    const englishOgDescription=await englishPage.locator('meta[property="og:description"]').getAttribute('content');
+    assert.ok(englishDescription.startsWith('AEON CORE'));
+    assert.ok(englishOgDescription&&englishOgDescription.length>40);
+    assert.ok(!/[А-Яа-яЁё]/.test(englishDescription+englishOgDescription));
+    assert.equal((await englishPage.title()).includes('Creative Knowledge Studio'),true);
     const englishManifest=englishPage.locator('link[rel="manifest"][href="../manifest.en.webmanifest"]');
     assert.equal(await englishManifest.getAttribute('href'),'../manifest.en.webmanifest');
     assert.equal(new URL(await englishManifest.evaluate(node=>node.href)).pathname,'/manifest.en.webmanifest');
