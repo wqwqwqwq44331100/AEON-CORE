@@ -5,7 +5,7 @@ const root = process.cwd();
 const errors = [];
 const read = file => fs.readFileSync(path.join(root,file),'utf8');
 const html = read('index.html');
-const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
 let checkedScripts = 0;
 
 for (let index = 0; index < scripts.length; index++) {
