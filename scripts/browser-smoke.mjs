@@ -150,6 +150,8 @@ try{
     assert.equal(await englishPage.evaluate(()=>window.AEON_LANG),'en');
     assert.equal(await englishPage.locator('#aeon-language-switcher').getAttribute('aria-label'),'Site language');
     assert.equal(await englishPage.locator('#aeon-generation-context-title').textContent(),'EXTENDED GENERATION CONTEXT');
+    await englishPage.locator('#aeon-generation-context > summary').click();
+    assert.equal(await englishPage.locator('#aeon-generation-context').evaluate(node=>node.open),true);
     assert.equal((await englishPage.locator('#studio .studio-title').textContent()).trim(),'Universal Knowledge Studio');
     assert.equal((await englishPage.locator('label[for="studio-topic"]').textContent()).trim(),'TOPIC, QUESTION OR TASK');
     assert.equal((await englishPage.locator('#studio-generate').textContent()).trim(),'CREATE CONTENT AND VISUAL');

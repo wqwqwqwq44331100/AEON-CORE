@@ -263,6 +263,7 @@ if(!read('sw.js').includes("BASE_PATH + 'assets/js/25-generation-context.js'"))e
 if(!read('assets/css/site.css').includes('.aeon-generation-context'))errors.push('Extended generation context styles are missing.');
 if(!read('assets/js/21-language.js').includes('FILE IS PROCESSED LOCALLY'))errors.push('English file-processing notice translation is missing.');
 for(const page of pages)if(read(page).includes('AEON CORE • v7.0')||read(page).includes('CORE_SYS • v7.0'))errors.push(page+': legacy site version label remains.');
+for(const page of pages)if(read(page).includes('aeon-language-switcher-v3'))errors.push(page+': old versioned language script id remains.');
 if(read('assets/js/21-language.js').includes('aeon-v3-mark')||read('assets/js/21-language.js').includes('aeon-language-switcher-v3'))errors.push('Legacy visible version badge or versioned language-switcher ID remains.');
 if(read('assets/css/site.css').includes('.aeon-v3-mark')||read('assets/css/site.css').includes('aeon-language-switcher-v3'))errors.push('Legacy visible version styling remains.');
 if(!read('assets/js/11-interface-plus.js').includes("window.AEON_LANG === 'en' ? 'en-US' : 'ru-RU'"))errors.push('Speech synthesis language does not follow the selected language.');
