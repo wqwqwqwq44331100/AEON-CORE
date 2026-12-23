@@ -183,7 +183,8 @@ for(const page of pages){
     if(!parsed.tags.some(tag=>tag.name==='link'&&tag.attributes.rel==='manifest'&&tag.attributes.href===expectedManifest))errors.push(page+': language-specific web manifest is missing.');
     if(parsed.tags.some(tag=>tag.name==='style'))errors.push(page+': inline style blocks remain.');
     if(parsed.issues.length)for(const issue of parsed.issues)errors.push(page+': '+issue);
-    if(parsed.scripts.length!==jsFiles.length)errors.push(page+': expected '+jsFiles.length+' script elements, found '+parsed.scripts.length+'.');
+    const externalScripts=parsed.scripts.filter(script=>typeof script.attributes.src==='string');
+    if(externalScripts.length!==jsFiles.length)errors.push(page+': expected '+jsFiles.length+' external JavaScript files, found '+externalScripts.length+'.');
     for(const script of parsed.scripts){
         if(!Object.hasOwn(script.attributes,'src')){
             const type=String(script.attributes.type||'').trim().toLowerCase();
