@@ -7,58 +7,233 @@ const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const exists=file=>fs.existsSync(path.join(root,file));
 const jsFiles=["01-core-engine.js","02-studio-engine.js","03-copyright-data.js","04-audio-engine.js","05-core-renderer.js","06-navigation.js","07-reading-tools.js","08-launch-controller.js","09-core-depth.js","10-local-profile.js","11-interface-plus.js","12-workspace-tabs.js","13-workbench-tools.js","14-studio-presets.js","15-site-policy.js","16-profile-transfer.js","17-command-tools.js","18-command-shortcuts.js","19-toolbox.js","20-service-worker.js","21-language.js","22-text-comparison.js","23-sha256-checker.js"];
 const pages=['ru/index.html','en/index.html'];
+const rawTextTags=new Set(['script','style','textarea','title','xmp','iframe','noembed','noframes','noscript']);
 let checkedScripts=0;
 let checkedIds=0;
 let checkedReferences=0;
 
-const checkReferences=(file,html)=>{
-    const refs=[...html.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)].map(match=>match[1]);
-    for(const reference of new Set(refs)){
-        if(!reference||/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(reference))continue;
-        let clean;
-        try{clean=decodeURIComponent(reference.split(/[?#]/,1)[0]);}
-        catch{errors.push('Invalid local URL in '+file+': '+reference);continue;}
-        const target=path.resolve(root,path.dirname(file),clean);
-        if(!target.startsWith(root+path.sep)&&target!==root)errors.push('Local reference escapes repository in '+file+': '+reference);
-        else if(!fs.existsSync(target))errors.push('Missing local reference in '+file+': '+reference);
-        else checkedReferences++;
+const isSpace=char=>char===' '||char==='\t'||char==='\n'||char==='\r'||char==='\f';
+const isNameChar=char=>{
+    if(!char)return false;
+    const code=char.charCodeAt(0);
+    return (code>=48&&code<=57)||(code>=65&&code<=90)||(code>=97&&code<=122)||char===':'||char==='-'||char==='_';
+};
+const findTagEnd=(html,start)=>{
+    let quote='';
+    for(let index=start+1;index<html.length;index++){
+        const char=html[index];
+        if(quote){
+            if(char===quote)quote='';
+        }else if(char==='"'||char==="'"){
+            quote=char;
+        }else if(char==='>'){
+            return index;
+        }
+    }
+    return -1;
+};
+const parseAttributes=(html,start,end)=>{
+    const attributes=Object.create(null);
+    let index=start;
+    while(index<end){
+        while(index<end&&(isSpace(html[index])||html[index]==='/'))index++;
+        if(index>=end)break;
+        const nameStart=index;
+        while(index<end&&!isSpace(html[index])&&html[index]!=='='&&html[index]!=='/'&&html[index]!=='>')index++;
+        if(index===nameStart){
+            index++;
+            continue;
+        }
+        const name=html.slice(nameStart,index).toLowerCase();
+        while(index<end&&isSpace(html[index]))index++;
+        let value=true;
+        if(html[index]==='='){
+            index++;
+            while(index<end&&isSpace(html[index]))index++;
+            if(html[index]==='"'||html[index]==="'"){
+                const quote=html[index++];
+                const valueStart=index;
+                while(index<end&&html[index]!==quote)index++;
+                value=html.slice(valueStart,index);
+                if(index<end)index++;
+            }else{
+                const valueStart=index;
+                while(index<end&&!isSpace(html[index])&&html[index]!=='>')index++;
+                value=html.slice(valueStart,index);
+            }
+        }
+        if(!Object.hasOwn(attributes,name))attributes[name]=value;
+    }
+    return attributes;
+};
+const findRawTextClose=(html,lowerHtml,start,name)=>{
+    const marker='</'+name;
+    let cursor=start;
+    while(cursor<html.length){
+        const candidate=lowerHtml.indexOf(marker,cursor);
+        if(candidate<0)return null;
+        const boundary=html[candidate+marker.length];
+        if(boundary==='>'||boundary==='/'||isSpace(boundary)){
+            const end=findTagEnd(html,candidate+1);
+            if(end>=0)return {start:candidate,end};
+        }
+        cursor=candidate+marker.length;
+    }
+    return null;
+};
+const scanHtml=html=>{
+    const lowerHtml=html.toLowerCase();
+    const tags=[];
+    const scripts=[];
+    const issues=[];
+    let cursor=0;
+    while(cursor<html.length){
+        const opening=html.indexOf('<',cursor);
+        if(opening<0)break;
+        if(html.startsWith('<!--',opening)){
+            const commentEnd=html.indexOf('-->',opening+4);
+            if(commentEnd<0){
+                issues.push('Unclosed HTML comment.');
+                break;
+            }
+            cursor=commentEnd+3;
+            continue;
+        }
+        if(html[opening+1]==='!'||html[opening+1]==='?'){
+            const declarationEnd=findTagEnd(html,opening);
+            if(declarationEnd<0){
+                issues.push('Unclosed HTML declaration.');
+                break;
+            }
+            cursor=declarationEnd+1;
+            continue;
+        }
+        let nameStart=opening+1;
+        if(html[nameStart]==='/')nameStart++;
+        let nameEnd=nameStart;
+        while(nameEnd<html.length&&isNameChar(html[nameEnd]))nameEnd++;
+        if(nameEnd===nameStart){
+            cursor=opening+1;
+            continue;
+        }
+        const closing=html[opening+1]==='/';
+        const name=html.slice(nameStart,nameEnd).toLowerCase();
+        const tagEnd=findTagEnd(html,opening);
+        if(tagEnd<0){
+            issues.push('Unclosed HTML tag: '+name+'.');
+            break;
+        }
+        if(closing){
+            cursor=tagEnd+1;
+            continue;
+        }
+        const attributes=parseAttributes(html,nameEnd,tagEnd);
+        tags.push({name,attributes});
+        if(rawTextTags.has(name)){
+            const contentStart=tagEnd+1;
+            const close=findRawTextClose(html,lowerHtml,contentStart,name);
+            if(!close){
+                issues.push('Unclosed raw-text element: '+name+'.');
+                break;
+            }
+            if(name==='script')scripts.push({attributes,source:html.slice(contentStart,close.start)});
+            cursor=close.end+1;
+        }else{
+            cursor=tagEnd+1;
+        }
+    }
+    return {tags,scripts,issues};
+};
+const checkReferences=(file,parsed)=>{
+    for(const tag of parsed.tags){
+        for(const attribute of ['src','href']){
+            const reference=tag.attributes[attribute];
+            if(typeof reference!=='string'||!reference)continue;
+            const colon=reference.indexOf(':');
+            const slash=reference.indexOf('/');
+            if(reference.startsWith('//')||reference.startsWith('#')||(colon>=0&&(slash<0||colon<slash)))continue;
+            let clean=reference;
+            for(const delimiter of ['?','#']){
+                const position=clean.indexOf(delimiter);
+                if(position>=0)clean=clean.slice(0,position);
+            }
+            try{
+                clean=decodeURIComponent(clean);
+            }catch{
+                errors.push('Invalid local URL in '+file+': '+reference);
+                continue;
+            }
+            const target=path.resolve(root,path.dirname(file),clean);
+            if(!target.startsWith(root+path.sep)&&target!==root)errors.push('Local reference escapes repository in '+file+': '+reference);
+            else if(!fs.existsSync(target))errors.push('Missing local reference in '+file+': '+reference);
+            else checkedReferences++;
+        }
     }
 };
 
 for(const page of pages){
     const html=read(page);
+    const parsed=scanHtml(html);
     const locale=page.startsWith('en/')?'en':'ru';
     if(!html.startsWith('<!DOCTYPE html>'))errors.push(page+': doctype is missing.');
-    if(!html.includes('<html lang="'+locale+'">'))errors.push(page+': language declaration is incorrect.');
-    if(!html.includes('<link rel="stylesheet" href="../assets/css/site.css">'))errors.push(page+': external stylesheet is missing.');
-    if(html.includes('<style'))errors.push(page+': inline style blocks remain.');
-    if(html.split('<script').slice(1).some(tag=>!tag.slice(0,tag.indexOf('>')).includes('src=')))errors.push(page+': inline JavaScript remains.');
-    if(html.split('<script').length-1!==jsFiles.length)errors.push(page+': wrong number of external script tags.');
-    for(const name of jsFiles)if(!html.includes('src="../assets/js/'+name+'"'))errors.push(page+': missing script '+name+'.');
-    const ids=[...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match=>match[1]).filter(id=>!id.includes(String.fromCharCode(36)));
+    const rootTag=parsed.tags.find(tag=>tag.name==='html');
+    if(!rootTag||rootTag.attributes.lang!==locale)errors.push(page+': language declaration is incorrect.');
+    if(!parsed.tags.some(tag=>tag.name==='link'&&tag.attributes.rel==='stylesheet'&&tag.attributes.href==='../assets/css/site.css'))errors.push(page+': external stylesheet is missing.');
+    if(parsed.tags.some(tag=>tag.name==='style'))errors.push(page+': inline style blocks remain.');
+    if(parsed.issues.length)for(const issue of parsed.issues)errors.push(page+': '+issue);
+    if(parsed.scripts.length!==jsFiles.length)errors.push(page+': expected '+jsFiles.length+' script elements, found '+parsed.scripts.length+'.');
+    for(const script of parsed.scripts){
+        if(!Object.hasOwn(script.attributes,'src')){
+            const type=String(script.attributes.type||'').trim().toLowerCase();
+            if(type==='application/json'||type==='application/ld+json')continue;
+            try{
+                new Function(script.source);
+                checkedScripts++;
+            }catch(error){
+                errors.push(page+': inline JavaScript: '+error.message);
+            }
+        }
+    }
+    for(const name of jsFiles){
+        if(!parsed.scripts.some(script=>script.attributes.src==='../assets/js/'+name))errors.push(page+': missing script '+name+'.');
+    }
+    const ids=parsed.tags.map(tag=>tag.attributes.id).filter(value=>typeof value==='string'&&!value.includes(String.fromCharCode(36)));
     const duplicates=[...new Set(ids.filter((id,index)=>ids.indexOf(id)!==index))];
     if(duplicates.length)errors.push(page+': duplicate IDs: '+duplicates.join(', '));
     checkedIds+=ids.length;
-    checkReferences(page,html);
+    checkReferences(page,parsed);
 }
 
 const gateway=read('index.html');
-if(!gateway.includes('href="./ru/"')||!gateway.includes('href="./en/"'))errors.push('Language gateway must link to both language versions.');
-if(gateway.includes('<style')||gateway.includes('<script'))errors.push('Root language gateway must use external assets.');
-checkReferences('index.html',gateway);
+const gatewayParsed=scanHtml(gateway);
+if(!gatewayParsed.tags.some(tag=>tag.name==='a'&&tag.attributes.href==='./ru/'))errors.push('Language gateway must link to the Russian page.');
+if(!gatewayParsed.tags.some(tag=>tag.name==='a'&&tag.attributes.href==='./en/'))errors.push('Language gateway must link to the English page.');
+if(gatewayParsed.tags.some(tag=>tag.name==='style'||tag.name==='script'))errors.push('Root language gateway must use external assets.');
+if(gatewayParsed.issues.length)for(const issue of gatewayParsed.issues)errors.push('index.html: '+issue);
+checkReferences('index.html',gatewayParsed);
 
 const css=read('assets/css/site.css');
 if(!css.includes('min-height: 116px')||!css.includes('flex-wrap: nowrap'))errors.push('Stable desktop header layout is missing.');
 if(!css.includes('.locale-gateway__main'))errors.push('Language gateway styles are missing.');
 
 for(const file of jsFiles){
-    try{new Function(read('assets/js/'+file));checkedScripts++;}
-    catch(error){errors.push(file+': '+error.message);}
+    try{
+        new Function(read('assets/js/'+file));
+        checkedScripts++;
+    }catch(error){
+        errors.push(file+': '+error.message);
+    }
 }
-try{new Function(read('sw.js'));}
-catch(error){errors.push('sw.js: '+error.message);}
-try{JSON.parse(read('manifest.webmanifest'));}
-catch(error){errors.push('manifest.webmanifest: '+error.message);}
+try{
+    new Function(read('sw.js'));
+}catch(error){
+    errors.push('sw.js: '+error.message);
+}
+try{
+    JSON.parse(read('manifest.webmanifest'));
+}catch(error){
+    errors.push('manifest.webmanifest: '+error.message);
+}
 
 const language=read('assets/js/21-language.js');
 if(!language.includes("document.documentElement.lang === 'en' ? 'en' : 'ru'"))errors.push('Separate fixed language pages are missing.');
@@ -78,7 +253,8 @@ if(errors.length){
     process.exitCode=1;
 }else{
     console.log('Quality checks passed.');
-    console.log('External JavaScript files: '+checkedScripts);
+    console.log('External JavaScript files: '+jsFiles.length);
+    console.log('Syntax-checked inline scripts: '+checkedScripts);
     console.log('HTML IDs: '+checkedIds);
     console.log('Local references: '+checkedReferences);
 }
