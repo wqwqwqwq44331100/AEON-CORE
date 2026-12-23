@@ -113,3 +113,7 @@ Do not use the application as the sole storage location for critical secrets, cr
 Security testing must be limited to the application and data that the researcher is authorized to test. Do not access, modify, or delete another person's data; do not disrupt GitHub Pages or GitHub Actions; and do not perform denial-of-service, phishing, or social-engineering tests.
 
 Please avoid public disclosure until the issue has been assessed and a coordinated disclosure plan has been agreed.
+
+## Project license
+
+The original AEON CORE source code, interface, design, documentation, and project assets are covered by the custom [AEON CORE Personal & Non-Commercial Project License](LICENSE). The license permits private non-commercial use and local evaluation; it does not grant commercial use, public redistribution, or rehosting rights. Third-party components remain governed by their own licenses. A Russian translation is available in [LICENSE.ru.md](LICENSE.ru.md).

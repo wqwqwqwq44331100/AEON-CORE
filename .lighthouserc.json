@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "numberOfRuns": 2,
+      "numberOfRuns": 3,
       "settings": {
         "preset": "desktop"
       }
@@ -45,7 +45,7 @@
           }
         ],
         "cumulative-layout-shift": [
-          "warn",
+          "error",
           {
             "maxNumericValue": 0.15
           }

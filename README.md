@@ -8,6 +8,8 @@ AEON CORE is a local-first, browser-based workspace for philosophical idea gener
 
 **Security policy:** [English](SECURITY.md) | [Русский](SECURITY.ru.md)
 
+**License:** [English](LICENSE) | [Русский](LICENSE.ru.md)
+
 The application is a static client-side project. Its generators use templates, seeded procedural logic, Canvas, and browser APIs. It is not a hosted AI model, chatbot, research engine, or fact-checking service.
 
 ## Product areas
@@ -209,6 +211,10 @@ CodeQL and Lighthouse produce reports that help identify issues. They do not rew
 - Browser storage can be cleared or become unavailable. Backups must be created and retained separately.
 - The security mechanisms are client-side controls, not a certified security product or an independent security audit.
 
-## Licensing and third-party material
+## License and third-party material
 
-No repository-level `LICENSE` file is currently published. The absence of a license does not grant permission to redistribute or reuse the source code or project materials. Rights in third-party components and materials remain with their respective owners.
+AEON CORE original project materials are covered by the custom [AEON CORE Personal & Non-Commercial Project License](LICENSE). A Russian translation is available in [LICENSE.ru.md](LICENSE.ru.md).
+
+The license permits private, personal, non-commercial use and local evaluation. It does not grant commercial-use, public redistribution, rehosting, or publication rights for the original or modified project. AEON CORE is not distributed under MIT, GPL, or an OSI-approved open-source license.
+
+Third-party components and materials remain subject to their respective licenses. User-provided content is not transferred to the project rights holders. The legal status of generated results depends on applicable law and the user's creative contribution.

@@ -90,6 +90,15 @@ if (html.includes('<a onclick="openModal(')) errors.push('Modal actions in the f
 if (!html.includes('rel="manifest"')) errors.push('Web app manifest link was not found.');
 if (!fs.existsSync(path.join(root,'README.ru.md'))) errors.push('Russian README is missing.');
 if (!fs.existsSync(path.join(root,'SECURITY.ru.md'))) errors.push('Russian security policy is missing.');
+if (!fs.existsSync(path.join(root,'LICENSE'))) errors.push('Project license is missing.');
+if (!fs.existsSync(path.join(root,'LICENSE.ru.md'))) errors.push('Russian project license is missing.');
+if (!html.includes('id="aeon-license-link"')) errors.push('Project license link is missing from the website footer.');
+if (!html.includes("licenseLink.href = language === 'en' ? 'LICENSE' : 'LICENSE.ru.md'")) errors.push('Project license link does not follow the selected language.');
+if (!html.includes('id="aeon-stable-header-layout"')) errors.push('Stable responsive header layout is missing.');
+const stableHeaderStart = html.indexOf('<style id="aeon-stable-header-layout">');
+const stableHeaderEnd = html.indexOf('</style>',stableHeaderStart);
+const stableHeader = stableHeaderStart >= 0 && stableHeaderEnd > stableHeaderStart ? html.slice(stableHeaderStart,stableHeaderEnd) : '';
+if (!stableHeader.includes('flex-wrap: nowrap') || !stableHeader.includes('min-height: 116px')) errors.push('Desktop header layout must reserve a stable single-row height.');
 
 if (errors.length) {
     for (const error of errors) console.error('FAIL ' + error);
