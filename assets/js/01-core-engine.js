@@ -2148,6 +2148,7 @@ window.generateNew = () => {
     hist.push(n);
     pos++;
     location.hash = n;
+    if (!currentBlock) draw();
 };
 
 window.goBack = () => {

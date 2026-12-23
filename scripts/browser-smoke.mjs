@@ -192,11 +192,13 @@ try{
     assert.equal(await englishPage.locator('#aeon-generation-stakeholders').isChecked(),true);
     assert.equal(await englishPage.locator('#aeon-generation-evidence').isChecked(),true);
     await englishPage.locator('#studio-topic').fill('Ethics of automated decision systems');
+    const contextPreview=await englishPage.evaluate(()=>window.AEON_BUILD_CONTEXT('Ethics of automated decision systems','ethics',1));
+    assert.ok(contextPreview.includes('CONTEXT AND SCOPE')&&contextPreview.includes('EXECUTIVE SUMMARY')&&contextPreview.includes('STAKEHOLDER PERSPECTIVES')&&contextPreview.includes('EVIDENCE VERIFICATION PLAN')&&contextPreview.includes('MINI GLOSSARY')&&contextPreview.includes('ILLUSTRATIVE EXAMPLE')&&contextPreview.includes('PRACTICAL ACTION PLAN'));
+    await englishPage.evaluate(()=>{currentBlock=null;});
     await englishPage.locator('#studio-generate').click();
-    await englishPage.waitForFunction(()=>{
-        const value=document.getElementById('studio-output')?.value||'';
-        return value.includes('CONTEXT AND SCOPE')&&value.includes('EXECUTIVE SUMMARY')&&value.includes('STAKEHOLDER PERSPECTIVES')&&value.includes('EVIDENCE VERIFICATION PLAN')&&value.includes('MINI GLOSSARY')&&value.includes('ILLUSTRATIVE EXAMPLE')&&value.includes('PRACTICAL ACTION PLAN');
-    },{timeout:15000});
+    await englishPage.waitForFunction(()=>Boolean(document.getElementById('studio-output')?.value.trim()),{timeout:10000});
+    const generatedPreview=await englishPage.locator('#studio-output').inputValue();
+    for(const heading of ['CONTEXT AND SCOPE','EXECUTIVE SUMMARY','STAKEHOLDER PERSPECTIVES','EVIDENCE VERIFICATION PLAN','MINI GLOSSARY','ILLUSTRATIVE EXAMPLE','PRACTICAL ACTION PLAN'])assert.ok(generatedPreview.includes(heading),'Missing generated section: '+heading+'; output: '+generatedPreview.slice(0,1200));
     assert.ok((await englishPage.locator('#studio-output-status').textContent()).trim().startsWith('READY • ')&&(await englishPage.locator('#studio-output-status').textContent()).trim().endsWith(' CHARACTERS'));
     assert.ok((await englishPage.locator('.domain-pill').textContent()).trim().length>0);
     assert.ok((await englishPage.locator('.quote-author').textContent()).includes('School:'));

@@ -262,6 +262,8 @@ if(!read('assets/js/26-local-customization.js').includes('AEON_CORE_PORTABLE_PRO
 if(!read('assets/js/27-prompt-library.js').includes('IDEA AND QUESTION LIBRARY'))errors.push('Topic and question library is missing.');
 for(const page of pages)if(!read(page).includes('25-generation-context.js'))errors.push(page+': extended generation context script is not loaded.');
 if(!read('assets/js/05-core-renderer.js').includes('window.AEON_BUILD_CONTEXT'))errors.push('Core generator is not connected to the extended context module.');
+if(!read('assets/js/01-core-engine.js').includes('if (!currentBlock) draw();'))errors.push('Core generator does not initialize a missing current block synchronously.');
+if(!read('assets/js/05-core-renderer.js').includes('window.AEON_GENERATE_STUDIO = renderWithFormat'))errors.push('Studio generator entry point is missing.');
 if(!read('assets/js/02-studio-engine.js').includes('window.AEON_BUILD_CONTEXT(topic, key, studio.variation)'))errors.push('Studio generator is not connected to the extended context module.');
 if(!read('assets/js/02-studio-engine.js').includes('READY • ${q.text.length} CHARACTERS')||!read('assets/js/02-studio-engine.js').includes('CONTEMPLATIVE PHILOSOPHY'))errors.push('English Studio status labels are missing.');
 if(!read('assets/js/01-core-engine.js').includes('CONCEPTUAL CONTEXT')||!read('assets/js/01-core-engine.js').includes('LIMITS OF INTERPRETATION'))errors.push('English conceptual context labels are missing.');
