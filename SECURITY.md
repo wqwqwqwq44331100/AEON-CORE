@@ -1,5 +1,7 @@
 # Security Policy
 
+[Русский](SECURITY.ru.md) | **English**
+
 ## Supported version
 
 Security fixes are applied to the current application source on the `main` branch and the corresponding GitHub Pages deployment:
