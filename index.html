@@ -8531,5 +8531,39 @@ if (typeof legalData !== 'undefined') {
 })();
 </script>
 
+<style>
+#aeon-shortcuts-open{cursor:pointer;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px;padding:8px 12px;font:inherit}
+#aeon-shortcuts-dialog{background:#10151d;color:#f2f4f8;border:1px solid #53616e;border-radius:16px;padding:24px;width:min(420px,90vw);max-height:85vh;overflow:auto;position:fixed;inset:0;margin:auto;z-index:10000}
+#aeon-shortcuts-dialog::backdrop{background:rgba(0,0,0,.7)}
+#aeon-shortcuts-dialog h2{font-size:20px;margin:0 0 16px}
+#aeon-shortcuts-dialog ul{list-style:none;padding:0;margin:0 0 16px}
+#aeon-shortcuts-dialog li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid #35404b}
+#aeon-shortcuts-dialog button{cursor:pointer;color:inherit;background:transparent;border:1px solid #53616e;border-radius:8px;padding:8px 14px;font:inherit}
+</style>
+<script>
+(() => {
+    const trigger = document.getElementById('aeon-command-trigger');
+    if (!trigger || document.getElementById('aeon-shortcuts-open')) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'aeon-shortcuts-open';
+    button.textContent = 'Клавиши';
+    button.setAttribute('aria-haspopup','dialog');
+    trigger.insertAdjacentElement('afterend',button);
+    const dialog = document.createElement('dialog');
+    dialog.id = 'aeon-shortcuts-dialog';
+    dialog.setAttribute('aria-labelledby','aeon-shortcuts-title');
+    dialog.innerHTML = '<h2 id="aeon-shortcuts-title">Горячие клавиши</h2><ul><li><span>Палитра команд</span><kbd>Ctrl / ⌘ + K</kbd></li><li><span>Следующий синтез</span><kbd>→ / Пробел</kbd></li><li><span>Предыдущий блок</span><kbd>←</kbd></li><li><span>Дзен-режим</span><kbd>Z</kbd></li><li><span>Сохранить блок</span><kbd>S</kbd></li><li><span>Скопировать ссылку</span><kbd>L</kbd></li><li><span>Закрыть окно</span><kbd>Esc</kbd></li></ul><button type="button" id="aeon-shortcuts-close">Закрыть</button>';
+    document.body.appendChild(dialog);
+    button.addEventListener('click',() => dialog.showModal());
+    dialog.querySelector('button').addEventListener('click',() => dialog.close());
+    dialog.addEventListener('click',event => {
+        if (event.target === dialog) {
+            const rect = dialog.getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+        }
+    });
+})();
+</script>
 </body>
 </html>
