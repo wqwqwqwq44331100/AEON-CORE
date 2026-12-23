@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "AEON CORE",
+  "short_name": "AEON CORE",
+  "description": "Локальная студия смыслов, генерации, заметок и работы с текстом.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050507",
+  "theme_color": "#050507",
+  "categories": [
+    "productivity",
+    "education",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
