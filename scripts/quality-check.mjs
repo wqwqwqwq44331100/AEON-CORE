@@ -279,6 +279,8 @@ if(!read('assets/js/14-studio-presets.js').includes('Create articles, essays, le
 if(!read('sw.js').includes("BASE_PATH + 'assets/js/25-generation-context.js'"))errors.push('Extended generation context is missing from the offline cache.');
 for(const asset of ['26-local-customization.js','27-prompt-library.js'])if(!read('sw.js').includes("BASE_PATH + 'assets/js/"+asset+"'"))errors.push(asset+' is missing from the offline cache.');
 for(const page of pages)for(const asset of ['26-local-customization.js','27-prompt-library.js'])if(!read(page).includes(asset))errors.push(page+': '+asset+' is not loaded.');
+for(const page of pages)if(!read(page).includes('id="aeon-prompt-library-runtime"')||read(page).includes('<script id="aeon-prompt-library"'))errors.push(page+': prompt library script and generated panel IDs must remain distinct.');
+if(!read('assets/js/27-prompt-library.js').includes("document.querySelector('details#aeon-prompt-library')"))errors.push('Prompt library must detect an existing details panel without matching its own script element.');
 if(!read('assets/css/site.css').includes('.aeon-custom-grid')||!read('assets/css/site.css').includes('.aeon-prompt-library-results'))errors.push('Customization and prompt library styles are missing.');
 if(!read('assets/css/site.css').includes('.aeon-generation-context'))errors.push('Extended generation context styles are missing.');
 if(!read('assets/js/21-language.js').includes('FILE IS PROCESSED LOCALLY'))errors.push('English file-processing notice translation is missing.');

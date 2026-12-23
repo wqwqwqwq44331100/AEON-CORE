@@ -1,7 +1,7 @@
 (() => {
     const controls=document.querySelector('#studio .studio-controls');
     const topic=document.getElementById('studio-topic');
-    if(!controls||!topic||document.getElementById('aeon-prompt-library'))return;
+    if(!controls||!topic||document.querySelector('details#aeon-prompt-library'))return;
 
     const data=[
         ['technology','technology','technology','How should AI systems explain the decisions they make?','Как системы ИИ должны объяснять принимаемые решения?'],
