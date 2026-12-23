@@ -1,36 +1,192 @@
 # AEON CORE
 
-AEON CORE is a browser-based creative workspace for idea generation, procedural visuals, text editing, personal notes, and local archives.
+AEON CORE is a local-first, browser-based workspace for philosophical idea generation, structured writing, procedural visual art, synthesized ambient audio, reading, and personal archiving.
 
-## Version 3
+**Live application:** https://wqwqwqwq44331100.github.io/AEON-CORE/
 
-Live website: https://wqwqwqwq44331100.github.io/AEON-CORE/
+The application is a static client-side project. Its generators use templates, seeded procedural logic, Canvas, and browser APIs. It is not a hosted AI model, chatbot, research engine, or fact-checking service.
 
-### Languages
+## Product areas
 
-The interface supports Russian and English.
+### 1. Core generator
 
-- **AUTO** detects the browser's preferred language.
-- **РУССКИЙ** switches the interface and generated content to Russian.
-- **ENGLISH** switches the interface and generated content to English.
+The Core workspace creates short conceptual and philosophical text blocks from built-in topic, language, and composition data. It also creates procedural visual compositions in the browser.
 
-The language choice is stored in the current browser profile. A website cannot read the Windows display-language setting directly; AUTO uses the language preferences exposed by the browser, which commonly follow the operating-system preferences.
+Available controls include:
 
-### Workspace
+- Generate a new block, move through the block history, or start automatic generation.
+- Open a block through its URL identifier and copy or share its link.
+- Save generated blocks to the local archive.
+- Download a generated visual as a PNG poster.
+- Change the visual composition and use the Zen display mode.
+- View the generated block's context, dialectical structure, interpretation, and visual description.
 
-- Core idea generator with Russian and English output.
-- Creative studio for essays, reports, lessons, guides, FAQs, checklists, and presentation outlines.
-- Outline, thesis, and question generator.
-- Text editor with statistics, formatting, search, replace, and word-frequency analysis.
-- Personal notes with search and JSON import/export.
-- Focus timer with 5, 25, and 50 minute sessions.
-- Reading controls, keyboard shortcuts, archive, and local vault.
-- PWA installation and cached app shell for offline access.
+Core blocks are generated locally. Their wording and visual output are based on the application's built-in data and algorithms, not on a remote language model.
 
-### Local data
+### 2. Creative Studio
 
-Notes and preferences are stored in the browser profile on the device. Use the available export tools to create backups before clearing browser data or changing devices. The focus timer runs in the current tab.
+The Creative Studio produces longer topic-based materials. Its settings include topic, subject area, audience, purpose, writing tone, length, visual style, detail level, and optional source notes.
 
-### GitHub Pages
+Supported material formats include:
 
-The project is a static website and is published through the workflow in `.github/workflows/static.yml`. No build framework or server-side runtime is required.
+- Article or explanation
+- Essay
+- Report
+- Learning material
+- Practical guide
+- Questions and answers
+- Checklist
+- Presentation outline
+
+The Studio can generate a visual preview, save a result to the Core archive, copy the material, download it as a text file, and open a dedicated reading view.
+
+The built-in source-note field provides context to the local generator. It does not fetch, authenticate, or independently verify the supplied sources.
+
+### 3. Additional tools
+
+The Tools workspace includes:
+
+- **Outline generator:** outlines for essays, research, projects, articles, and presentations.
+- **Thesis generator:** structured key points based on a supplied topic.
+- **Question generator:** prompts for reflection and analysis.
+- **Text editor:** word, character, and reading-time statistics; whitespace cleanup; paragraph normalization; case conversion; search and replace.
+- **Word frequency:** counts and displays frequently used words in the current text.
+- **Draft autosave:** stores the editor draft in the current browser profile.
+- **Personal notes:** create, edit, search, copy, delete, import, and export notes as JSON.
+- **Focus timer:** 5-, 25-, and 50-minute sessions.
+
+The editor draft and personal notes are stored locally in the browser and are not part of the encrypted Core archive.
+
+### 4. Archive and data transfer
+
+The Archive stores selected Core blocks in the browser's local storage. It supports searching, opening, removing, and clearing saved entries.
+
+Available archive exports:
+
+| Format | Contents | Protection |
+| --- | --- | --- |
+| `.AEON` | Encrypted archive container | AES-GCM encryption; can use a custom export password |
+| JSON | Structured archive data | Plain text JSON with an application checksum |
+| Markdown | Readable collection of saved blocks | Plain text Markdown |
+
+JSON import accepts archive data and supported encrypted containers. Imported archive items are normalized and checked against the application's accepted fields before being added.
+
+The separate profile transfer feature exports and imports interface preferences, Studio settings, reader settings, and the selected workspace tab. A profile export does not contain the Core archive.
+
+### 5. Reading and accessibility tools
+
+The application includes:
+
+- A reading view for generated Studio material.
+- Adjustable text size and line spacing.
+- Copy and print controls.
+- Browser speech synthesis for reading the current Core material aloud.
+- A focus layout that hides the visual column.
+- Per-block notes stored in the current browser profile.
+- Keyboard navigation and a searchable command palette.
+
+Speech synthesis depends on voices and language support installed in the browser or operating system.
+
+### 6. Audio and interaction
+
+Ambient audio is synthesized in the browser with the Web Audio API. The application includes selectable procedural sound patterns, volume control, and audio state controls. Browsers may require a user action before audio can start.
+
+The interface also includes swipe navigation, keyboard controls, an automatic generation mode, and a Zen display mode.
+
+### 7. Languages
+
+The interface and supported generators provide Russian and English modes:
+
+- **AUTO** uses the preferred language reported by the browser.
+- **РУССКИЙ** selects Russian.
+- **ENGLISH** selects English.
+
+The selection is stored in the current browser profile. A website cannot directly read the Windows display-language setting. AUTO uses `navigator.language` and `navigator.languages`; browser language preferences commonly follow the operating-system language, but may be configured independently.
+
+## Local processing and storage
+
+AEON CORE does not require a user account or a project backend. Generation, visual rendering, audio synthesis, archive operations, and personal settings run in the browser.
+
+The application stores data in the browser's origin storage, including:
+
+- Saved Core archive data.
+- Interface and Studio preferences.
+- Language preference.
+- Editor drafts and personal notes.
+- Reading preferences and per-block notes.
+- Copyright notice acknowledgement.
+
+This storage is local to the browser profile and origin. It is not synchronized between devices. Clearing browser or site data, using a different browser profile, or resetting the browser can remove locally stored content. Use the export functions to create independent backups.
+
+### Vault encryption
+
+When a custom master password is configured, the archive uses the browser Web Crypto API with AES-256-GCM. The encryption key is derived using PBKDF2 with SHA-512 and 210,000 iterations. Each encrypted package uses a generated salt and initialization vector.
+
+The application requires a master password of at least 12 characters with at least three character classes when setting the vault password. An unlocked custom-password vault is automatically locked after 10 minutes without activity. Five unsuccessful unlock attempts cause a 30-second pause in the current page session.
+
+When no custom master password is configured, the application derives its local vault key from device-specific entropy stored in the same browser origin. This mode is intended for local storage handling; it is not an independent protection boundary against someone who can access the browser profile or execute code in the same origin.
+
+The application checksum and displayed `SIG` values are custom consistency identifiers. They are not cryptographic digital signatures, certificates, or proof of authorship.
+
+### Data that is not encrypted by the vault
+
+The following features use ordinary browser storage or downloadable files and are separate from the encrypted Core archive:
+
+- Toolbox notes and editor drafts.
+- Per-block reading notes.
+- Interface preferences and language choice.
+- Profile export files.
+- JSON and Markdown archive exports.
+
+Treat these items as readable by anyone with access to the relevant browser profile or exported file.
+
+## Installation and use
+
+### Open the published site
+
+Visit https://wqwqwqwq44331100.github.io/AEON-CORE/ in a modern browser.
+
+### Install as an application
+
+The project includes a web app manifest and a service worker. On supported browsers, use the browser's install option to add AEON CORE to the device.
+
+The service worker caches the application shell and same-origin resources for subsequent visits. The first visit requires an internet connection. Offline availability depends on which resources have already been cached; it is not a guarantee that every browser feature or external browser service will work offline.
+
+### Run locally
+
+The project is static and has no package installation or build step. Serve the repository directory with a local web server, for example:
+
+```bash
+python -m http.server 8000
+```
+
+Then open http://localhost:8000/.
+
+A secure context such as HTTPS or localhost is required for browser features including Web Crypto and service workers.
+
+## Repository structure
+
+| Path | Purpose |
+| --- | --- |
+| `index.html` | Main application, interface, styles, and client-side functionality |
+| `manifest.webmanifest` | Installable web application metadata |
+| `sw.js` | Application-shell and same-origin resource caching |
+| `icon.svg` | Application icon |
+| `robots.txt` | Search crawler instructions |
+| `.github/workflows/static.yml` | GitHub Pages deployment workflow |
+| `SECURITY.md` | Security policy and vulnerability reporting instructions |
+
+GitHub Pages deploys the static repository content from the `main` branch using `.github/workflows/static.yml`.
+
+## Limitations
+
+- Generated text is produced from built-in templates and procedural rules. It is not a substitute for original research or expert review.
+- The application does not perform web search, source verification, or live data retrieval for generated content.
+- Medical, legal, financial, and other specialist material must be checked against current authoritative sources and qualified advice.
+- There is no account system, cloud synchronization, server-side archive, or remote recovery service.
+- Browser storage can be cleared or become unavailable. Backups must be created and retained separately.
+- The security mechanisms are client-side controls, not a certified security product or an independent security audit.
+
+## Licensing and third-party material
+
+No repository-level `LICENSE` file is currently published. The absence of a license does not grant permission to redistribute or reuse the source code or project materials. Rights in third-party components and materials remain with their respective owners.
