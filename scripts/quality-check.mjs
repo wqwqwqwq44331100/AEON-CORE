@@ -1,0 +1,80 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = process.cwd();
+const errors = [];
+const read = file => fs.readFileSync(path.join(root,file),'utf8');
+const html = read('index.html');
+const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+let checkedScripts = 0;
+
+for (let index = 0; index < scripts.length; index++) {
+    const attributes = scripts[index][1];
+    const source = scripts[index][2];
+    if (/type=["']application\\/(?:ld\\+)?json/i.test(attributes)) continue;
+    try {
+        new Function(source);
+        checkedScripts++;
+    } catch (error) {
+        errors.push('Inline script ' + index + ': ' + error.message);
+    }
+}
+
+try {
+    JSON.parse(read('manifest.webmanifest'));
+} catch (error) {
+    errors.push('manifest.webmanifest: ' + error.message);
+}
+
+try {
+    new Function(read('sw.js'));
+} catch (error) {
+    errors.push('sw.js: ' + error.message);
+}
+
+const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]).filter(id => !id.includes('${'));
+const duplicateIds = [...new Set(ids.filter((id,index) => ids.indexOf(id) !== index))];
+if (duplicateIds.length) errors.push('Duplicate HTML IDs: ' + duplicateIds.join(', '));
+
+const localReferences = [...html.matchAll(/\\b(?:src|href)=["']([^"']+)["']/gi)]
+    .map(match => match[1])
+    .filter(value => value && !/^(?:[a-z][a-z0-9+.-]*:|\\/\\/|#)/i.test(value));
+
+for (const reference of new Set(localReferences)) {
+    const clean = decodeURIComponent(reference.split(/[?#]/,1)[0]);
+    const target = path.resolve(root,clean);
+    if (!target.startsWith(root + path.sep) && target !== root) {
+        errors.push('Local reference escapes repository: ' + reference);
+    } else if (!fs.existsSync(target)) {
+        errors.push('Missing local reference: ' + reference);
+    }
+}
+
+const languageStart = html.indexOf('<script id="aeon-language-switcher-v3">');
+const languageEnd = languageStart >= 0 ? html.indexOf('</script>',languageStart) : -1;
+if (languageStart < 0 || languageEnd < 0) {
+    errors.push('Language switcher script is missing.');
+} else {
+    const language = html.slice(languageStart,languageEnd);
+    const attributeIndex = language.indexOf("for (const name of ['placeholder'");
+    const inputIndex = language.indexOf("if (element.matches('textarea,input')) return;");
+    if (attributeIndex < 0 || inputIndex < attributeIndex) errors.push('Input attributes must be translated before input elements are skipped.');
+    if (!language.includes('aria-description') || !language.includes('data-topic')) errors.push('Extended language attribute coverage is missing.');
+    if (!language.includes('pairs.push(')) errors.push('Additional language dictionary entries are missing.');
+    if (!language.includes("language === 'en' ? 'en_US' : 'ru_RU'")) errors.push('Language metadata switching is missing.');
+}
+
+if (!html.includes('navigator.serviceWorker.register')) errors.push('Service worker registration was not found.');
+if (!html.includes('rel="manifest"')) errors.push('Web app manifest link was not found.');
+if (!fs.existsSync(path.join(root,'README.ru.md'))) errors.push('Russian README is missing.');
+if (!fs.existsSync(path.join(root,'SECURITY.ru.md'))) errors.push('Russian security policy is missing.');
+
+if (errors.length) {
+    for (const error of errors) console.error('FAIL ' + error);
+    process.exitCode = 1;
+} else {
+    console.log('Quality checks passed.');
+    console.log('Inline JavaScript blocks: ' + checkedScripts);
+    console.log('HTML IDs: ' + ids.length + ' unique');
+    console.log('Local references: ' + new Set(localReferences).size + ' verified');
+}
