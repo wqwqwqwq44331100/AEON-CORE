@@ -677,6 +677,23 @@ body {
     .music-volume-control { width: auto; flex: 1 1 145px; }
 }
 
+
+.aeon-core-workbench{width:min(1500px,calc(100% - 40px));margin:8px auto 46px;padding:clamp(18px,2.6vw,28px);border:1px solid var(--aeon-tab-border);border-radius:20px;background:linear-gradient(145deg,rgba(15,19,28,.94),rgba(7,9,14,.94));box-shadow:0 18px 52px rgba(0,0,0,.22);position:relative;overflow:hidden}
+.aeon-core-workbench::before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,var(--ac),transparent 80%);opacity:.85}
+.aeon-workbench-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}
+.aeon-workbench-head h3{font:800 clamp(16px,2vw,21px)/1.25 var(--f-sans);color:#f5f7fb;letter-spacing:.02em}
+.aeon-workbench-kicker{display:block;margin-bottom:7px;color:var(--ac);font:700 9px var(--f-mono);letter-spacing:2px}
+.aeon-workbench-description{max-width:680px;margin-top:7px;color:var(--aeon-tab-muted);font-size:12px;line-height:1.7}
+.aeon-workbench-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.aeon-workbench-metric{min-width:0;padding:13px 14px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.027)}
+.aeon-workbench-metric span{display:block;color:rgba(235,240,248,.48);font:700 8px var(--f-mono);letter-spacing:1.25px;text-transform:uppercase;margin-bottom:7px}
+.aeon-workbench-metric strong{display:block;color:#f0f4fa;font:700 15px var(--f-mono);overflow-wrap:anywhere}
+.aeon-workbench-tags{display:flex;flex-wrap:wrap;gap:7px;min-height:30px;margin:0 0 18px}
+.aeon-workbench-tag{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid rgba(0,240,255,.18);border-radius:999px;background:rgba(0,240,255,.055);color:var(--ac);font:600 10px var(--f-mono)}
+.aeon-workbench-actions{display:flex;flex-wrap:wrap;gap:8px}
+.aeon-workbench-question{margin-top:16px;padding:14px 16px;border-left:2px solid var(--ac);border-radius:0 10px 10px 0;background:rgba(0,240,255,.045);color:rgba(243,246,251,.84);font:italic 15px/1.6 var(--f-serif)}
+@media(max-width:900px){.aeon-core-workbench{width:calc(100% - 32px)}}
+@media(max-width:620px){.aeon-workbench-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.aeon-workbench-head{flex-direction:column}.aeon-workbench-actions>.btn{flex:1 1 calc(50% - 8px)}.aeon-core-workbench{width:calc(100% - 24px);padding:17px}}
 </style>
 
 <style>
@@ -2835,6 +2852,14 @@ body {
 </div>
 
 <main class="main-wrapper" id="core-render" aria-label="Генеративное ядро"></main>
+
+<section id="aeon-core-workbench" class="aeon-core-workbench" data-aeon-tab-panel="core-render" role="tabpanel" aria-label="Паспорт текущего смыслового блока">
+<div class="aeon-workbench-head"><div><span class="aeon-workbench-kicker">AEON / SEMANTIC INTELLIGENCE</span><h3>Паспорт смыслового блока</h3><p class="aeon-workbench-description">Краткая карта текущего синтеза: объём, время чтения, тематические опоры и вопрос, который помогает продолжить исследование.</p></div><span class="domain-pill" id="aeon-workbench-state">ОЖИДАНИЕ БЛОКА</span></div>
+<div class="aeon-workbench-metrics"><div class="aeon-workbench-metric"><span>Тематическое направление</span><strong id="aeon-workbench-domain">—</strong></div><div class="aeon-workbench-metric"><span>Слова</span><strong id="aeon-workbench-words">0</strong></div><div class="aeon-workbench-metric"><span>Чтение</span><strong id="aeon-workbench-time">—</strong></div><div class="aeon-workbench-metric"><span>ID блока</span><strong id="aeon-workbench-id">—</strong></div></div>
+<div class="aeon-workbench-tags" id="aeon-workbench-tags" aria-label="Ключевые понятия"></div>
+<div class="aeon-workbench-actions"><button type="button" class="btn" id="aeon-workbench-copy">КОПИРОВАТЬ ПАСПОРТ</button><button type="button" class="btn" id="aeon-workbench-reading">ИНСТРУМЕНТЫ ЧТЕНИЯ</button><button type="button" class="btn btn-primary" id="aeon-workbench-question">НОВЫЙ ВОПРОС</button></div>
+<div class="aeon-workbench-question" id="aeon-workbench-question-text" aria-live="polite">После генерации здесь появится вопрос для дальнейшего исследования.</div>
+</section>
 
 <section id="studio" class="studio-sec">
     <div class="studio-heading">
@@ -8318,7 +8343,7 @@ if (typeof legalData !== 'undefined') {
         const panel = getPanel(id);
         if (panel) {
             panel.dataset.aeonTabPanel = Object.keys(panels).find(key => panels[key].includes(id)) || 'core-render';
-            panel.setAttribute('role', 'tabpanel');
+            if (panel.tagName !== 'MAIN') panel.setAttribute('role', 'tabpanel');
         }
     });
     const tabList = document.querySelector('.site-nav-links');
@@ -8419,18 +8444,13 @@ if (typeof legalData !== 'undefined') {
 <script id="aeon-core-workbench-tools">
 (() => {
     const core = document.getElementById('core-render');
-    if (!core || document.getElementById('aeon-core-workbench')) return;
-    const panel = document.createElement('section');
-    panel.id = 'aeon-core-workbench';
-    panel.className = 'aeon-core-workbench';
+    const panel = document.getElementById('aeon-core-workbench');
+    if (!core || !panel) return;
     panel.dataset.aeonTabPanel = 'core-render';
     panel.setAttribute('role', 'tabpanel');
     const activeTab = document.body.dataset.aeonActiveTab || 'core-render';
     panel.hidden = activeTab !== 'core-render';
     panel.setAttribute('aria-hidden', String(panel.hidden));
-    panel.setAttribute('aria-label', 'Паспорт текущего смыслового блока');
-    panel.innerHTML = `<div class="aeon-workbench-head"><div><span class="aeon-workbench-kicker">AEON / SEMANTIC INTELLIGENCE</span><h3>Паспорт смыслового блока</h3><p class="aeon-workbench-description">Краткая карта текущего синтеза: объём, время чтения, тематические опоры и вопрос, который помогает продолжить исследование.</p></div><span class="domain-pill" id="aeon-workbench-state">ОЖИДАНИЕ БЛОКА</span></div><div class="aeon-workbench-metrics"><div class="aeon-workbench-metric"><span>Тематическое направление</span><strong id="aeon-workbench-domain">—</strong></div><div class="aeon-workbench-metric"><span>Слова</span><strong id="aeon-workbench-words">0</strong></div><div class="aeon-workbench-metric"><span>Чтение</span><strong id="aeon-workbench-time">—</strong></div><div class="aeon-workbench-metric"><span>ID блока</span><strong id="aeon-workbench-id">—</strong></div></div><div class="aeon-workbench-tags" id="aeon-workbench-tags" aria-label="Ключевые понятия"></div><div class="aeon-workbench-actions"><button type="button" class="btn" id="aeon-workbench-copy">КОПИРОВАТЬ ПАСПОРТ</button><button type="button" class="btn" id="aeon-workbench-reading">ИНСТРУМЕНТЫ ЧТЕНИЯ</button><button type="button" class="btn btn-primary" id="aeon-workbench-question">НОВЫЙ ВОПРОС</button></div><div class="aeon-workbench-question" id="aeon-workbench-question-text" aria-live="polite">После генерации здесь появится вопрос для дальнейшего исследования.</div>`;
-    core.insertAdjacentElement('afterend', panel);
     const questions = {
         ru: ['Какая предпосылка этого рассуждения нуждается в отдельной проверке?','Как изменится вывод, если поменять исходные условия?','Какой пример лучше всего подтверждает или опровергает центральный тезис?','Какие альтернативные объяснения могут описать то же явление?','Где проходит граница применимости этого вывода?','Какое понятие стоит определить точнее, прежде чем двигаться дальше?'],
         en: ['Which assumption in this line of reasoning needs to be examined separately?','How would the conclusion change if the initial conditions were different?','Which example best supports or challenges the central thesis?','Which alternative explanations could account for the same phenomenon?','Where are the limits of this conclusion’s applicability?','Which concept should be defined more precisely before proceeding?']
@@ -9124,6 +9144,14 @@ if (typeof legalData !== 'undefined') {
     let focusRunning = false;
 
     let activeNote = null;
+    const readNotes = () => {
+        try {
+            const data = JSON.parse(localStorage.getItem(storageKey) || '[]');
+            return Array.isArray(data) ? data.filter(item => item && typeof item.id === 'string' && typeof item.text === 'string').slice(0, 300) : [];
+        } catch (error) {
+            return [];
+        }
+    };
     let notes = readNotes();
     const notify = message => {
         message = typeof window.AEON_TRANSLATE === 'function' ? window.AEON_TRANSLATE(message) : message;
@@ -9131,14 +9159,6 @@ if (typeof legalData !== 'undefined') {
         else {
             network.textContent = message;
             setTimeout(updateNetwork, 2200);
-        }
-    };
-    const readNotes = () => {
-        try {
-            const data = JSON.parse(localStorage.getItem(storageKey) || '[]');
-            return Array.isArray(data) ? data.filter(item => item && typeof item.id === 'string' && typeof item.text === 'string').slice(0, 300) : [];
-        } catch (error) {
-            return [];
         }
     };
     const writeNotes = () => {
