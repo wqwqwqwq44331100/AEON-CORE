@@ -9300,5 +9300,503 @@ if (typeof legalData !== 'undefined') {
 })();
 </script>
 
+
+<style>
+#aeon-language-switcher-v3{appearance:none;-webkit-appearance:none;min-width:92px;max-width:124px;padding:10px 28px 10px 12px;border:1px solid rgba(0,230,255,.35);border-radius:9px;background:rgba(0,15,22,.82);color:inherit;font:800 10px var(--f-mono,monospace);letter-spacing:1px;cursor:pointer;outline:none}
+#aeon-language-switcher-v3:focus{border-color:#00e6f5;box-shadow:0 0 0 3px rgba(0,230,245,.13)}
+#aeon-language-switcher-v3 option{background:#0a1119;color:#f2f4f8}
+.aeon-v3-mark{display:inline-flex;align-items:center;justify-content:center;margin-left:7px;padding:3px 6px;border:1px solid rgba(0,230,255,.4);border-radius:5px;color:#7deefa;font:800 9px var(--f-mono,monospace);letter-spacing:1px;vertical-align:middle}
+@media(max-width:760px){#aeon-language-switcher-v3{min-width:76px;padding:9px 22px 9px 8px;font-size:9px}}
+</style>
+<script id="aeon-language-switcher-v3">
+(() => {
+    const pairs = [
+        ['Выйти из Дзен','Exit Zen mode'],
+        ['АВТОНОМНАЯ СТУДИЯ ТЕКСТА · ВИЗУАЛА · ЗВУКА','AUTONOMOUS TEXT · VISUAL · AUDIO STUDIO'],
+        ['Уведомление об авторских правах','Copyright notice'],
+        ['Код, структура, оригинальные элементы интерфейса, тексты, визуальные композиции, звуковые алгоритмы, обозначения и иные материалы сайта могут охраняться авторским правом, правами на товарные знаки и другими нормами об интеллектуальной собственности. Права на сторонние компоненты и материалы сохраняются за их соответствующими правообладателями.','The code, structure, original interface elements, text, visual compositions, audio algorithms, names, and other website materials may be protected by copyright, trademark law, and other intellectual property laws. Rights to third-party components and materials remain with their respective owners.'],
+        ['Доступ к сайту не означает передачу исключительных прав и не предоставляет автоматического разрешения копировать, публиковать, продавать или распространять исходный код и материалы проекта. Использование допускается в пределах применимого законодательства, соответствующих лицензий и разрешений правообладателей.','Access to this website does not transfer exclusive rights or automatically grant permission to copy, publish, sell, or distribute the project source code and materials. Use is permitted only within applicable law, licenses, and rights-holder permissions.'],
+        ['Права на собственные исходные материалы пользователя сохраняются за пользователем. Правовой режим сгенерированных результатов зависит от вклада человека, характера результата и законодательства применимой юрисдикции. Сходство между генерациями возможно; эксклюзивность и отсутствие совпадений не гарантируются.','Users retain the rights to their own source materials. The legal status of generated results depends on human contribution, the nature of the result, and the law of the applicable jurisdiction. Generated results may resemble one another; exclusivity and uniqueness are not guaranteed.'],
+        ['Открыть полные условия авторских прав','Open the full copyright terms'],
+        ['Я ознакомился с уведомлением и продолжу использование сайта с соблюдением применимых прав и лицензий.','I have read this notice and will use the website in accordance with applicable rights and licenses.'],
+        ['ПОНЯТНО — ЗАПУСТИТЬ AEON CORE','UNDERSTOOD — LAUNCH AEON CORE'],
+        ['Локальная генерация в браузере · Звук запускается после разрешённого действия пользователя','Local generation in your browser · Audio starts after a user-initiated action'],
+        ['МУЗЫКА ОЖИДАЕТ ЗАПУСКА','MUSIC IS WAITING TO START'],
+        ['ГРОМКОСТЬ','VOLUME'],
+        ['Дзен','Zen'],
+        ['Сейф','Vault'],
+        ['Архив:','Archive:'],
+        ['Перейти к основному содержанию','Skip to main content'],
+        ['Ядро','Core'],
+        ['Студия','Studio'],
+        ['Архив','Archive'],
+        ['Безопасность','Security'],
+        ['Создать материал','Create material'],
+        ['КОМАНДЫ','COMMANDS'],
+        ['Пространство смыслов','A space for ideas'],
+        ['Исследуйте идеи, создавайте визуальные композиции, формируйте материалы и сохраняйте результаты в личном архиве.','Explore ideas, create visual compositions, develop materials, and save your results to a personal archive.'],
+        ['ЛОКАЛЬНЫЙ РЕЖИМ','LOCAL MODE'],
+        ['ТЕКСТ · ОБРАЗ · ЗВУК','TEXT · IMAGE · SOUND'],
+        ['Студия генерации','Creation studio'],
+        ['Создавайте расширенные философские тексты и процедурные изображения прямо в браузере. Введённая тема обрабатывается локально и не отправляется во внешний ИИ-сервис.','Create extended philosophical texts and procedural images directly in your browser. Your topic is processed locally and is not sent to an external AI service.'],
+        ['ЛОКАЛЬНЫЙ ДВИЖОК','LOCAL ENGINE'],
+        ['ТЕМА ИЛИ КЛЮЧЕВАЯ ИДЕЯ','TOPIC OR KEY IDEA'],
+        ['СТИЛЬ ТЕКСТА','WRITING STYLE'],
+        ['Созерцательный','Contemplative'],
+        ['Диалектический','Dialectical'],
+        ['Экзистенциальный','Existential'],
+        ['Аналитический','Analytical'],
+        ['Поэтический','Poetic'],
+        ['ОБЪЁМ ТЕКСТА','TEXT LENGTH'],
+        ['Краткий','Short'],
+        ['Развёрнутый','Expanded'],
+        ['Большой трактат','Long-form essay'],
+        ['СТИЛЬ ИЗОБРАЖЕНИЯ','IMAGE STYLE'],
+        ['Орбитальная геометрия','Orbital geometry'],
+        ['Фрактальная структура','Fractal structure'],
+        ['Кибер-архитектура','Cyber architecture'],
+        ['Органическая форма','Organic form'],
+        ['Нейронная сеть','Neural network'],
+        ['ДЕТАЛИЗАЦИЯ:','DETAIL:'],
+        ['СОЗДАТЬ ТЕКСТ И ОБРАЗ','GENERATE TEXT AND IMAGE'],
+        ['СЛУЧАЙНАЯ ТЕМА','RANDOM TOPIC'],
+        ['НОВАЯ ВАРИАЦИЯ','NEW VARIATION'],
+        ['ВЕРНУТЬ БАЗОВЫЙ РЕЖИМ','RESTORE DEFAULT MODE'],
+        ['Смысловая композиция, геометрические формы и визуальные структуры создаются генеративным движком AEON CORE. Тема, направление, параметры композиции и уровень детализации формируют индивидуальную конфигурацию каждого результата. Обработка выполняется непосредственно в браузере.','Conceptual compositions, geometric forms, and visual structures are created by the AEON CORE generative engine. The topic, direction, composition settings, and detail level shape each result. Processing takes place directly in your browser.'],
+        ['РЕЗУЛЬТАТ ГЕНЕРАЦИИ','GENERATION RESULT'],
+        ['ОЖИДАНИЕ ЗАПРОСА','WAITING FOR INPUT'],
+        ['СГЕНЕРИРОВАННЫЙ ТЕКСТ','GENERATED TEXT'],
+        ['КОПИРОВАТЬ ТЕКСТ','COPY TEXT'],
+        ['СОХРАНИТЬ ИЗОБРАЖЕНИЕ','SAVE IMAGE'],
+        ['СОХРАНИТЬ В СЕЙФ','SAVE TO VAULT'],
+        ['Синтезированная Память','Generated memory'],
+        ['Шифрование Сейфа','Vault encryption'],
+        ['Экспорт Шифр-Сейфа','Export encrypted vault'],
+        ['Экспорт JSON','Export JSON'],
+        ['Экспорт Трактата (MD)','Export essay (MD)'],
+        ['Импорт','Import'],
+        ['Стереть всё','Delete all'],
+        ['Центр безопасности','Security center'],
+        ['Центр управления защитой данных: криптографическое хранилище, контроль доступа, локальная обработка, проверка импортируемых файлов и рекомендации по безопасному размещению.','Data protection center: encrypted storage, access controls, local processing, import validation, and deployment guidance.'],
+        ['ОБНОВИТЬ ПРОВЕРКУ','REFRESH CHECK'],
+        ['01 / КРИПТОГРАФИЯ','01 / CRYPTOGRAPHY'],
+        ['Шифрование локального архива','Local archive encryption'],
+        ['Для защищённого режима данные архива шифруются алгоритмом AES-256-GCM. Ключ выводится из мастер-пароля с помощью PBKDF2-SHA-512 и индивидуальной случайной соли. Для каждого зашифрованного контейнера применяется отдельный 96-битный вектор инициализации (IV). Режим GCM одновременно обеспечивает конфиденциальность и проверку целостности при расшифровке.','In protected mode, archive data is encrypted with AES-256-GCM. The key is derived from the master password using PBKDF2-SHA-512 and a unique random salt. Each encrypted container uses a separate 96-bit initialization vector (IV). GCM provides confidentiality and integrity verification during decryption.'],
+        ['Используйте уникальный мастер-пароль длиной от 12 символов и храните резервную копию контейнера отдельно от основного устройства. Без исходного пароля расшифровка защищённого архива невозможна.','Use a unique master password of at least 12 characters and keep a backup of the container separate from your primary device. The protected archive cannot be decrypted without the original password.'],
+        ['02 / ПРИВАТНОСТЬ','02 / PRIVACY'],
+        ['Локальная обработка и хранение','Local processing and storage'],
+        ['Генерация текстовых структур, геометрических изображений и музыкальных последовательностей выполняется в браузере. Пользовательские темы и содержимое локального архива не требуют отправки на внешний генеративный сервер. Для интерфейса используются встроенные и системные ресурсы.','Text structures, geometric images, and musical sequences are generated in the browser. User topics and local archive contents do not need to be sent to an external generation server. The interface uses built-in and system resources.'],
+        ['Архив хранится в браузерном профиле на устройстве. Очистка данных сайта, сброс профиля или удаление браузера может привести к потере записей, поэтому рекомендуется регулярно создавать резервные копии и проверять возможность их восстановления.','The archive is stored in the browser profile on this device. Clearing site data, resetting the profile, or removing the browser may cause data loss. Create backups regularly and verify that they can be restored.'],
+        ['03 / ДОСТУП','03 / ACCESS'],
+        ['Мастер-пароль и управление сессией','Master password and session management'],
+        ['Мастер-пароль отделяет доступ к архиву от обычного просмотра сайта. Автоматическая блокировка закрывает доступ к сохранённым материалам после установленного периода бездействия. Защита попыток ввода снижает риск многократного подбора пароля через интерфейс.','The master password separates archive access from ordinary website browsing. Automatic locking closes access to saved material after a configured period of inactivity. Attempt controls reduce repeated password-guessing through the interface.'],
+        ['Для повседневной защиты блокируйте сейф перед передачей устройства другому человеку, не сохраняйте мастер-пароль в общедоступных местах и завершайте работу с доверенными устройствами.','For everyday protection, lock the vault before handing your device to someone else, do not store the master password in public places, and sign out on shared devices.'],
+        ['04 / ЦЕЛОСТНОСТЬ','04 / INTEGRITY'],
+        ['Проверка контейнеров и импортируемых данных','Container and import validation'],
+        ['Аутентификационный тег AES-GCM позволяет обнаружить изменение зашифрованного содержимого до его использования. Импортируемые файлы ограничиваются по размеру и проверяются по допустимому формату и структуре данных.','The AES-GCM authentication tag can detect changes to encrypted content before it is used. Imported files are size-limited and checked for an accepted format and data structure.'],
+        ['Идентификаторы SIG и URI используются для маркировки и адресации смысловых блоков внутри приложения. Для независимого подтверждения авторства или времени публикации используйте внешний сервис электронной подписи или доверенную службу временных меток.','SIG and URI identifiers label and address idea blocks inside the application. For independent proof of authorship or publication time, use an external digital-signature service or a trusted timestamping service.'],
+        ['05 / СЕРВЕР И СЕТЬ','05 / SERVER AND NETWORK'],
+        ['Безопасная публикация','Website deployment'],
+        ['При размещении сайта используйте HTTPS и настройте защитные HTTP-заголовки на стороне хостинга: Content-Security-Policy, X-Content-Type-Options: nosniff, Referrer-Policy и Permissions-Policy. Директива frame-ancestors задаётся через HTTP-заголовок CSP.','When hosting the website, use HTTPS and configure HTTP response headers at the hosting layer: Content-Security-Policy, X-Content-Type-Options: nosniff, Referrer-Policy, and Permissions-Policy. The frame-ancestors directive must be set through the CSP HTTP response header.'],
+        ['Для усиленной политики CSP следует вынести встроенные обработчики событий и скрипты в отдельные файлы либо применять nonce/hash. Регулярно обновляйте серверное окружение и проверяйте происхождение подключаемых компонентов.','For a stricter CSP, move inline event handlers and scripts into separate files or use nonces and hashes. Keep the hosting environment up to date and verify the origin of included components.'],
+        ['06 / ЭКСПЛУАТАЦИЯ','06 / OPERATION'],
+        ['Практика защиты устройства','Device protection practices'],
+        ['Используйте актуальную версию браузера и операционной системы, устанавливайте расширения только из доверенных источников, включайте блокировку экрана и не открывайте архив на общедоступных устройствах. Храните резервные копии в отдельном защищённом месте.','Use an up-to-date browser and operating system, install extensions only from trusted sources, enable screen locking, and do not open your archive on public devices. Keep backups in a separate protected location.'],
+        ['Во время разблокированной сессии содержимое, необходимое для отображения, доступно работающей вкладке. Поэтому безопасность устройства, браузера и активной сессии является частью общей защиты данных.','During an unlocked session, the content needed for display is available to the active browser tab. Device, browser, and session security therefore remain part of overall data protection.'],
+        ['AEON CORE SECURITY • AES-256-GCM • PBKDF2-SHA-512 • ЛОКАЛЬНАЯ ОБРАБОТКА • КОНТРОЛЬ ДОСТУПА И ЦЕЛОСТНОСТИ','AEON CORE • LOCAL PROCESSING • ACCESS AND INTEGRITY CONTROLS'],
+        ['Сейф AES-256','AES-256 Vault'],
+        ['Конфиденциальность','Privacy'],
+        ['Защита от воровства','Anti-theft'],
+        ['Условия Использования','Terms of Use'],
+        ['Декларация ИИ','AI Declaration'],
+        ['Авторские Права','Copyright'],
+        ['Отказ от ответственности','Disclaimer'],
+        ['Быстрые команды','Quick commands'],
+        ['Переходы, генерация и управление сайтом в одном компактном меню.','Navigation, generation, and website controls in one compact menu.'],
+        ['выбор','select'],
+        ['открыть','open'],
+        ['закрыть','close'],
+        ['Дополнительные инструменты','Additional tools'],
+        ['Генератор структуры · редактор · личные заметки','Outlines · text editor · personal notes'],
+        ['ГЕНЕРАТОР','GENERATOR'],
+        ['РЕДАКТОР','EDITOR'],
+        ['ЗАМЕТКИ','NOTES'],
+        ['ТЕМА ИЛИ ИДЕЯ','TOPIC OR IDEA'],
+        ['ФОРМАТ СТРУКТУРЫ','OUTLINE FORMAT'],
+        ['Эссе','Essay'],
+        ['Исследование','Research'],
+        ['Проект','Project'],
+        ['Статья','Article'],
+        ['Презентация','Presentation'],
+        ['СОЗДАТЬ ПЛАН','CREATE OUTLINE'],
+        ['СФОРМИРОВАТЬ ТЕЗИСЫ','GENERATE KEY POINTS'],
+        ['СОЗДАТЬ ВОПРОСЫ','GENERATE QUESTIONS'],
+        ['СОХРАНИТЬ РЕЗУЛЬТАТ В ЗАМЕТКИ','SAVE RESULT TO NOTES'],
+        ['РЕЗУЛЬТАТ — МОЖНО РЕДАКТИРОВАТЬ','RESULT — EDITABLE'],
+        ['КОПИРОВАТЬ РЕЗУЛЬТАТ','COPY RESULT'],
+        ['СКАЧАТЬ TXT','DOWNLOAD TXT'],
+        ['ТЕКСТ ДЛЯ ОБРАБОТКИ','TEXT TO EDIT'],
+        ['0 слов','0 words'],
+        ['0 символов','0 characters'],
+        ['0 мин. чтения','0 min read'],
+        ['УБРАТЬ ЛИШНИЕ ПРОБЕЛЫ','TRIM EXTRA SPACES'],
+        ['НОРМАЛИЗОВАТЬ АБЗАЦЫ','NORMALIZE PARAGRAPHS'],
+        ['ВЕРХНИЙ РЕГИСТР','UPPERCASE'],
+        ['нижний регистр','lowercase'],
+        ['Обычный регистр','Sentence case'],
+        ['ОЧИСТИТЬ','CLEAR'],
+        ['КОПИРОВАТЬ','COPY'],
+        ['ПОИСК ПО ЗАМЕТКАМ','SEARCH NOTES'],
+        ['НОВАЯ ЗАМЕТКА','NEW NOTE'],
+        ['ЭКСПОРТ JSON','EXPORT JSON'],
+        ['ИМПОРТ JSON','IMPORT JSON'],
+        ['Заметок пока нет.','No notes yet.'],
+        ['НАЗВАНИЕ','TITLE'],
+        ['СОДЕРЖАНИЕ','CONTENT'],
+        ['СОХРАНИТЬ','SAVE'],
+        ['УДАЛИТЬ','DELETE'],
+        ['Личные заметки хранятся в браузере на этом устройстве','Personal notes are stored in this browser on this device'],
+        ['ПРОВЕРКА СЕТИ','NETWORK STATUS'],
+        ['КОНЦЕПТУАЛЬНЫЙ КОНТЕКСТ','CONCEPTUAL CONTEXT'],
+        ['ПОНЯТИЙНАЯ РАМКА','CONCEPTUAL FRAMEWORK'],
+        ['ГЛАВНОЕ НАПРЯЖЕНИЕ','CENTRAL TENSION'],
+        ['ПРИМЕР ИЗ ОПЫТА','EXPERIENCE EXAMPLE'],
+        ['СМЫСЛ ВИЗУАЛЬНОГО ОБРАЗА','MEANING OF THE VISUAL'],
+        ['ВОПРОС ДЛЯ РАЗМЫШЛЕНИЯ','QUESTION FOR REFLECTION'],
+        ['ГРАНИЦЫ ИНТЕРПРЕТАЦИИ','LIMITS OF INTERPRETATION'],
+        ['КРАТКАЯ СТРУКТУРА','QUICK OVERVIEW'],
+        ['Основные идеи текущего блока','Main ideas in this block'],
+        ['Нет отдельного фрагмента для этого раздела.','There is no separate excerpt for this section.'],
+        ['Сводка составлена из текущего материала AEON CORE','Summary generated from the current AEON CORE material'],
+        ['КОПИРОВАТЬ СВОДКУ','COPY SUMMARY'],
+        ['Сейф Зашифрован (AES-256-GCM)','Vault encrypted (AES-256-GCM)'],
+        ['Сохранённые философские блоки защищены мастер-паролем и ключом PBKDF2-SHA512. Введите ключ доступа для расшифровки.','Saved idea blocks are protected by a master password and a PBKDF2-SHA512-derived key. Enter the access key to decrypt them.'],
+        ['Расшифровать Сейф','Unlock vault'],
+        ['Сбросить Сейф','Reset vault'],
+        ['Пустота','Empty'],
+        ['Сохраните смысловой блок или импортируйте резервную копию в локальную память.','Save an idea block or import a backup into local storage.'],
+        ['Нет совпадений','No matches'],
+        ['Ссылка','Link'],
+        ['Удалить','Delete'],
+        ['Композиционный принцип','Compositional principle'],
+        ['Символический слой','Symbolic layer'],
+        ['Тематическая связь','Thematic connection'],
+        ['Как читать изображение','How to read the image'],
+        ['Начните с центральной формы, затем проследите за повторениями, разрывами и линиями, которые связывают отдельные части. Так раскрывается движение от исходной идеи к её внутренним противоречиям.','Start with the central form, then follow the repetitions, breaks, and lines that connect separate parts. This reveals how the initial idea moves toward its internal tensions.'],
+        ['ПЕРСОНАЛЬНЫЕ ИНСТРУМЕНТЫ','PERSONAL TOOLS'],
+        ['Чтение и работа с материалом','Reading and working with material'],
+        ['МЕНЬШЕ','LESS'],
+        ['БОЛЬШЕ','MORE'],
+        ['СБРОС','RESET'],
+        ['СЛУШАТЬ','LISTEN'],
+        ['ФОКУС','FOCUS'],
+        ['ЗАМЕТКА К ТЕКУЩЕМУ БЛОКУ','NOTE FOR THIS BLOCK'],
+        ['СОХРАНЯЕТСЯ ЛОКАЛЬНО, БЕЗ ШИФРОВАНИЯ','SAVED LOCALLY WITHOUT ENCRYPTION'],
+        ['Заметка привязана к ID текущего блока.','This note is linked to the current block ID.'],
+        ['ОЧИСТИТЬ','CLEAR'],
+        ['СИСТЕМНЫЙ АНАЛИЗ КОНТЕКСТА:','SYSTEM CONTEXT ANALYSIS:'],
+        ['ДИАЛЕКТИЧЕСКАЯ ТРИАДА:','DIALECTICAL TRIAD:'],
+        ['ФЕНОМЕНОЛОГИЧЕСКИЙ СРЕЗ:','PHENOMENOLOGICAL VIEW:'],
+        ['Следующая итерация','Next iteration'],
+        ['Внутренняя маркировка','Internal label'],
+        ['Чтение материала','Reading view'],
+        ['Паспорт смыслового блока','Idea block summary'],
+        ['ОЖИДАНИЕ БЛОКА','WAITING FOR A BLOCK'],
+        ['Тематическое направление','Topic area'],
+        ['Слова','Words'],
+        ['Чтение','Reading time'],
+        ['ID блока','Block ID'],
+        ['КОПИРОВАТЬ ПАСПОРТ','COPY SUMMARY'],
+        ['ИНСТРУМЕНТЫ ЧТЕНИЯ','READING TOOLS'],
+        ['НОВЫЙ ВОПРОС','NEW QUESTION'],
+        ['ФИЛОСОФИЯ','PHILOSOPHY'],
+        ['МЕДИЦИНА','MEDICINE'],
+        ['НАУКА','SCIENCE'],
+        ['ПСИХОЛОГИЯ','PSYCHOLOGY'],
+        ['ТЕХНОЛОГИИ','TECHNOLOGY'],
+        ['ИСТОРИЯ','HISTORY'],
+        ['ЭКОЛОГИЯ','ECOLOGY'],
+        ['Сначала новые','Newest first'],
+        ['Сначала старые','Oldest first'],
+        ['Ключевые понятия','Key concepts'],
+        ['Открыть основные инструменты','Open main tools'],
+        ['Внешний мониторинг доступности узла:','External node availability check:'],
+        ['Статус не является аудитом безопасности.','This status is not a security audit.'],
+        ['Для полной защиты при публикации дополнительно настройте HTTP security headers на сервере.','For deployment, configure HTTP security headers at the hosting layer as an additional measure.'],
+        ['Материал создан','Material created'],
+        ['Проверка локальной конфигурации обновлена','Local configuration check refreshed'],
+        ['Введите тему для генерации','Enter a topic to generate content'],
+        ['Введите тему или выберите случайную','Enter a topic or choose a random one'],
+        ['Сначала создайте изображение','Generate an image first'],
+        ['Не удалось подготовить PNG','Could not prepare the PNG'],
+        ['Процедурное изображение сохранено в PNG','Procedural image saved as PNG'],
+        ['Сначала создайте текст','Generate text first'],
+        ['Текст студии скопирован','Studio text copied'],
+        ['Сначала создайте студийный блок','Create a studio block first'],
+        ['БАЗОВЫЙ РЕЖИМ','DEFAULT MODE'],
+        ['БАЗОВЫЙ ДВИЖОК ГОТОВ','BASE ENGINE READY'],
+        ['Текст скопирован с цифровой подписью ядра','Text copied with the core signature'],
+        ['Локальный сейф очищен','Local vault cleared'],
+        ['Браузер не разрешил очистить локальное хранилище','The browser did not allow local storage to be cleared'],
+        ['Сначала откройте сейф','Unlock the vault first'],
+        ['Архив пуст','The archive is empty'],
+        ['Файл зашифрован. Введите пароль, который задавали при экспорте:','This file is encrypted. Enter the password used during export:'],
+        ['Не удалось прочитать выбранный файл','Could not read the selected file'],
+        ['Экспорт не выполнен: Web Crypto недоступен','Export failed: Web Crypto is unavailable'],
+        ['Зашифрованный контейнер .AEON экспортирован','Encrypted .AEON container exported'],
+        ['Архив JSON экспортирован','JSON archive exported'],
+        ['Трактат сохранён в Markdown (.MD)','Essay exported as Markdown (.MD)'],
+        ['Открыть ядро','Open core'],
+        ['Открыть студию','Open studio'],
+        ['Открыть архив','Open archive'],
+        ['Открыть безопасность','Open security'],
+        ['Создать новый смысл','Generate a new idea'],
+        ['Включить или остановить авто-синтез','Toggle auto-generation'],
+        ['Переключить музыку','Toggle music'],
+        ['Переключить Дзен-режим','Toggle Zen mode'],
+        ['Открыть сейф','Open vault'],
+        ['Экспортировать настройки','Export settings'],
+        ['Импортировать настройки','Import settings'],
+        ['Открыть режим чтения','Open reading view'],
+        ['Найти команду или раздел…','Find a command or section…'],
+        ['Поиск команд','Search commands'],
+        ['Список команд','Command list'],
+        ['Команды не найдены. Попробуйте другое название.','No commands found. Try a different search.'],
+        ['Горячие клавиши','Keyboard shortcuts'],
+        ['Палитра команд','Command palette'],
+        ['Следующий синтез','Next generation'],
+        ['Предыдущий блок','Previous block'],
+        ['Дзен-режим','Zen mode'],
+        ['Сохранить блок','Save block'],
+        ['Скопировать ссылку','Copy link'],
+        ['Закрыть окно','Close window'],
+        ['Клавиши','Shortcuts'],
+        ['Открыть дополнительные инструменты','Open additional tools'],
+        ['ПРОВЕРКА ИСТОЧНИКОВ:','SOURCE CHECK:'],
+        ['ПРЕДМЕТНЫЙ КОНТЕКСТ','SUBJECT CONTEXT'],
+        ['МЕТОД И АНАЛИЗ','METHOD AND ANALYSIS'],
+        ['ПРИМЕР ИЗ ПРАКТИКИ','PRACTICAL EXAMPLE'],
+        ['ВОПРОС ДЛЯ ПРОВЕРКИ ПОНИМАНИЯ','COMPREHENSION CHECK'],
+        ['ГРАНИЦЫ И ОГРАНИЧЕНИЯ','LIMITS AND CONSTRAINTS'],
+        ['ПОЛНЫЙ СГЕНЕРИРОВАННЫЙ МАТЕРИАЛ','FULL GENERATED MATERIAL'],
+        ['ДОПОЛНИТЕЛЬНЫЙ КОНТЕКСТ ИЛИ МАТЕРИАЛЫ','ADDITIONAL CONTEXT OR MATERIAL'],
+        ['ОБЛАСТЬ ТЕМЫ','TOPIC AREA'],
+        ['ДЛЯ КОГО ТЕКСТ','TARGET AUDIENCE'],
+        ['ЦЕЛЬ МАТЕРИАЛА','PURPOSE'],
+        ['Широкая аудитория','General audience'],
+        ['Начальный уровень','Beginner level'],
+        ['Учащийся / студент','Learner / student'],
+        ['Профильный читатель','Specialist reader'],
+        ['Профессиональный формат','Professional format'],
+        ['Понятно объяснить','Explain clearly'],
+        ['Изучить тему','Study the topic'],
+        ['Разобрать исследование','Analyze research'],
+        ['Практическое применение','Practical application'],
+        ['Сравнить подходы','Compare approaches'],
+        ['Подготовить доклад','Prepare a report'],
+        ['Составить план действий','Create an action plan'],
+        ['Определить по теме','Choose based on topic'],
+        ['Философия','Philosophy'],
+        ['Медицина и здоровье','Medicine and health'],
+        ['Наука и исследования','Science and research'],
+        ['Технологии и IT','Technology and IT'],
+        ['Бизнес и управление','Business and management'],
+        ['Финансы и экономика','Finance and economics'],
+        ['Право и регулирование','Law and regulation'],
+        ['Общество и социология','Society and sociology'],
+        ['Экология и климат','Ecology and climate'],
+        ['Искусство и дизайн','Art and design'],
+        ['Культура и язык','Culture and language'],
+        ['Путешествия и география','Travel and geography'],
+        ['Спорт и движение','Sport and movement'],
+        ['Кулинария и питание','Cooking and nutrition'],
+        ['Природа и биология','Nature and biology'],
+        ['Инженерия и производство','Engineering and manufacturing'],
+        ['Сельское хозяйство','Agriculture'],
+        ['Религия и религиоведение','Religion studies'],
+        ['Повседневная жизнь','Everyday life'],
+        ['Универсальная тема','General topic'],
+        ['Понятное объяснение','Clear explanation'],
+        ['Академический','Academic'],
+        ['Практический','Practical'],
+        ['Исследовательский обзор','Research overview'],
+        ['Научно-популярный','Popular science'],
+        ['Структурированный доклад','Structured report'],
+        ['Статья / объяснение','Article / explanation'],
+        ['Доклад / отчёт','Report'],
+        ['Учебный материал','Learning material'],
+        ['Практическое руководство','Practical guide'],
+        ['Вопросы и ответы','Questions and answers'],
+        ['Чек-лист','Checklist'],
+        ['План презентации','Presentation outline'],
+        ['AEON CORE — Автономный процедурный синтезатор философских смыслов, диалектических триад и генеративного искусства с многоуровневым шифрованием данных.','AEON CORE — an autonomous procedural studio for ideas, dialectical structures, and generative art.'],
+        ['Автономная матрица философских смыслов и генеративного искусства. Многоуровневое шифрование памяти и защита авторства.','An autonomous space for ideas and generative art, with local encrypted memory.'],
+        ['Например: свобода в цифровом мире','For example: freedom in a digital world'],
+        ['Здесь появится созданный философский трактат...','Your generated essay will appear here...'],
+        ['Поиск по смыслам, школам, авторам, архетипам или ID...','Search by idea, school, author, archetype, or ID...'],
+        ['Скопировать прямую ссылку','Copy direct link'],
+        ['Предыдущий блок (←)','Previous block (←)'],
+        ['Синтезировать новый смысл (→ / Пробел)','Generate a new idea (→ / Space)'],
+        ['Сохранить в шифрованный сейф (S)','Save to encrypted vault (S)'],
+        ['Скопировать уникальную ссылку (L)','Copy unique link (L)'],
+        ['Скопировать весь трактат с подписью','Copy the full essay with signature'],
+        ['Скачать подписанный постер PNG','Download signed PNG poster'],
+        ['Поделиться ссылкой','Share link'],
+        ['Показать краткую сводку тезисов','Show a brief thesis summary'],
+        ['Инструменты чтения, озвучивание и заметки','Reading tools, speech, and notes'],
+        ['Инструменты чтения и заметки','Reading and notes tools'],
+        ['Закрыть инструменты','Close tools'],
+        ['Уменьшить размер текста','Decrease text size'],
+        ['Увеличить размер текста','Increase text size'],
+        ['Вернуть исходный размер текста','Reset text size'],
+        ['Озвучить основной материал','Read the main text aloud'],
+        ['Скрыть визуальную колонку для сосредоточенного чтения','Hide the visual column for focused reading'],
+        ['Запишите собственную мысль, вопрос или вывод к этому материалу…','Write your own thought, question, or conclusion about this material…'],
+        ['Введите пароль сейфа...','Enter vault password...'],
+        ['Введите мастер-пароль...','Enter master password...'],
+        ['Новый мастер-пароль (минимум 12 символов)...','New master password (at least 12 characters)...'],
+        ['Добавьте исходные данные, формулировки, ограничения или ссылки, которые нужно учесть. Введённый материал не проверяется автоматически.','Add source data, wording, constraints, or links to consider. The supplied material is not automatically verified.'],
+        ['Закрыть режим чтения','Close reading view'],
+        ['Например: будущее искусственного интеллекта','For example: the future of artificial intelligence'],
+        ['Здесь появится план, тезисы или вопросы.','Your outline, key points, or questions will appear here.'],
+        ['Вставьте или напишите текст для обработки...','Paste or write text to edit...'],
+        ['Название или текст...','Title or text...'],
+        ['Название заметки','Note title'],
+        ['Ваши мысли, планы и идеи...','Your thoughts, plans, and ideas...'],
+        ['Введите название или текст заметки','Enter a note title or text'],
+        ['Личные заметки хранятся в браузере на этом устройстве','Personal notes are stored in this browser on this device']
+    ];
+    const dictionary = new Map(pairs);
+    const fragments = [
+        ['КЛЮЧ К КОМПОЗИЦИИ','COMPOSITION KEY'],
+        ['ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ','VISUAL INTERPRETATION'],
+        ['АРХЕТИП:','ARCHETYPE:'],
+        ['ЭНТРОПИЯ:','ENTROPY:'],
+        ['Школа:','School:'],
+        ['КОНТЕКСТ','CONTEXT'],
+        ['ТЕЗИС:','THESIS:'],
+        ['АНТИТЕЗИС:','ANTITHESIS:'],
+        ['СИНТЕЗ:','SYNTHESIS:'],
+        ['URI:','URI:'],
+        ['СИМВ.','CHARS'],
+        ['ВНУТРЕННЯЯ МАРКИРОВКА','INTERNAL LABEL'],
+        ['ГОТОВО','READY'],
+        ['СИМВОЛОВ','CHARACTERS'],
+        ['слов','words'],
+        ['мин','min'],
+        ['Заметка привязана к ID текущего блока.','This note is linked to the current block ID.'],
+        ['ТЕМА:','TOPIC:'],
+        ['ОБЛАСТЬ:','AREA:'],
+        ['ЦЕЛЬ:','PURPOSE:'],
+        ['АУДИТОРИЯ:','AUDIENCE:']
+    ];
+    fragments.sort((a,b) => b[0].length - a[0].length);
+    const phrase = value => {
+        const original = String(value ?? '');
+        const trimmed = original.trim();
+        if (dictionary.has(trimmed)) return original.replace(trimmed, dictionary.get(trimmed));
+        let next = original;
+        for (const [from,to] of fragments) next = next.replaceAll(from,to);
+        return next;
+    };
+    const skipNode = node => {
+        const parent = node.parentElement;
+        return !parent || !!parent.closest('script,style,textarea,input,code,pre,svg,[contenteditable="true"]');
+    };
+    const translateNode = node => {
+        if (skipNode(node)) return;
+        const next = phrase(node.nodeValue);
+        if (next !== node.nodeValue) node.nodeValue = next;
+    };
+    const translateElement = element => {
+        if (!(element instanceof Element)) return;
+        if (element.matches('textarea,input,script,style,code,pre,[contenteditable="true"]')) return;
+        for (const name of ['placeholder','title','aria-label','alt']) {
+            if (element.hasAttribute(name)) {
+                const value = element.getAttribute(name);
+                const next = phrase(value);
+                if (next !== value) element.setAttribute(name,next);
+            }
+        }
+        if (element.tagName === 'OPTION' && element.textContent) element.textContent = phrase(element.textContent);
+        const walker = document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) translateNode(node);
+    };
+    const getBrowserLanguage = () => {
+        const languages = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language || 'ru'];
+        return String(languages[0] || 'ru').toLowerCase().startsWith('en') ? 'en' : 'ru';
+    };
+    const key = 'aeon_core_language_preference_v3';
+    let preference = 'auto';
+    try {
+        const saved = localStorage.getItem(key);
+        if (['auto','ru','en'].includes(saved)) preference = saved;
+    } catch (error) {}
+    const effectiveLanguage = () => preference === 'auto' ? getBrowserLanguage() : preference;
+    let language = 'ru';
+    const select = document.createElement('select');
+    select.id = 'aeon-language-switcher-v3';
+    select.setAttribute('aria-label','Language / Язык');
+    select.innerHTML = '<option value="auto">AUTO</option><option value="ru">РУССКИЙ</option><option value="en">ENGLISH</option>';
+    select.value = preference;
+    const trigger = document.getElementById('aeon-toolbox-open') || document.getElementById('aeon-command-trigger');
+    if (trigger) trigger.insertAdjacentElement('afterend',select);
+    const apply = next => {
+        language = next;
+        window.AEON_LANG = language;
+        document.documentElement.lang = language;
+        document.documentElement.dataset.language = language;
+        document.title = language === 'en' ? 'AEON | UNBREAKABLE CORE' : 'AEON | НЕРАЗРУШИМОЕ ЯДРО';
+        const description = language === 'en'
+            ? 'AEON CORE — a local creative workspace for ideas, text, visual art, music, and personal archives.'
+            : 'AEON CORE — автономная студия смыслов, текста, генеративного искусства и локального архива.';
+        document.querySelectorAll('meta[name="description"],meta[property="og:description"]').forEach(meta => meta.setAttribute('content',description));
+        const nodes = document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = nodes.nextNode())) translateNode(node);
+        document.querySelectorAll('[placeholder],[title],[aria-label],[alt]').forEach(translateElement);
+        select.setAttribute('aria-label',language === 'en' ? 'Site language' : 'Язык сайта');
+        select.title = language === 'en' ? 'Choose the website language' : 'Выберите язык сайта';
+        const badge = document.querySelector('.aeon-v3-mark');
+        if (badge) badge.textContent = language === 'en' ? 'V3' : 'В3';
+        if (typeof window.AEON_REFRESH_LANGUAGE === 'function') window.AEON_REFRESH_LANGUAGE(language);
+        window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language,preference}}));
+    };
+    const observer = new MutationObserver(records => {
+        if (language !== 'en') return;
+        for (const record of records) {
+            if (record.type === 'characterData') translateNode(record.target);
+            if (record.type === 'childList') record.addedNodes.forEach(node => {
+                if (node.nodeType === Node.TEXT_NODE) translateNode(node);
+                else if (node.nodeType === Node.ELEMENT_NODE) translateElement(node);
+            });
+            if (record.type === 'attributes') translateElement(record.target);
+        }
+    });
+    observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label','alt']});
+    select.addEventListener('change',() => {
+        preference = ['auto','ru','en'].includes(select.value) ? select.value : 'auto';
+        try { localStorage.setItem(key,preference); } catch (error) {}
+        apply(effectiveLanguage());
+    });
+    const brand = document.querySelector('.logo,.site-logo,.brand,.nav-brand');
+    if (brand && !brand.querySelector('.aeon-v3-mark')) {
+        const badge = document.createElement('span');
+        badge.className = 'aeon-v3-mark';
+        badge.textContent = 'V3';
+        brand.append(badge);
+    }
+    window.AEON_TRANSLATE = phrase;
+    window.AEON_SET_LANGUAGE = value => {
+        preference = ['auto','ru','en'].includes(value) ? value : 'auto';
+        select.value = preference;
+        try { localStorage.setItem(key,preference); } catch (error) {}
+        apply(effectiveLanguage());
+    };
+    apply(effectiveLanguage());
+})();
+</script>
+
 </body>
 </html>
