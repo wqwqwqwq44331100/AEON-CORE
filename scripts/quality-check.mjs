@@ -151,13 +151,13 @@ const scanHtml=html=>{
 const htmlRecoveryProbe=scanHtml('<!-- comment ends with bang --!><script>window.probe = true;</script data-probe><div id="after-html-recovery"></div>');
 if(htmlRecoveryProbe.issues.length||htmlRecoveryProbe.scripts.length!==1||!htmlRecoveryProbe.tags.some(tag=>tag.name==='div'&&tag.attributes.id==='after-html-recovery'))errors.push('Browser-compatible HTML comment and raw-text closing-tag parsing is missing.');
 const checkLabels=(file,html,parsed)=>{
-    const labels=[...html.matchAll(/<label\\b([^>]*)>([\\s\\S]*?)<\\/label\\s*>/gi)];
+    const labels=[...html.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label\s*>/gi)];
     const labelable=new Set(['input','select','textarea','button','meter','output','progress']);
     for(const match of labels){
-        const forMatch=match[1].match(/\\bfor\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i);
+        const forMatch=match[1].match(/\bfor\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
         const targetId=forMatch?(forMatch[1]??forMatch[2]??forMatch[3]):'';
         const target=targetId&&parsed.tags.some(tag=>tag.attributes.id===targetId&&labelable.has(tag.name));
-        const nested=/<(?:input|select|textarea|button|meter|output|progress)\\b/i.test(match[2]);
+        const nested=/<(?:input|select|textarea|button|meter|output|progress)\b/i.test(match[2]);
         if(!target&&!nested)errors.push(file+': label is not associated with a labelable form control: '+match[0].slice(0,180));
     }
 };
