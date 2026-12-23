@@ -183,7 +183,7 @@ try{
     assert.equal(await englishPage.locator('#aeon-generation-context').evaluate(node=>node.open),true);
     assert.equal((await englishPage.locator('#studio .studio-title').textContent()).trim(),'Universal Knowledge Studio');
     assert.equal((await englishPage.locator('label[for="studio-topic"]').textContent()).trim(),'TOPIC OR KEY IDEA');
-    assert.equal((await englishPage.locator('#studio-generate').textContent()).trim(),'CREATE CONTENT AND VISUAL');
+    assert.equal((await englishPage.locator('#studio-generate').textContent()).trim(),'GENERATE TEXT AND IMAGE');
     assert.equal((await englishPage.locator('#aeon-quick-prompts summary').textContent()).trim(),'QUICK TOPIC STARTERS');
     assert.equal((await englishPage.locator('#aeon-shortcuts-open').textContent()).trim(),'Shortcuts');
     assert.equal(await englishPage.locator('.aeon-v3-mark').count(),0);
