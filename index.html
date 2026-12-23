@@ -17,6 +17,7 @@
 <meta property="og:description" content="Автономная матрица философских смыслов и генеративного искусства. Многоуровневое шифрование памяти и защита авторства.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='black'/><text y='52%' x='50%' dominant-baseline='middle' text-anchor='middle' font-size='60' fill='white'>⟁</text></svg>">
+<link rel="manifest" href="./manifest.webmanifest">
 <title>AEON | UNBREAKABLE CORE</title>
 <style>
 
@@ -8565,5 +8566,451 @@ if (typeof legalData !== 'undefined') {
     });
 })();
 </script>
+
+<style>
+#aeon-toolbox-open{margin-left:8px}
+#aeon-toolbox-dialog{width:min(980px,94vw);max-width:980px;height:min(820px,90dvh);max-height:90dvh;padding:0;border:1px solid rgba(125,190,205,.35);border-radius:20px;background:#080d14;color:#edf5f7;overflow:hidden;box-shadow:0 28px 100px rgba(0,0,0,.65)}
+#aeon-toolbox-dialog::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(8px)}
+#aeon-toolbox-dialog[open]{display:flex;flex-direction:column}
+.aeon-toolbox-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.1);background:linear-gradient(120deg,rgba(0,240,255,.1),transparent 65%)}
+.aeon-toolbox-kicker{font:10px var(--f-mono,monospace);letter-spacing:2.5px;color:#82eefa;text-transform:uppercase;margin-bottom:6px}
+.aeon-toolbox-head h2{font:700 23px var(--f-sans,Arial);letter-spacing:.4px}
+.aeon-toolbox-sub{font:11px var(--f-mono,monospace);opacity:.6;margin-top:6px}
+.aeon-toolbox-close{width:40px;height:40px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.05);color:inherit;font-size:24px;cursor:pointer}
+.aeon-toolbox-tabs{display:flex;gap:7px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.08);overflow-x:auto}
+.aeon-toolbox-tab{flex:0 0 auto;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.035);color:inherit;padding:10px 15px;border-radius:9px;font:700 10px var(--f-sans,Arial);letter-spacing:1px;cursor:pointer}
+.aeon-toolbox-tab[aria-selected=true]{background:rgba(0,220,240,.14);border-color:rgba(0,230,255,.55);color:#9df5ff}
+.aeon-toolbox-content{padding:20px 22px 24px;overflow:auto;min-height:0;flex:1}
+.aeon-toolbox-panel[hidden]{display:none}
+.aeon-toolbox-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.aeon-toolbox-field{display:flex;flex-direction:column;gap:8px;min-width:0;margin-bottom:14px}
+.aeon-toolbox-field label,.aeon-toolbox-label{font:700 10px var(--f-mono,monospace);letter-spacing:1.2px;text-transform:uppercase;opacity:.78}
+.aeon-toolbox-field input,.aeon-toolbox-field select,.aeon-toolbox-field textarea,.aeon-toolbox-search{width:100%;min-width:0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:12px 13px;background:rgba(255,255,255,.055);color:#f2f5f7;font:13px var(--f-sans,Arial);outline:none}
+.aeon-toolbox-field select option{background:#111923;color:#fff}
+.aeon-toolbox-field input:focus,.aeon-toolbox-field select:focus,.aeon-toolbox-field textarea:focus,.aeon-toolbox-search:focus{border-color:#35dff0;box-shadow:0 0 0 3px rgba(53,223,240,.1)}
+.aeon-toolbox-field textarea{resize:vertical;min-height:180px;line-height:1.65}
+.aeon-toolbox-output{min-height:300px!important}
+.aeon-toolbox-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.aeon-toolbox-actions button{border:1px solid rgba(255,255,255,.17);border-radius:9px;padding:10px 13px;background:rgba(255,255,255,.06);color:inherit;font:700 10px var(--f-sans,Arial);letter-spacing:.7px;cursor:pointer}
+.aeon-toolbox-actions button.primary{background:rgba(0,220,240,.15);border-color:rgba(0,230,255,.45);color:#a5f7ff}
+.aeon-toolbox-actions button.danger{border-color:rgba(255,100,100,.35);color:#ffaaaa}
+.aeon-toolbox-stats{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.aeon-toolbox-stat{border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 11px;background:rgba(255,255,255,.035);font:11px var(--f-mono,monospace);opacity:.85}
+.aeon-toolbox-note-layout{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:18px}
+.aeon-toolbox-notes-list{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding-right:4px}
+.aeon-toolbox-note-item{display:flex;align-items:flex-start;gap:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.035);padding:10px;text-align:left;color:inherit;cursor:pointer}
+.aeon-toolbox-note-item[aria-current=true]{border-color:rgba(0,230,255,.55);background:rgba(0,220,240,.09)}
+.aeon-toolbox-note-copy{min-width:0;flex:1}
+.aeon-toolbox-note-copy strong{display:block;font-size:12px;overflow-wrap:anywhere}
+.aeon-toolbox-note-copy small{display:block;font-size:10px;opacity:.58;margin-top:5px;line-height:1.45}
+.aeon-toolbox-note-delete{border:0;background:transparent;color:#ff9d9d;font-size:16px;cursor:pointer;padding:2px 5px}
+.aeon-toolbox-empty{padding:22px 12px;text-align:center;opacity:.55;font:11px var(--f-mono,monospace);line-height:1.7}
+.aeon-toolbox-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 22px;border-top:1px solid rgba(255,255,255,.09);font:10px var(--f-mono,monospace);opacity:.7}
+.aeon-toolbox-online{display:inline-flex;align-items:center;gap:7px}
+.aeon-toolbox-online::before{content:'';width:7px;height:7px;border-radius:50%;background:#65e6a5;box-shadow:0 0 10px currentColor}
+.aeon-toolbox-online.offline::before{background:#ffb45d}
+#aeon-toolbox-install[hidden]{display:none}
+@media(max-width:680px){#aeon-toolbox-dialog{width:100vw;height:100dvh;max-height:100dvh;max-width:none;border-radius:0;border-left:0;border-right:0}.aeon-toolbox-head{padding:16px}.aeon-toolbox-content{padding:15px}.aeon-toolbox-grid,.aeon-toolbox-note-layout{grid-template-columns:1fr}.aeon-toolbox-output{min-height:220px!important}.aeon-toolbox-tabs{padding:10px}.aeon-toolbox-foot{padding:10px 15px}}
+</style>
+<dialog id="aeon-toolbox-dialog" aria-labelledby="aeon-toolbox-title">
+<div class="aeon-toolbox-head">
+<div><div class="aeon-toolbox-kicker">AEON CORE · WORKSPACE</div><h2 id="aeon-toolbox-title">Дополнительные инструменты</h2><div class="aeon-toolbox-sub">Генератор структуры · редактор · личные заметки</div></div>
+<button type="button" class="aeon-toolbox-close" id="aeon-toolbox-close" aria-label="Закрыть">×</button>
+</div>
+<div class="aeon-toolbox-tabs" role="tablist" aria-label="Инструменты">
+<button type="button" class="aeon-toolbox-tab" role="tab" aria-selected="true" data-tool-tab="generator">ГЕНЕРАТОР</button>
+<button type="button" class="aeon-toolbox-tab" role="tab" aria-selected="false" data-tool-tab="editor">РЕДАКТОР</button>
+<button type="button" class="aeon-toolbox-tab" role="tab" aria-selected="false" data-tool-tab="notes">ЗАМЕТКИ</button>
+</div>
+<div class="aeon-toolbox-content">
+<section class="aeon-toolbox-panel" data-tool-panel="generator">
+<div class="aeon-toolbox-grid">
+<div>
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-topic">ТЕМА ИЛИ ИДЕЯ</label><input id="aeon-toolbox-topic" maxlength="240" placeholder="Например: будущее искусственного интеллекта"></div>
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-format">ФОРМАТ СТРУКТУРЫ</label><select id="aeon-toolbox-format"><option value="essay">Эссе</option><option value="research">Исследование</option><option value="project">Проект</option><option value="article">Статья</option><option value="presentation">Презентация</option></select></div>
+<div class="aeon-toolbox-actions">
+<button type="button" class="primary" data-tool-generate="plan">СОЗДАТЬ ПЛАН</button>
+<button type="button" data-tool-generate="theses">СФОРМИРОВАТЬ ТЕЗИСЫ</button>
+<button type="button" data-tool-generate="questions">СОЗДАТЬ ВОПРОСЫ</button>
+<button type="button" id="aeon-toolbox-random">СЛУЧАЙНАЯ ТЕМА</button>
+</div>
+<div class="aeon-toolbox-actions"><button type="button" id="aeon-toolbox-save-output" class="primary">СОХРАНИТЬ РЕЗУЛЬТАТ В ЗАМЕТКИ</button></div>
+</div>
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-result">РЕЗУЛЬТАТ — МОЖНО РЕДАКТИРОВАТЬ</label><textarea id="aeon-toolbox-result" class="aeon-toolbox-output" placeholder="Здесь появится план, тезисы или вопросы."></textarea></div>
+</div>
+<div class="aeon-toolbox-actions"><button type="button" data-tool-copy="result">КОПИРОВАТЬ РЕЗУЛЬТАТ</button><button type="button" data-tool-download="result">СКАЧАТЬ TXT</button></div>
+</section>
+<section class="aeon-toolbox-panel" data-tool-panel="editor" hidden>
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-editor">ТЕКСТ ДЛЯ ОБРАБОТКИ</label><textarea id="aeon-toolbox-editor" style="min-height:310px" placeholder="Вставьте или напишите текст для обработки..."></textarea></div>
+<div class="aeon-toolbox-stats" id="aeon-toolbox-stats"><span class="aeon-toolbox-stat">0 слов</span><span class="aeon-toolbox-stat">0 символов</span><span class="aeon-toolbox-stat">0 мин. чтения</span></div>
+<div class="aeon-toolbox-actions">
+<button type="button" data-tool-edit="trim">УБРАТЬ ЛИШНИЕ ПРОБЕЛЫ</button>
+<button type="button" data-tool-edit="paragraphs">НОРМАЛИЗОВАТЬ АБЗАЦЫ</button>
+<button type="button" data-tool-edit="upper">ВЕРХНИЙ РЕГИСТР</button>
+<button type="button" data-tool-edit="lower">нижний регистр</button>
+<button type="button" data-tool-edit="sentence">Обычный регистр</button>
+<button type="button" data-tool-edit="clear" class="danger">ОЧИСТИТЬ</button>
+<button type="button" data-tool-copy="editor" class="primary">КОПИРОВАТЬ</button>
+<button type="button" data-tool-download="editor">СКАЧАТЬ TXT</button>
+</div>
+</section>
+<section class="aeon-toolbox-panel" data-tool-panel="notes" hidden>
+<div class="aeon-toolbox-note-layout">
+<div>
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-note-search">ПОИСК ПО ЗАМЕТКАМ</label><input id="aeon-toolbox-note-search" class="aeon-toolbox-search" placeholder="Название или текст..."></div>
+<div class="aeon-toolbox-actions"><button type="button" id="aeon-toolbox-new-note" class="primary">НОВАЯ ЗАМЕТКА</button><button type="button" id="aeon-toolbox-export-notes">ЭКСПОРТ JSON</button><button type="button" id="aeon-toolbox-import-notes">ИМПОРТ JSON</button><input type="file" id="aeon-toolbox-import-file" accept="application/json,.json" hidden></div>
+<div class="aeon-toolbox-notes-list" id="aeon-toolbox-notes-list"><div class="aeon-toolbox-empty">Заметок пока нет.</div></div>
+</div>
+<div>
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-note-title">НАЗВАНИЕ</label><input id="aeon-toolbox-note-title" maxlength="160" placeholder="Название заметки"></div>
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-note-text">СОДЕРЖАНИЕ</label><textarea id="aeon-toolbox-note-text" style="min-height:260px" placeholder="Ваши мысли, планы и идеи..."></textarea></div>
+<div class="aeon-toolbox-actions"><button type="button" id="aeon-toolbox-save-note" class="primary">СОХРАНИТЬ</button><button type="button" id="aeon-toolbox-delete-note" class="danger">УДАЛИТЬ</button><button type="button" id="aeon-toolbox-copy-note">КОПИРОВАТЬ</button></div>
+</div>
+</div>
+</section>
+</div>
+<div class="aeon-toolbox-foot"><span>Личные заметки хранятся в браузере на этом устройстве</span><span class="aeon-toolbox-online" id="aeon-toolbox-network">ПРОВЕРКА СЕТИ</span></div>
+</dialog>
+<script id="aeon-toolbox-functions">
+(() => {
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const dialog = $('#aeon-toolbox-dialog');
+    const trigger = $('#aeon-command-trigger');
+    if (!dialog || !trigger || $('#aeon-toolbox-open')) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'aeon-toolbox-open';
+    button.className = 'site-nav-command';
+    button.textContent = 'ИНСТРУМЕНТЫ';
+    button.setAttribute('aria-haspopup', 'dialog');
+    trigger.insertAdjacentElement('afterend', button);
+    const topic = $('#aeon-toolbox-topic');
+    const format = $('#aeon-toolbox-format');
+    const result = $('#aeon-toolbox-result');
+    const editor = $('#aeon-toolbox-editor');
+    const notesList = $('#aeon-toolbox-notes-list');
+    const noteTitle = $('#aeon-toolbox-note-title');
+    const noteText = $('#aeon-toolbox-note-text');
+    const noteSearch = $('#aeon-toolbox-note-search');
+    const network = $('#aeon-toolbox-network');
+    const storageKey = 'aeon_core_tool_notes_v1';
+    let activeNote = null;
+    let notes = readNotes();
+    const notify = message => {
+        if (typeof window.showToast === 'function') window.showToast(message);
+        else {
+            network.textContent = message;
+            setTimeout(updateNetwork, 2200);
+        }
+    };
+    const readNotes = () => {
+        try {
+            const data = JSON.parse(localStorage.getItem(storageKey) || '[]');
+            return Array.isArray(data) ? data.filter(item => item && typeof item.id === 'string' && typeof item.text === 'string').slice(0, 300) : [];
+        } catch (error) {
+            return [];
+        }
+    };
+    const writeNotes = () => {
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(notes.slice(0, 300)));
+            return true;
+        } catch (error) {
+            notify('Не удалось сохранить заметки: память браузера недоступна');
+            return false;
+        }
+    };
+    const updateNetwork = () => {
+        const online = navigator.onLine;
+        network.textContent = online ? 'ОНЛАЙН' : 'ОФЛАЙН';
+        network.classList.toggle('offline', !online);
+    };
+    const setPanel = name => {
+        dialog.querySelectorAll('[data-tool-tab]').forEach(tab => tab.setAttribute('aria-selected', String(tab.dataset.toolTab === name)));
+        dialog.querySelectorAll('[data-tool-panel]').forEach(panel => panel.hidden = panel.dataset.toolPanel !== name);
+    };
+    const cleanTopic = () => topic.value.trim() || 'Исследование человеческого мышления';
+    const titleCase = value => value.charAt(0).toLocaleUpperCase('ru-RU') + value.slice(1);
+    const formats = {
+        essay: ['Введение и постановка вопроса', 'Основная идея и ключевые понятия', 'Аргументы и доказательства', 'Альтернативная точка зрения', 'Собственный анализ', 'Вывод и итоговая позиция'],
+        research: ['Актуальность темы', 'Цель и задачи исследования', 'Объект, предмет и гипотеза', 'Методы и источники', 'Анализ результатов', 'Ограничения исследования', 'Выводы и направления дальнейшей работы'],
+        project: ['Проблема и ожидаемый результат', 'Целевая аудитория', 'Требования и ограничения', 'Этапы реализации', 'Необходимые ресурсы', 'Критерии успешности', 'Риски и способы их уменьшения'],
+        article: ['Заголовок и главная мысль', 'Краткий вводный контекст', 'Основные факты и аргументы', 'Примеры и практическое значение', 'Вывод для читателя'],
+        presentation: ['Титульный слайд и цель', 'Контекст и проблема', 'Ключевые идеи', 'Примеры и иллюстрации', 'Результаты или выводы', 'Финальный тезис и вопросы']
+    };
+    const makePlan = (value, type) => {
+        const heading = {essay:'ПЛАН ЭССЕ',research:'ПЛАН ИССЛЕДОВАНИЯ',project:'ПЛАН ПРОЕКТА',article:'ПЛАН СТАТЬИ',presentation:'ПЛАН ПРЕЗЕНТАЦИИ'}[type] || 'ПЛАН';
+        return [heading, titleCase(value), '', ...formats[type].map((item, index) => (index + 1) + '. ' + item + '\n   Связь с темой: ' + value + '.')].join('\n');
+    };
+    const makeTheses = value => [
+        'КЛЮЧЕВЫЕ ТЕЗИСЫ',
+        titleCase(value),
+        '',
+        '1. Определить, почему тема «' + value + '» важна в современном контексте.',
+        '2. Разделить основные понятия и уточнить их значение.',
+        '3. Выделить причины, механизмы и условия рассматриваемого явления.',
+        '4. Сопоставить несколько подходов и проверить их сильные стороны.',
+        '5. Подкрепить выводы конкретными примерами и аргументами.',
+        '6. Сформулировать практическое значение и дальнейшие вопросы.'
+    ].join('\n');
+    const makeQuestions = value => [
+        'ВОПРОСЫ ДЛЯ РАЗМЫШЛЕНИЯ',
+        titleCase(value),
+        '',
+        '1. Как можно точно определить понятие «' + value + '»?',
+        '2. Почему эта тема важна и для кого?',
+        '3. Какие причины привели к возникновению рассматриваемой ситуации?',
+        '4. Какие факторы сильнее всего влияют на результат?',
+        '5. Какие существуют альтернативные точки зрения?',
+        '6. Какие факты подтверждают или опровергают каждую позицию?',
+        '7. Что изменится, если изменить одно из ключевых условий?',
+        '8. Какие практические выводы можно сделать?',
+        '9. Какие вопросы пока остаются без ответа?'
+    ].join('\n');
+    const randomTopics = ['Сознание и искусственный интеллект','Свобода выбора в цифровом обществе','Будущее образования','Этика научных открытий','Творчество и технологии','Человек в эпоху автоматизации','Память и формирование личности','Устойчивое развитие городов'];
+    const countWords = value => (value.trim().match(/\S+/g) || []).length;
+    const updateStats = () => {
+        const value = editor.value;
+        const words = countWords(value);
+        const chars = value.length;
+        const minutes = words ? Math.max(1, Math.ceil(words / 180)) : 0;
+        $('#aeon-toolbox-stats').innerHTML = '<span class="aeon-toolbox-stat">' + words + ' слов</span><span class="aeon-toolbox-stat">' + chars + ' символов</span><span class="aeon-toolbox-stat">' + minutes + ' мин. чтения</span>';
+    };
+    const downloadText = (value, name) => {
+        if (!value.trim()) {
+            notify('Сначала добавьте текст');
+            return;
+        }
+        const blob = new Blob([value], {type:'text/plain;charset=utf-8'});
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = name;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    const copyText = async value => {
+        if (!value.trim()) {
+            notify('Нет текста для копирования');
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(value);
+            notify('Текст скопирован');
+        } catch (error) {
+            const field = document.createElement('textarea');
+            field.value = value;
+            field.style.position = 'fixed';
+            field.style.opacity = '0';
+            document.body.append(field);
+            field.select();
+            const copied = document.execCommand('copy');
+            field.remove();
+            notify(copied ? 'Текст скопирован' : 'Не удалось скопировать текст');
+        }
+    };
+    const renderNotes = () => {
+        const query = noteSearch.value.trim().toLocaleLowerCase('ru-RU');
+        const filtered = notes.filter(note => (note.title + ' ' + note.text).toLocaleLowerCase('ru-RU').includes(query)).sort((a,b) => b.updatedAt - a.updatedAt);
+        notesList.replaceChildren();
+        if (!filtered.length) {
+            const empty = document.createElement('div');
+            empty.className = 'aeon-toolbox-empty';
+            empty.textContent = notes.length ? 'По запросу ничего не найдено.' : 'Заметок пока нет. Создайте первую заметку.';
+            notesList.append(empty);
+            return;
+        }
+        filtered.forEach(note => {
+            const row = document.createElement('div');
+            row.className = 'aeon-toolbox-note-item';
+            row.setAttribute('aria-current', String(note.id === activeNote));
+            const open = document.createElement('button');
+            open.type = 'button';
+            open.className = 'aeon-toolbox-note-copy';
+            const title = document.createElement('strong');
+            title.textContent = note.title || 'Без названия';
+            const preview = document.createElement('small');
+            preview.textContent = note.text.slice(0, 110).replace(/\s+/g, ' ');
+            open.append(title, preview);
+            open.addEventListener('click', () => loadNote(note.id));
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'aeon-toolbox-note-delete';
+            remove.textContent = '×';
+            remove.setAttribute('aria-label', 'Удалить ' + (note.title || 'заметку'));
+            remove.addEventListener('click', () => deleteNote(note.id));
+            row.append(open, remove);
+            notesList.append(row);
+        });
+    };
+    const loadNote = id => {
+        const note = notes.find(item => item.id === id);
+        if (!note) return;
+        activeNote = id;
+        noteTitle.value = note.title;
+        noteText.value = note.text;
+        renderNotes();
+    };
+    const resetNote = () => {
+        activeNote = null;
+        noteTitle.value = '';
+        noteText.value = '';
+        renderNotes();
+        noteTitle.focus();
+    };
+    const saveNote = () => {
+        const text = noteText.value.trim();
+        if (!text) {
+            notify('Введите содержание заметки');
+            return;
+        }
+        const now = Date.now();
+        const title = noteTitle.value.trim() || 'Заметка ' + new Date(now).toLocaleDateString('ru-RU');
+        if (activeNote) {
+            const existing = notes.find(item => item.id === activeNote);
+            if (existing) Object.assign(existing, {title, text, updatedAt:now});
+        } else {
+            activeNote = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(now) + Math.random().toString(36).slice(2,8);
+            notes.unshift({id:activeNote,title,text,updatedAt:now});
+        }
+        if (writeNotes()) {
+            noteTitle.value = title;
+            renderNotes();
+            notify('Заметка сохранена на этом устройстве');
+        }
+    };
+    const deleteNote = id => {
+        const note = notes.find(item => item.id === id);
+        if (!note || !window.confirm('Удалить заметку «' + (note.title || 'Без названия') + '»?')) return;
+        notes = notes.filter(item => item.id !== id);
+        if (activeNote === id) resetNote();
+        writeNotes();
+        renderNotes();
+        notify('Заметка удалена');
+    };
+    const exportNotes = () => {
+        const payload = JSON.stringify({app:'AEON_CORE_NOTES',version:1,exportedAt:new Date().toISOString(),notes}, null, 2);
+        const blob = new Blob([payload], {type:'application/json;charset=utf-8'});
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'AEON_CORE_NOTES_' + new Date().toISOString().slice(0,10) + '.json';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    const importNotes = async file => {
+        if (!file) return;
+        try {
+            if (file.size > 2 * 1024 * 1024) throw new Error('Файл слишком большой');
+            const data = JSON.parse(await file.text());
+            const incoming = Array.isArray(data) ? data : data && Array.isArray(data.notes) ? data.notes : null;
+            if (!incoming) throw new Error('Неверный формат файла');
+            const seen = new Set(notes.map(note => note.id));
+            const valid = incoming.filter(note => note && typeof note.title === 'string' && typeof note.text === 'string').slice(0, 300).map(note => ({
+                id: typeof note.id === 'string' && !seen.has(note.id) ? note.id : 'import-' + Date.now() + '-' + Math.random().toString(36).slice(2,8),
+                title:note.title.slice(0,160),
+                text:note.text.slice(0,100000),
+                updatedAt:Number.isFinite(note.updatedAt) ? note.updatedAt : Date.now()
+            }));
+            notes = [...valid, ...notes].slice(0,300);
+            if (writeNotes()) {
+                renderNotes();
+                notify('Импортировано заметок: ' + valid.length);
+            }
+        } catch (error) {
+            notify('Не удалось импортировать файл: ' + error.message);
+        }
+    };
+    button.addEventListener('click', () => {
+        dialog.showModal();
+        updateNetwork();
+        renderNotes();
+    });
+    $('#aeon-toolbox-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+        if (event.target === dialog) {
+            const rect = dialog.getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+        }
+    });
+    dialog.querySelectorAll('[data-tool-tab]').forEach(tab => tab.addEventListener('click', () => setPanel(tab.dataset.toolTab)));
+    dialog.querySelectorAll('[data-tool-generate]').forEach(control => control.addEventListener('click', () => {
+        const value = cleanTopic();
+        const mode = control.dataset.toolGenerate;
+        result.value = mode === 'plan' ? makePlan(value, format.value) : mode === 'theses' ? makeTheses(value) : makeQuestions(value);
+    }));
+    $('#aeon-toolbox-random').addEventListener('click', () => {
+        topic.value = randomTopics[Math.floor(Math.random() * randomTopics.length)];
+        result.value = makePlan(cleanTopic(), format.value);
+    });
+    $('#aeon-toolbox-save-output').addEventListener('click', () => {
+        if (!result.value.trim()) {
+            notify('Сначала создайте результат');
+            return;
+        }
+        setPanel('notes');
+        noteTitle.value = 'Материал: ' + cleanTopic();
+        noteText.value = result.value;
+        activeNote = null;
+        renderNotes();
+    });
+    editor.addEventListener('input', updateStats);
+    dialog.querySelectorAll('[data-tool-edit]').forEach(control => control.addEventListener('click', () => {
+        const mode = control.dataset.toolEdit;
+        if (mode === 'trim') editor.value = editor.value.replace(/[ \t]+/g, ' ').replace(/[ \t]*\n[ \t]*/g, '\n').trim();
+        if (mode === 'paragraphs') editor.value = editor.value.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n[ \t]*\n(?:[ \t]*\n)+/g, '\n\n').trim();
+        if (mode === 'upper') editor.value = editor.value.toLocaleUpperCase('ru-RU');
+        if (mode === 'lower') editor.value = editor.value.toLocaleLowerCase('ru-RU');
+        if (mode === 'sentence') editor.value = editor.value.toLocaleLowerCase('ru-RU').replace(/(^\s*[а-яёa-z]|[.!?]\s+[а-яёa-z])/giu, value => value.toLocaleUpperCase('ru-RU'));
+        if (mode === 'clear') editor.value = '';
+        updateStats();
+    }));
+    dialog.querySelectorAll('[data-tool-copy]').forEach(control => control.addEventListener('click', () => copyText(control.dataset.toolCopy === 'result' ? result.value : editor.value)));
+    dialog.querySelectorAll('[data-tool-download]').forEach(control => control.addEventListener('click', () => downloadText(control.dataset.toolDownload === 'result' ? result.value : editor.value, control.dataset.toolDownload === 'result' ? 'AEON_CORE_RESULT.txt' : 'AEON_CORE_TEXT.txt')));
+    $('#aeon-toolbox-new-note').addEventListener('click', resetNote);
+    $('#aeon-toolbox-save-note').addEventListener('click', saveNote);
+    $('#aeon-toolbox-delete-note').addEventListener('click', () => activeNote && deleteNote(activeNote));
+    $('#aeon-toolbox-copy-note').addEventListener('click', () => copyText(noteTitle.value + '\n\n' + noteText.value));
+    $('#aeon-toolbox-export-notes').addEventListener('click', exportNotes);
+    $('#aeon-toolbox-import-notes').addEventListener('click', () => $('#aeon-toolbox-import-file').click());
+    $('#aeon-toolbox-import-file').addEventListener('change', event => {
+        importNotes(event.target.files && event.target.files[0]);
+        event.target.value = '';
+    });
+    noteSearch.addEventListener('input', renderNotes);
+    window.addEventListener('online', updateNetwork);
+    window.addEventListener('offline', updateNetwork);
+    renderNotes();
+    updateStats();
+    updateNetwork();
+    const shortcutsDialog = $('#aeon-shortcuts-dialog');
+    if (shortcutsDialog) {
+        const list = shortcutsDialog.querySelector('ul');
+        if (list) {
+            const item = document.createElement('li');
+            const label = document.createElement('span');
+            label.textContent = 'Открыть дополнительные инструменты';
+            const key = document.createElement('kbd');
+            key.textContent = 'Кнопка ИНСТРУМЕНТЫ';
+            item.append(label, key);
+            list.append(item);
+        }
+    }
+})();
+</script>
+<script id="aeon-pwa-registration">
+(() => {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register(new URL('./sw.js', document.baseURI).href).catch(() => {});
+    });
+})();
+</script>
+
 </body>
 </html>
