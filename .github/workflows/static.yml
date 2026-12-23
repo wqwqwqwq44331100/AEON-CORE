@@ -21,15 +21,37 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
+
       - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/configure-pages@v6.0.0
+
+      - name: Upload Pages artifact
+        id: pages-artifact
+        uses: actions/upload-pages-artifact@v5.0.1
         with:
-          path: '.'
+          name: github-pages
+          path: .
+          retention-days: 1
+
+      - name: Verify Pages artifact
+        shell: bash
+        env:
+          PAGES_ARTIFACT_ID: ${{ steps.pages-artifact.outputs.artifact_id }}
+        run: |
+          if [[ -z "$PAGES_ARTIFACT_ID" ]]; then
+            echo "::error::The GitHub Pages artifact was not uploaded."
+            exit 1
+          fi
+          echo "GitHub Pages artifact is ready: $PAGES_ARTIFACT_ID"
+
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v5.0.1
+        env:
+          NODE_OPTIONS: --disable-warning=DEP0040
+        with:
+          artifact_name: github-pages
