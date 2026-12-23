@@ -65,6 +65,28 @@ if (languageStart < 0 || languageEnd < 0) {
 }
 
 if (!html.includes('navigator.serviceWorker.register')) errors.push('Service worker registration was not found.');
+const toolboxStart = html.indexOf('<script id="aeon-toolbox-functions">');
+const toolboxEnd = toolboxStart >= 0 ? html.indexOf('</script>',toolboxStart) : -1;
+const toolbox = toolboxStart >= 0 && toolboxEnd > toolboxStart ? html.slice(toolboxStart,toolboxEnd) : '';
+const readNotesDeclaration = toolbox.indexOf('const readNotes =');
+const notesInitialization = toolbox.indexOf('let notes = readNotes();');
+if (readNotesDeclaration < 0 || notesInitialization < 0 || readNotesDeclaration > notesInitialization) {
+    errors.push('Toolbox notes must be initialized after readNotes is declared.');
+}
+
+const workbenchMarkup = html.indexOf('id="aeon-core-workbench"');
+const workbenchScript = html.indexOf('<script id="aeon-core-workbench-tools">');
+if (workbenchMarkup < 0 || workbenchScript < 0 || workbenchMarkup > workbenchScript) {
+    errors.push('Core workbench markup must exist before its controller script.');
+}
+
+const tabControllerStart = html.indexOf('<script id="aeon-workspace-tab-controller">');
+const tabControllerEnd = tabControllerStart >= 0 ? html.indexOf('</script>',tabControllerStart) : -1;
+const tabController = tabControllerStart >= 0 && tabControllerEnd > tabControllerStart ? html.slice(tabControllerStart,tabControllerEnd) : '';
+if (!tabController.includes("panel.tagName !== 'MAIN'")) errors.push('The main landmark must not be assigned the tabpanel role.');
+
+if (/<a\\s+onclick="openModal\\('/.test(html)) errors.push('Modal actions in the footer must use buttons, not anchors without destinations.');
+
 if (!html.includes('rel="manifest"')) errors.push('Web app manifest link was not found.');
 if (!fs.existsSync(path.join(root,'README.ru.md'))) errors.push('Russian README is missing.');
 if (!fs.existsSync(path.join(root,'SECURITY.ru.md'))) errors.push('Russian security policy is missing.');
