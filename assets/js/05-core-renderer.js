@@ -462,7 +462,7 @@
 
     const originalBuild = buildMaterial;
     const originalRenderGenerated = renderGenerated;
-    const renderWithFormat = () => {
+    function renderWithFormat() {
         const english = window.AEON_LANG === 'en';
         const topic = clean(topicInput.value).slice(0, 120);
         if (!topic) return originalRenderGenerated();
@@ -528,7 +528,7 @@
         const save = $('.btn-save');
         if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? '★ В СЕЙФЕ' : '☆ СОХРАНИТЬ';
         if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);
-    };
+    }
 
     window.AEON_GENERATE_STUDIO = renderWithFormat;
 
