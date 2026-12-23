@@ -1,0 +1,41 @@
+# Repository instructions
+
+## Project model
+
+- AEON CORE is a static, client-side browser application hosted on GitHub Pages.
+- The main application is maintained in `index.html`; the project currently has no Node package manifest, build framework, application backend, or remote AI service.
+- Preserve the existing architecture and extend the current implementation. Do not replace the application with a new framework or rewrite it from scratch.
+- Keep newly added code free of comments unless comments are explicitly requested.
+- Avoid adding runtime dependencies. Prefer browser APIs and Node built-ins for repository tooling.
+
+## Localization
+
+- Russian and English are supported. Every new visible label, button, title, placeholder, status, generated tool output, dialog, and error message must work in both languages.
+- Add exact source/English pairs to the language dictionary in `aeon-language-switcher-v3`.
+- Dynamic generators must provide language-specific output; do not rely on translating only the visible static DOM.
+- Keep input attributes such as `placeholder`, `title`, and `aria-label` covered by the translator.
+- Test a language switch after dynamic content has been created, not only on the initial page.
+
+## Product and data boundaries
+
+- The built-in generators use local templates and procedural logic. Do not describe or implement them as a connected AI model.
+- Do not add external API calls, analytics, telemetry, or remote services without an explicit product requirement and privacy review.
+- Never place API keys, credentials, or private tokens in `index.html` or other client-side files.
+- Keep user data local unless an explicitly approved backend is designed.
+- Do not claim that the security dashboard, checksum, or SIG value is an independent security audit or a cryptographic digital signature.
+
+## Security and storage
+
+- The custom-password archive uses Web Crypto AES-256-GCM with PBKDF2-SHA-512. Preserve authenticated encryption and secure random salt/IV generation.
+- The device-key mode is not an independent protection boundary against access to the same browser profile or origin.
+- Toolbox notes, editor drafts, reading notes, preferences, JSON exports, and Markdown exports are separate from the encrypted archive.
+- Validate and normalize imported files before using their contents. Preserve existing size limits.
+- Do not weaken the Content Security Policy or introduce remote scripts without a reviewed need.
+
+## Documentation and validation
+
+- Keep `README.md` and `README.ru.md` aligned in meaning and feature coverage.
+- Keep `SECURITY.md` and `SECURITY.ru.md` aligned in security claims and limitations.
+- Run `node scripts/quality-check.mjs` after modifying application or validation code.
+- Review GitHub Actions, Dependabot, CodeQL, and Lighthouse results before treating a change as complete.
+- Lighthouse measures performance and accessibility; it does not automatically optimize the application.
