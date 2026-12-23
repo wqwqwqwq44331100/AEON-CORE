@@ -294,6 +294,10 @@ if(!css.includes('.aeon-custom-grid')||!css.includes('.aeon-prompt-library-resul
 if(!css.includes('.aeon-generation-context'))errors.push('Extended generation context styles are missing.');
 if(!read('assets/js/21-language.js').includes('FILE IS PROCESSED LOCALLY'))errors.push('English file-processing notice translation is missing.');
 if(!read('assets/js/05-core-renderer.js').includes('INTERNAL ATTRIBUTION')||!read('assets/js/05-core-renderer.js').includes('VISUAL INTERPRETATION •')||!read('assets/js/05-core-renderer.js').includes('READY • ${result.profile.label.toUpperCase()}'))errors.push('English generated Studio output labels are missing.');
+const rendererSource=read('assets/js/05-core-renderer.js');
+const rendererDeclaration=rendererSource.indexOf('const renderWithFormat = () =>');
+const rendererExport=rendererSource.indexOf('window.AEON_GENERATE_STUDIO = renderWithFormat;');
+if(rendererDeclaration<0||rendererExport<rendererDeclaration)errors.push('Studio renderer must be initialized before it is exposed on window.');
 if(!read('en/index.html').includes('AEON CORE is a local-first creative workspace'))errors.push('English page metadata is incomplete.');
 if(!read('en/index.html').includes('aeon-language-visibility-gate')||!css.includes('html.aeon-language-pending body{visibility:hidden!important}'))errors.push('English language rendering gate is missing.');
 if(!read('assets/js/21-language.js').includes("document.documentElement.classList.remove('aeon-language-pending')"))errors.push('English language rendering gate is not released after translation.');
