@@ -271,7 +271,7 @@ if(!read('assets/js/24-local-backup.js').includes('indexedDB.open'))errors.push(
 const backup=read('assets/js/24-local-backup.js');
 if(!backup.includes('const maxSnapshots = 8')||!backup.includes("vault.enc === true")||!backup.includes('SHA-256'))errors.push('Local backup retention, encrypted-vault filtering, or checksum validation is missing.');
 if(!exists('scripts/browser-smoke.mjs'))errors.push('Chromium browser smoke tests are missing.');
-if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v5'"))errors.push('Service worker cache version was not updated.');
+if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v6'"))errors.push('Service worker cache version was not updated.');
 if(!css.includes('.aeon-backup-panel'))errors.push('Local backup manager styles are missing.');
 if(!read('assets/js/25-generation-context.js').includes('window.AEON_BUILD_CONTEXT'))errors.push('Extended generation context is missing.');
 if(!read('assets/js/25-generation-context.js').includes('STAKEHOLDER PERSPECTIVES')||!read('assets/js/25-generation-context.js').includes('EVIDENCE VERIFICATION PLAN'))errors.push('Extended generation sections are missing.');
