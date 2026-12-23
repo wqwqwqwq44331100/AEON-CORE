@@ -5,13 +5,13 @@ const root = process.cwd();
 const errors = [];
 const read = file => fs.readFileSync(path.join(root,file),'utf8');
 const html = read('index.html');
-const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
 let checkedScripts = 0;
 
 for (let index = 0; index < scripts.length; index++) {
     const attributes = scripts[index][1];
     const source = scripts[index][2];
-    if (/type=["']application\\/(?:ld\\+)?json/i.test(attributes)) continue;
+    if (/type=["']application\/(?:ld\+)?json/i.test(attributes)) continue;
     try {
         new Function(source);
         checkedScripts++;
@@ -32,13 +32,13 @@ try {
     errors.push('sw.js: ' + error.message);
 }
 
-const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]).filter(id => !id.includes('${'));
+const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]).filter(id => !id.includes(String.fromCharCode(36)));
 const duplicateIds = [...new Set(ids.filter((id,index) => ids.indexOf(id) !== index))];
 if (duplicateIds.length) errors.push('Duplicate HTML IDs: ' + duplicateIds.join(', '));
 
-const localReferences = [...html.matchAll(/\\b(?:src|href)=["']([^"']+)["']/gi)]
+const localReferences = [...html.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)]
     .map(match => match[1])
-    .filter(value => value && !/^(?:[a-z][a-z0-9+.-]*:|\\/\\/|#)/i.test(value));
+    .filter(value => value && !/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(value));
 
 for (const reference of new Set(localReferences)) {
     const clean = decodeURIComponent(reference.split(/[?#]/,1)[0]);
