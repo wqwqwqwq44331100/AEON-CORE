@@ -3020,3 +3020,7 @@ body {
 .aeon-backup-divider{height:1px;margin:22px 0;background:rgba(255,255,255,.1)}
 .aeon-backup-warning{margin:18px 0 0;padding:13px 15px;border:1px solid rgba(255,185,90,.25);border-radius:10px;background:rgba(255,185,90,.045);color:rgba(255,225,185,.82);font-size:11px;line-height:1.75}
 @media(max-width:600px){.aeon-backup-intro{display:block}.aeon-backup-local-mark{display:inline-flex;margin-top:8px}.aeon-backup-metrics{grid-template-columns:1fr}.aeon-backup-metrics>div{padding:11px}.aeon-backup-metrics strong{font-size:15px}.aeon-backup-actions button{flex:1 1 100%}}
+
+@media (min-width: 701px) {
+    .workspace-intro-copy { min-height: 124px; }
+}
