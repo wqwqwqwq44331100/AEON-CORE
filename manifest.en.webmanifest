@@ -1,0 +1,26 @@
+{
+  "id": "./en/",
+  "name": "AEON CORE",
+  "short_name": "AEON CORE",
+  "description": "A local creative workspace for ideas, writing, procedural art, and personal archives.",
+  "lang": "en",
+  "start_url": "./en/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050507",
+  "theme_color": "#050507",
+  "categories": [
+    "productivity",
+    "education",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

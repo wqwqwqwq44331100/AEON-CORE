@@ -3,7 +3,7 @@
 ## Project model
 
 - AEON CORE is a static, client-side browser application hosted on GitHub Pages.
-- The main application is maintained in `index.html`; the project currently has no Node package manifest, build framework, application backend, or remote AI service.
+- The root `index.html` is a language gateway. The Russian and English applications live in `ru/index.html` and `en/index.html`, with shared CSS in `assets/css/site.css` and ordered browser modules in `assets/js/`. The project has no application backend or remote AI service.
 - Preserve the existing architecture and extend the current implementation. Do not replace the application with a new framework or rewrite it from scratch.
 - Keep newly added code free of comments unless comments are explicitly requested.
 - Avoid adding runtime dependencies. Prefer browser APIs and Node built-ins for repository tooling.
@@ -11,7 +11,7 @@
 ## Localization
 
 - Russian and English are supported. Every new visible label, button, title, placeholder, status, generated tool output, dialog, and error message must work in both languages.
-- Add exact source/English pairs to the language dictionary in `aeon-language-switcher-v3`.
+- Keep the Russian and English strings in `assets/js/21-language.js` or provide an explicit language-aware implementation for dynamically created UI.
 - Dynamic generators must provide language-specific output; do not rely on translating only the visible static DOM.
 - Keep input attributes such as `placeholder`, `title`, and `aria-label` covered by the translator.
 - Test a language switch after dynamic content has been created, not only on the initial page.

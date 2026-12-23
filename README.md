@@ -59,9 +59,12 @@ The Tools workspace includes:
 - **Word frequency:** counts and displays frequently used words in the current text.
 - **Draft autosave:** stores the editor draft in the current browser profile.
 - **Personal notes:** create, edit, search, copy, delete, import, and export notes as JSON.
-- **Focus timer:** 5-, 25-, and 50-minute sessions.
+- **Focus timer:** 5-, 25-, and 50-minute sessions; the running countdown is restored after a page reload.
+- **Generator autosave:** the current topic, format, and generated result are restored from the browser profile.
+- **Automatic note saving:** note edits are saved locally while typing, without requiring a manual save click.
+- **Local backup manager:** up to eight IndexedDB restore points, manual restore, JSON export/import with a SHA-256 consistency checksum, browser storage estimates, and a persistent-storage request.
 
-The editor draft and personal notes are stored locally in the browser and are not part of the encrypted Core archive.
+The editor draft, generator draft, and personal notes are stored locally in the browser and are not part of the encrypted Core archive.
 
 ### 4. Archive and data transfer
 
@@ -124,6 +127,8 @@ The application stores data in the browser's origin storage, including:
 
 This storage is local to the browser profile and origin. It is not synchronized between devices. Clearing browser or site data, using a different browser profile, or resetting the browser can remove locally stored content. Use the export functions to create independent backups.
 
+The Local Backups panel keeps up to eight restore points in IndexedDB in the same browser profile. These points are not independent device backups and can be removed when site data is cleared. The downloadable JSON backup excludes the device-specific vault key. It includes the vault only when a custom master password protects it; notes and drafts in the JSON remain readable plain text. The SHA-256 checksum detects accidental or deliberate file changes but does not authenticate the author or encrypt the file.
+
 ### Vault encryption
 
 When a custom master password is configured, the archive uses the browser Web Crypto API with AES-256-GCM. The encryption key is derived using PBKDF2 with SHA-512 and 210,000 iterations. Each encrypted package uses a generated salt and initialization vector.
@@ -174,11 +179,18 @@ A secure context such as HTTPS or localhost is required for browser features inc
 
 | Path | Purpose |
 | --- | --- |
-| `index.html` | Main application, interface, styles, and client-side functionality |
-| `manifest.webmanifest` | Installable web application metadata |
+| `index.html` | Root language-selection gateway |
+| `ru/index.html` | Russian application page |
+| `en/index.html` | English application page |
+| `assets/css/site.css` | Shared application and gateway styles |
+| `assets/js/01-*.js` through `24-*.js` | Ordered browser modules |
+| `manifest.webmanifest` | Russian PWA metadata |
+| `manifest.en.webmanifest` | English PWA metadata |
 | `sw.js` | Application-shell and same-origin resource caching |
 | `icon.svg` | Application icon |
-
+| `scripts/quality-check.mjs` | Static structure, syntax, and reference checks |
+| `scripts/browser-smoke.mjs` | Chromium browser interaction and persistence checks |
+| `.github/workflows/browser-smoke.yml` | Browser smoke test workflow |
 | `.github/workflows/static.yml` | GitHub Pages deployment workflow |
 | `README.md` / `README.ru.md` | English and Russian project documentation |
 | `SECURITY.md` / `SECURITY.ru.md` | English and Russian security policies |
@@ -195,7 +207,8 @@ GitHub Pages deploys the static repository content from the `main` branch using 
 
 The repository uses GitHub Actions to run the following checks:
 
-- JavaScript syntax, web manifest validity, unique HTML IDs, and local asset references.
+- JavaScript syntax, both language-specific web manifests, unique HTML IDs, service-worker asset coverage, and local asset references.
+- Chromium browser smoke tests for note and editor autosave, timer restoration, generator persistence, local backup import, and SHA-256 file checks.
 - GitHub's existing default CodeQL configuration scans supported source code for security issues. An additional advanced workflow is not used because GitHub's default CodeQL setup is already enabled.
 - Lighthouse audits of performance, accessibility, best practices, and SEO on the published site.
 - Dependabot checks for GitHub Actions updates and opens pull requests when newer versions are available.
@@ -223,4 +236,4 @@ Third-party components and materials remain subject to their respective licenses
 
 The language gateway is at the repository root. The Russian and English site pages are separate in `ru/` and `en/`. Shared styles live in `assets/css/`; numbered browser scripts live in `assets/js/` and preserve the original execution order and globals.
 
-The toolbox includes local text-version comparison with a downloadable report and SHA-256 file integrity checking. Selected files are processed in the browser and are not uploaded.
+The toolbox includes local text-version comparison, SHA-256 file integrity checking, autosaved notes and drafts, a persistent focus timer, and a local backup manager. Selected files are processed in the browser and are not uploaded.

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aeon-core-shell-v2';
+const CACHE_NAME = 'aeon-core-shell-v3';
 const BASE_PATH = new URL('./', self.location.href).pathname;
 const APP_FILES = [
     BASE_PATH,
@@ -8,6 +8,7 @@ const APP_FILES = [
     BASE_PATH + 'en/',
     BASE_PATH + 'en/index.html',
     BASE_PATH + 'manifest.webmanifest',
+    BASE_PATH + 'manifest.en.webmanifest',
     BASE_PATH + 'icon.svg',
     BASE_PATH + 'assets/css/site.css',
     BASE_PATH + 'assets/js/01-core-engine.js',
@@ -32,7 +33,8 @@ const APP_FILES = [
     BASE_PATH + 'assets/js/20-service-worker.js',
     BASE_PATH + 'assets/js/21-language.js',
     BASE_PATH + 'assets/js/22-text-comparison.js',
-    BASE_PATH + 'assets/js/23-sha256-checker.js'
+    BASE_PATH + 'assets/js/23-sha256-checker.js',
+    BASE_PATH + 'assets/js/24-local-backup.js'
 ];
 
 self.addEventListener('install', event => {

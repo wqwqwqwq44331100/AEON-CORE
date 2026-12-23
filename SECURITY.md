@@ -98,6 +98,8 @@ The following limitations are important:
 
 - If the vault is used without a custom master password, its device-specific key is stored in the same browser origin as the encrypted archive. This mode does not protect the archive against an attacker who can read the browser profile or execute code in the same origin.
 - The vault protects the Core archive only. Toolbox notes, editor drafts, per-block reading notes, interface preferences, and language settings are stored separately in ordinary browser storage.
+
+The Local Backups panel may keep up to eight restore points in IndexedDB under the same browser origin. These points can help recover from an accidental application change but are not independent backups and can be lost with the browser profile or site data. External JSON backup files include notes and drafts as readable plain text. The device-specific key is not exported; an archive is included in the file only when it is protected by a custom master password. The SHA-256 checksum is an integrity check, not encryption or an authenticated digital signature.
 - JSON and Markdown archive exports are readable files. Only the AEON encrypted-container export uses the archive encryption format.
 - A profile export is a settings transfer file, not an encrypted archive backup.
 - Once the vault is unlocked, the application must hold decrypted archive data in the active page context. Malicious scripts, compromised browser extensions, malware, or access to an unlocked device may expose that data.

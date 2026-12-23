@@ -27,6 +27,9 @@
     let focusEndsAt = 0;
     let focusInterval = null;
     let focusRunning = false;
+    let noteAutoSaveTimer = null;
+    const focusStateKey = 'aeon_core_focus_timer_v1';
+    let lastPersistedFocusRemaining = -1;
 
     let activeNote = null;
     const readNotes = () => {
@@ -143,6 +146,34 @@
         en: ['Consciousness and artificial intelligence','Freedom of choice in a digital society','The future of education','Ethics of scientific discovery','Creativity and technology','People in an age of automation','Memory and personal identity','Sustainable cities']
     };
     const countWords = value => (value.trim().match(/\S+/g) || []).length;
+    const generatorStateKey = 'aeon_core_generator_v1';
+    const saveGeneratorState = () => {
+        try {
+            localStorage.setItem(generatorStateKey, JSON.stringify({topic:topic.value.slice(0,240),format:format.value,result:result.value.slice(0,300000),updatedAt:Date.now()}));
+        } catch (error) {
+            notify(english() ? 'Could not save the generator draft' : 'Не удалось сохранить черновик генератора');
+        }
+    };
+    try {
+        const saved = JSON.parse(localStorage.getItem(generatorStateKey) || 'null');
+        if (saved && typeof saved === 'object') {
+            if (typeof saved.topic === 'string') topic.value = saved.topic.slice(0,240);
+            if (typeof saved.format === 'string' && [...format.options].some(option => option.value === saved.format)) format.value = saved.format;
+            if (typeof saved.result === 'string') result.value = saved.result.slice(0,300000);
+        }
+    } catch (error) {}
+    topic.addEventListener('input', saveGeneratorState);
+    format.addEventListener('change', saveGeneratorState);
+    result.addEventListener('input', saveGeneratorState);
+    const saveDraft = () => {
+        try {
+            localStorage.setItem(draftKey,editor.value);
+            return true;
+        } catch (error) {
+            notify(english() ? 'The editor draft could not be saved in this browser' : 'Не удалось сохранить черновик редактора в этом браузере');
+            return false;
+        }
+    };
     const updateStats = () => {
         const value = editor.value;
         const words = countWords(value);
@@ -191,6 +222,11 @@
         const rest = seconds % 60;
         return String(minutes).padStart(2,'0') + ':' + String(rest).padStart(2,'0');
     };
+    const persistFocusState = () => {
+        try {
+            localStorage.setItem(focusStateKey,JSON.stringify({total:focusTotal,remaining:focusRemaining,endsAt:focusRunning ? focusEndsAt : 0,running:focusRunning,updatedAt:Date.now()}));
+        } catch (error) {}
+    };
     const updateFocusDisplay = () => {
         $('#aeon-toolbox-focus-display').textContent = formatFocusTime(focusRemaining);
         $('#aeon-toolbox-focus-progress').style.width = (focusTotal ? Math.max(0,focusRemaining / focusTotal * 100) : 0) + '%';
@@ -204,6 +240,7 @@
         focusInterval = null;
         focusRunning = false;
         focusRemaining = Math.max(0,Math.ceil((focusEndsAt - Date.now()) / 1000));
+        persistFocusState();
         updateFocusDisplay();
     };
     const tickFocus = () => {
@@ -211,11 +248,40 @@
         if (focusRemaining <= 0) {
             pauseFocus();
             focusRemaining = 0;
+            persistFocusState();
             updateFocusDisplay();
             notify(english() ? 'Focus session complete. Take a short break.' : 'Фокус-сессия завершена. Сделайте небольшой перерыв.');
             return;
         }
+        if (focusRemaining !== lastPersistedFocusRemaining) {
+            lastPersistedFocusRemaining = focusRemaining;
+            persistFocusState();
+        }
         updateFocusDisplay();
+    };
+    const restoreFocusState = () => {
+        try {
+            const saved = JSON.parse(localStorage.getItem(focusStateKey) || 'null');
+            if (!saved || typeof saved !== 'object') return;
+            const total = Number(saved.total);
+            const remaining = Number(saved.remaining);
+            if (!Number.isInteger(total) || total < 60 || total > 3600 || !Number.isFinite(remaining) || remaining < 0 || remaining > total) return;
+            focusTotal = total;
+            focusRemaining = Math.floor(remaining);
+            if (saved.running === true && Number.isFinite(saved.endsAt)) {
+                focusEndsAt = Number(saved.endsAt);
+                focusRemaining = Math.max(0,Math.ceil((focusEndsAt - Date.now()) / 1000));
+                if (focusRemaining > 0) {
+                    focusRunning = true;
+                    focusInterval = setInterval(tickFocus,250);
+                    lastPersistedFocusRemaining = focusRemaining;
+                    persistFocusState();
+                } else {
+                    focusRunning = false;
+                    persistFocusState();
+                }
+            }
+        } catch (error) {}
     };
     const renderNotes = () => {
         const query = noteSearch.value.trim().toLocaleLowerCase('ru-RU');
@@ -254,19 +320,23 @@
     const loadNote = id => {
         const note = notes.find(item => item.id === id);
         if (!note) return;
+        if (noteText.value.trim() && activeNote !== id) saveNote(true);
         activeNote = id;
         noteTitle.value = note.title;
         noteText.value = note.text;
         renderNotes();
     };
-    const resetNote = () => {
+    const resetNote = (preserve = true) => {
+        if (preserve && noteText.value.trim()) saveNote(true);
         activeNote = null;
         noteTitle.value = '';
         noteText.value = '';
         renderNotes();
         noteTitle.focus();
     };
-    const saveNote = () => {
+    const saveNote = (silent = false) => {
+        const previousNotes = notes.map(note => ({...note}));
+        const previousActiveNote = activeNote;
         const text = noteText.value.trim();
         if (!text) {
             notify('Введите содержание заметки');
@@ -284,15 +354,39 @@
         if (writeNotes()) {
             noteTitle.value = title;
             renderNotes();
-            notify('Заметка сохранена на этом устройстве');
+            if (!silent) notify('Заметка сохранена на этом устройстве');
+        } else {
+            notes = previousNotes;
+            activeNote = previousActiveNote;
         }
     };
+    const scheduleNoteSave = () => {
+        if (noteAutoSaveTimer) clearTimeout(noteAutoSaveTimer);
+        noteAutoSaveTimer = setTimeout(() => {
+            noteAutoSaveTimer = null;
+            if (noteText.value.trim()) saveNote(true);
+        },650);
+    };
+    noteTitle.addEventListener('input',scheduleNoteSave);
+    noteText.addEventListener('input',scheduleNoteSave);
+    window.addEventListener('pagehide',() => {
+        if (noteAutoSaveTimer) clearTimeout(noteAutoSaveTimer);
+        if (noteText.value.trim()) saveNote(true);
+        persistFocusState();
+    });
+    document.addEventListener('visibilitychange',() => {
+        if (document.hidden) persistFocusState();
+    });
     const deleteNote = id => {
         const note = notes.find(item => item.id === id);
         if (!note || !window.confirm('Удалить заметку «' + (note.title || 'Без названия') + '»?')) return;
+        const previousNotes = notes;
         notes = notes.filter(item => item.id !== id);
-        if (activeNote === id) resetNote();
-        writeNotes();
+        if (!writeNotes()) {
+            notes = previousNotes;
+            return;
+        }
+        if (activeNote === id) resetNote(false);
         renderNotes();
         notify('Заметка удалена');
     };
@@ -348,11 +442,13 @@
         const value = cleanTopic();
         const mode = control.dataset.toolGenerate;
         result.value = mode === 'plan' ? makePlan(value, format.value) : mode === 'theses' ? makeTheses(value) : makeQuestions(value);
+        saveGeneratorState();
     }));
     $('#aeon-toolbox-random').addEventListener('click', () => {
         const topics = randomTopics[english() ? 'en' : 'ru'];
         topic.value = topics[Math.floor(Math.random() * topics.length)];
         result.value = makePlan(cleanTopic(), format.value);
+        saveGeneratorState();
     });
     $('#aeon-toolbox-save-output').addEventListener('click', () => {
         if (!result.value.trim()) {
@@ -370,7 +466,7 @@
     } catch (error) {}
     editor.addEventListener('input', () => {
         updateStats();
-        try { localStorage.setItem(draftKey,editor.value); } catch (error) {}
+        saveDraft();
     });
     $('#aeon-toolbox-replace-all').addEventListener('click', () => {
         const find = $('#aeon-toolbox-find').value;
@@ -386,7 +482,7 @@
         }
         editor.value = before.replaceAll(find,$('#aeon-toolbox-replace').value);
         updateStats();
-        try { localStorage.setItem(draftKey,editor.value); } catch (error) {}
+        saveDraft();
         notify((english() ? 'Replacements made: ' : 'Замен выполнено: ') + matches);
     });
     $('#aeon-toolbox-frequency').addEventListener('click', () => {
@@ -416,6 +512,7 @@
         focusRunning = false;
         focusTotal = Math.max(1,minutes) * 60;
         focusRemaining = focusTotal;
+        persistFocusState();
         updateFocusDisplay();
     };
     dialog.querySelectorAll('[data-focus-minutes]').forEach(control => control.addEventListener('click', () => chooseFocus(Number(control.dataset.focusMinutes))));
@@ -427,10 +524,13 @@
         if (focusRemaining <= 0) focusRemaining = focusTotal;
         focusRunning = true;
         focusEndsAt = Date.now() + focusRemaining * 1000;
+        lastPersistedFocusRemaining = focusRemaining;
+        persistFocusState();
         focusInterval = setInterval(tickFocus,250);
         updateFocusDisplay();
     });
     $('#aeon-toolbox-focus-reset').addEventListener('click', () => chooseFocus(focusTotal / 60));
+    restoreFocusState();
     window.addEventListener('aeon:languagechange', () => {
         updateStats();
         updateNetwork();
@@ -447,6 +547,7 @@
         if (mode === 'sentence') editor.value = editor.value.toLocaleLowerCase('ru-RU').replace(/(^\s*[а-яёa-z]|[.!?]\s+[а-яёa-z])/giu, value => value.toLocaleUpperCase('ru-RU'));
         if (mode === 'clear') editor.value = '';
         updateStats();
+        saveDraft();
     }));
     dialog.querySelectorAll('[data-tool-copy]').forEach(control => control.addEventListener('click', () => copyText(control.dataset.toolCopy === 'result' ? result.value : editor.value)));
     dialog.querySelectorAll('[data-tool-download]').forEach(control => control.addEventListener('click', () => downloadText(control.dataset.toolDownload === 'result' ? result.value : editor.value, control.dataset.toolDownload === 'result' ? 'AEON_CORE_RESULT.txt' : 'AEON_CORE_TEXT.txt')));

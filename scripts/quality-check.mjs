@@ -5,7 +5,7 @@ const root=process.cwd();
 const errors=[];
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const exists=file=>fs.existsSync(path.join(root,file));
-const jsFiles=["01-core-engine.js","02-studio-engine.js","03-copyright-data.js","04-audio-engine.js","05-core-renderer.js","06-navigation.js","07-reading-tools.js","08-launch-controller.js","09-core-depth.js","10-local-profile.js","11-interface-plus.js","12-workspace-tabs.js","13-workbench-tools.js","14-studio-presets.js","15-site-policy.js","16-profile-transfer.js","17-command-tools.js","18-command-shortcuts.js","19-toolbox.js","20-service-worker.js","21-language.js","22-text-comparison.js","23-sha256-checker.js"];
+const jsFiles=["01-core-engine.js","02-studio-engine.js","03-copyright-data.js","04-audio-engine.js","05-core-renderer.js","06-navigation.js","07-reading-tools.js","08-launch-controller.js","09-core-depth.js","10-local-profile.js","11-interface-plus.js","12-workspace-tabs.js","13-workbench-tools.js","14-studio-presets.js","15-site-policy.js","16-profile-transfer.js","17-command-tools.js","18-command-shortcuts.js","19-toolbox.js","20-service-worker.js","21-language.js","22-text-comparison.js","23-sha256-checker.js","24-local-backup.js"];
 const pages=['ru/index.html','en/index.html'];
 const rawTextTags=new Set(['script','style','textarea','title','xmp','iframe','noembed','noframes','noscript']);
 let checkedScripts=0;
@@ -179,6 +179,8 @@ for(const page of pages){
     const rootTag=parsed.tags.find(tag=>tag.name==='html');
     if(!rootTag||rootTag.attributes.lang!==locale)errors.push(page+': language declaration is incorrect.');
     if(!parsed.tags.some(tag=>tag.name==='link'&&tag.attributes.rel==='stylesheet'&&tag.attributes.href==='../assets/css/site.css'))errors.push(page+': external stylesheet is missing.');
+    const expectedManifest=locale==='en'?'../manifest.en.webmanifest':'../manifest.webmanifest';
+    if(!parsed.tags.some(tag=>tag.name==='link'&&tag.attributes.rel==='manifest'&&tag.attributes.href===expectedManifest))errors.push(page+': language-specific web manifest is missing.');
     if(parsed.tags.some(tag=>tag.name==='style'))errors.push(page+': inline style blocks remain.');
     if(parsed.issues.length)for(const issue of parsed.issues)errors.push(page+': '+issue);
     if(parsed.scripts.length!==jsFiles.length)errors.push(page+': expected '+jsFiles.length+' script elements, found '+parsed.scripts.length+'.');
@@ -229,10 +231,13 @@ try{
 }catch(error){
     errors.push('sw.js: '+error.message);
 }
-try{
-    JSON.parse(read('manifest.webmanifest'));
-}catch(error){
-    errors.push('manifest.webmanifest: '+error.message);
+for(const [file,language,startUrl] of [['manifest.webmanifest','ru','./ru/'],['manifest.en.webmanifest','en','./en/']]){
+    try{
+        const manifest=JSON.parse(read(file));
+        if(manifest.lang!==language||manifest.start_url!==startUrl||manifest.scope!=='./')errors.push(file+': language, start URL, or scope is incorrect.');
+    }catch(error){
+        errors.push(file+': '+error.message);
+    }
 }
 
 const language=read('assets/js/21-language.js');
@@ -242,7 +247,15 @@ if(!language.includes("language === 'en' ? '../LICENSE' : '../LICENSE.ru.md'"))e
 for(const phrase of ['СРАВНЕНИЕ','ВЕРСИЯ A','ВЕРСИЯ B','ПРОВЕРКА ФАЙЛА','SHA-256'])if(!language.includes(phrase))errors.push('Missing translation: '+phrase);
 if(!read('assets/js/22-text-comparison.js').includes("getElementById('aeon-toolbox-compare-run')"))errors.push('Text comparison tool is missing.');
 if(!read('assets/js/23-sha256-checker.js').includes('crypto.subtle.digest'))errors.push('SHA-256 checker is missing.');
-if(!read('sw.js').includes("BASE_PATH + 'en/index.html'")||!read('sw.js').includes("BASE_PATH + 'assets/css/site.css'"))errors.push('Offline cache must include both languages and assets.');
+if(!read('sw.js').includes("BASE_PATH + 'en/index.html'")||!read('sw.js').includes("BASE_PATH + 'manifest.en.webmanifest'")||!read('sw.js').includes("BASE_PATH + 'assets/js/24-local-backup.js'")||!read('sw.js').includes("BASE_PATH + 'assets/css/site.css'"))errors.push('Offline cache must include both languages, manifests, and all current assets.');
+if(!read('assets/js/19-toolbox.js').includes("localStorage.setItem(draftKey,editor.value)"))errors.push('Editor draft persistence is missing.');
+if(!read('assets/js/19-toolbox.js').includes('restoreFocusState'))errors.push('Focus timer restoration is missing.');
+if(!read('assets/js/24-local-backup.js').includes('indexedDB.open'))errors.push('Local IndexedDB backup manager is missing.');
+const backup=read('assets/js/24-local-backup.js');
+if(!backup.includes('const maxSnapshots = 8')||!backup.includes("vault.enc === true")||!backup.includes('SHA-256'))errors.push('Local backup retention, encrypted-vault filtering, or checksum validation is missing.');
+if(!exists('scripts/browser-smoke.mjs'))errors.push('Chromium browser smoke tests are missing.');
+if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v3'"))errors.push('Service worker cache version was not updated.');
+if(!read('assets/css/site.css').includes('.aeon-backup-panel'))errors.push('Local backup manager styles are missing.');
 for(const file of ['README.ru.md','SECURITY.ru.md','LICENSE','LICENSE.ru.md'])if(!exists(file))errors.push(file+' is missing.');
 for(const file of ['.github/workflows/static.yml','.github/workflows/quality.yml'])if(!read(file).includes('paths:'))errors.push(file+': path filters are missing.');
 if(!read('.github/workflows/static.yml').includes('upload-pages-artifact@v5.0.1'))errors.push('Pages artifact upload action is missing.');
