@@ -1,0 +1,549 @@
+.header-bar {
+    gap: 16px 24px;
+}
+.logo-wrap, .header-actions, .site-nav-inner, .site-nav-links, .meta-info, .visual-hud, .archive-header, .archive-actions, .archive-toolbar, .studio-heading, .security-heading, .studio-output-head {
+    min-width: 0;
+}
+.header-actions {
+    flex-wrap: wrap;
+    row-gap: 9px;
+}
+.music-track-indicator {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+.music-track-indicator span {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.music-volume-control {
+    min-width: 150px;
+    max-width: 100%;
+}
+.site-nav-inner {
+    flex-wrap: wrap;
+}
+.site-nav-links {
+    min-width: 0;
+}
+.site-nav-links a {
+    min-width: 0;
+    text-align: center;
+}
+.workspace-intro {
+    align-items: flex-end;
+}
+.workspace-intro-copy {
+    min-width: 0;
+    width: 100%;
+}
+.workspace-intro h2, .studio-title, .archive-title {
+    max-width: 100%;
+    line-height: 1.16;
+    text-wrap: balance;
+}
+.workspace-meta {
+    max-width: 100%;
+    flex-wrap: wrap;
+}
+.main-wrapper {
+    align-items: start;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+}
+.main-wrapper > *, .visual-column > *, .text-box > *, .studio-layout > *, .studio-panel > *, .archive-grid > *, .security-content-grid > * {
+    min-width: 0;
+    max-width: 100%;
+}
+.visual-column {
+    width: 100%;
+    min-width: 0;
+}
+.visual-box {
+    width: 100%;
+    min-width: 0;
+    contain: layout paint;
+}
+.visual-box canvas, .arch-img-wrap canvas {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+}
+.visual-hud {
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+.visual-hud span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.visual-caption, .quote-explanation, .philosophy-context, .visual-context-grid, .visual-context-item {
+    min-width: 0;
+    max-width: 100%;
+}
+.text-box {
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+}
+.quote-content {
+    max-width: 100%;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+.quote-author {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.quote-explanation p, .dialectic-block p, .phenomenology-block p, .corollary-block p, .manifest-block, .axiom-block {
+    max-width: 72ch;
+    line-height: 1.78;
+    overflow-wrap: anywhere;
+}
+.meta-info {
+    flex-wrap: wrap;
+}
+.controls-grid {
+    grid-template-columns: 44px minmax(0, 1.35fr) minmax(0, 1fr) repeat(4, minmax(40px, 44px));
+    align-items: stretch;
+}
+.controls-grid > .btn {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.preview-card, .preview-text {
+    min-width: 0;
+    max-width: 100%;
+}
+.studio-sec, .archive-sec, .security-sec {
+    scroll-margin-top: 92px;
+}
+.studio-heading > div, .security-heading > div {
+    flex: 1 1 360px;
+    min-width: 0;
+}
+.studio-layout {
+    align-items: stretch;
+    grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+}
+.studio-panel {
+    min-width: 0;
+    max-width: 100%;
+    height: 100%;
+}
+.studio-controls, .studio-output-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.studio-field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.studio-input, .studio-textarea, .archive-search, .vault-input {
+    min-width: 0;
+    max-width: 100%;
+}
+.studio-input {
+    min-height: 48px;
+    text-overflow: ellipsis;
+}
+.studio-textarea {
+    width: 100%;
+    min-height: 260px;
+    max-height: 70vh;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    tab-size: 4;
+}
+#studio-preview-canvas {
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    object-fit: contain;
+}
+.studio-button-row {
+    min-width: 0;
+    align-items: stretch;
+}
+.studio-button-row .btn {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.studio-note {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.studio-note p, .studio-lead, .security-card p, .security-card h3, .security-footer-note {
+    max-width: 75ch;
+    overflow-wrap: anywhere;
+}
+.studio-output-head {
+    flex-wrap: wrap;
+}
+#studio-output-status {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.archive-header {
+    align-items: flex-start;
+}
+.archive-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.archive-actions {
+    min-width: 0;
+    flex-wrap: wrap;
+}
+.archive-actions > * {
+    min-width: 0;
+    max-width: 100%;
+}
+.archive-actions .btn, .archive-actions label.btn {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.archive-search {
+    width: 100%;
+}
+.archive-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+    align-items: stretch;
+}
+.arch-card, .arch-text-wrap, .arch-meta, .arch-card-btns {
+    min-width: 0;
+    max-width: 100%;
+}
+.arch-card-btns {
+    flex-wrap: wrap;
+}
+.arch-card-btns .btn {
+    min-width: 0;
+    flex: 1 1 120px;
+}
+.security-status-grid, .security-content-grid {
+    min-width: 0;
+    align-items: stretch;
+}
+.security-status-item, .security-card {
+    min-width: 0;
+    max-width: 100%;
+}
+.security-card p {
+    font-size: clamp(12px, .95vw, 13px);
+    line-height: 1.82;
+}
+.legal-links {
+    width: min(100%, var(--aeon-content));
+    min-width: 0;
+}
+.legal-links a {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+#modal-box {
+    width: min(100%, 760px);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+#modal-text, #modal-text p, #modal-text li, #modal-text code {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.aeon-output-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 10px 0 2px;
+    color: rgba(230,238,248,.58);
+    font: 9px/1.6 var(--f-mono);
+    letter-spacing: .8px;
+}
+.aeon-output-stats span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 9px;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 999px;
+    background: rgba(255,255,255,.025);
+}
+.aeon-output-stats strong {
+    color: var(--ac);
+    font-weight: 700;
+}
+.studio-export-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: 9px;
+}
+.studio-export-row .btn {
+    width: 100%;
+    min-height: 46px;
+}
+.aeon-reader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200002;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    background: rgba(2,4,8,.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+.aeon-reader-overlay.is-open {
+    display: flex;
+}
+.aeon-reader-dialog {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 980px);
+    max-height: min(90vh, 1000px);
+    max-height: min(90dvh, 1000px);
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 20px;
+    background: linear-gradient(155deg, #111722, #07090e 75%);
+    box-shadow: 0 35px 100px rgba(0,0,0,.65);
+}
+.aeon-reader-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px 22px;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+}
+.aeon-reader-head-copy {
+    min-width: 0;
+}
+.aeon-reader-kicker {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--ac);
+    font: 700 9px var(--f-mono);
+    letter-spacing: 1.8px;
+}
+.aeon-reader-title {
+    color: #f3f6fa;
+    font: 700 clamp(18px, 2.5vw, 25px)/1.25 var(--f-sans);
+}
+.aeon-reader-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    background: rgba(255,255,255,.025);
+}
+.aeon-reader-toolbar .btn {
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: 10px;
+}
+.aeon-reader-content {
+    width: min(100%, 78ch);
+    align-self: center;
+    flex: 1 1 auto;
+    overflow: auto;
+    padding: clamp(22px, 5vw, 56px);
+    color: rgba(244,247,251,.9);
+    font: 400 var(--aeon-reader-size)/var(--aeon-reader-leading) var(--f-serif);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    overscroll-behavior: contain;
+}
+.aeon-reader-foot {
+    padding: 12px 22px;
+    border-top: 1px solid rgba(255,255,255,.08);
+    color: rgba(230,238,248,.48);
+    font: 9px/1.6 var(--f-mono);
+    letter-spacing: .8px;
+}
+body.aeon-reader-open {
+    overflow: hidden;
+}
+@media (max-width: 1120px) {
+    .main-wrapper, .studio-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .visual-column {
+        position: relative;
+        top: auto;
+    }
+    .visual-box {
+        max-height: none;
+    }
+    .studio-controls, .studio-output-panel {
+        width: 100%;
+    }
+}
+@media (max-width: 760px) {
+    html {
+        scroll-padding-top: 96px;
+    }
+    .site-nav-inner {
+        display: grid;
+        grid-template-columns: minmax(0,1fr);
+        gap: 7px;
+        padding: 8px 14px;
+    }
+    .site-nav-brand {
+        justify-self: center;
+    }
+    .site-nav-brand-copy small, .site-nav-cta {
+        display: none;
+    }
+    .site-nav-links {
+        width: 100%;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+    }
+    .site-nav-links::-webkit-scrollbar {
+        display: none;
+    }
+    .site-nav-links a {
+        flex: 0 0 auto;
+        padding-inline: 12px;
+    }
+    .studio-sec, .archive-sec, .security-sec {
+        scroll-margin-top: 96px;
+    }
+    .studio-field-grid {
+        grid-template-columns: minmax(0,1fr);
+    }
+    .studio-export-row {
+        grid-template-columns: minmax(0,1fr);
+    }
+    .studio-output-head {
+        align-items: flex-start;
+    }
+    .archive-header, .security-heading {
+        flex-direction: column;
+    }
+    .archive-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .archive-actions > * {
+        width: 100%;
+    }
+    .security-status-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .security-content-grid {
+        grid-template-columns: minmax(0,1fr);
+    }
+    .aeon-reader-overlay {
+        padding: 0;
+    }
+    .aeon-reader-dialog {
+        width: 100%;
+        height: 100%;
+        max-height: 100%;
+        border-radius: 0;
+        border-inline: 0;
+    }
+    .aeon-reader-head, .aeon-reader-toolbar, .aeon-reader-foot {
+        padding-inline: 16px;
+    }
+    .aeon-reader-toolbar .btn {
+        flex: 1 1 auto;
+    }
+}
+@media (max-width: 420px) {
+    .header-bar {
+        padding-inline: 12px;
+    }
+    .header-actions {
+        justify-content: center;
+    }
+    .logo {
+        letter-spacing: .12em;
+    }
+    .site-nav-inner {
+        padding-inline: 10px;
+    }
+    .site-nav-links a {
+        padding-inline: 9px;
+        font-size: 8px;
+    }
+    .main-wrapper {
+        padding-inline: 12px;
+    }
+    .quote-content {
+        font-size: clamp(22px, 7vw, 30px);
+    }
+    .controls-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .controls-grid .btn-primary, .controls-grid .btn-save {
+        grid-column: 1 / -1;
+    }
+    .controls-grid .btn-icon {
+        width: 100%;
+        min-width: 0;
+    }
+    .studio-sec, .archive-sec, .security-sec {
+        padding-inline: 12px;
+    }
+    .studio-panel, .security-card {
+        padding: 15px;
+    }
+    .archive-actions {
+        grid-template-columns: minmax(0,1fr);
+    }
+    .security-status-grid {
+        grid-template-columns: minmax(0,1fr);
+    }
+    .aeon-reader-toolbar .btn {
+        flex: 1 1 calc(50% - 8px);
+    }
+}
+@media (max-width: 350px) {
+    .meta-info {
+        gap: 8px;
+        font-size: 8px;
+    }
+    .btn {
+        letter-spacing: .35px;
+    }
+    .music-volume-control {
+        min-width: 0;
+    }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+    .aeon-reader-dialog {
+        max-height: 94vh;
+        max-height: 94dvh;
+    }
+    .aeon-reader-content {
+        padding-block: 18px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .aeon-reader-dialog, .aeon-reader-content {
+        scroll-behavior: auto !important;
+    }
+}
+@media (forced-colors: active) {
+    .aeon-reader-dialog, .aeon-output-stats span {
+        border: 1px solid CanvasText;
+    }
+}
+

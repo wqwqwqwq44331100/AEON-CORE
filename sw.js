@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aeon-core-shell-v5';
+const CACHE_NAME = 'aeon-core-shell-v6';
 const BASE_PATH = new URL('./', self.location.href).pathname;
 const APP_FILES = [
     BASE_PATH,
@@ -10,7 +10,16 @@ const APP_FILES = [
     BASE_PATH + 'manifest.webmanifest',
     BASE_PATH + 'manifest.en.webmanifest',
     BASE_PATH + 'icon.svg',
-    BASE_PATH + 'assets/css/site.css',
+    BASE_PATH + 'assets/css/01-foundation.css',
+    BASE_PATH + 'assets/css/02-core-visuals.css',
+    BASE_PATH + 'assets/css/03-archive-dialogs.css',
+    BASE_PATH + 'assets/css/04-audio-workbench.css',
+    BASE_PATH + 'assets/css/05-studio-security.css',
+    BASE_PATH + 'assets/css/06-navigation-workspace.css',
+    BASE_PATH + 'assets/css/07-controls-reading.css',
+    BASE_PATH + 'assets/css/08-launch-visual-effects.css',
+    BASE_PATH + 'assets/css/09-generated-content.css',
+    BASE_PATH + 'assets/css/10-toolbox-local-features.css',
     BASE_PATH + 'assets/js/01-core-engine.js',
     BASE_PATH + 'assets/js/02-studio-engine.js',
     BASE_PATH + 'assets/js/03-copyright-data.js',

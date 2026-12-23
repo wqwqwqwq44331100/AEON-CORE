@@ -1,0 +1,92 @@
+.music-track-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 38px;
+    max-width: 230px;
+    padding: 8px 12px;
+    border: 1px solid rgba(0,240,255,0.22);
+    border-radius: 999px;
+    background: rgba(0,0,0,0.28);
+    color: rgba(242,244,248,0.82);
+    font-family: var(--f-mono);
+    font-size: 9px;
+    letter-spacing: 1px;
+    line-height: 1.4;
+    text-transform: uppercase;
+    overflow: hidden;
+}
+.music-track-indicator::before {
+    content: '';
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #777;
+    box-shadow: none;
+}
+.music-track-indicator.active::before {
+    background: #22c55e;
+    box-shadow: 0 0 10px #22c55e;
+    animation: pulseDot 1.8s ease-in-out infinite;
+}
+.music-track-indicator span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.music-volume-control {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 156px;
+    min-width: 132px;
+    min-height: 42px;
+    padding: 6px 11px;
+    border: 1px solid rgba(0,240,255,0.18);
+    border-radius: 10px;
+    background: rgba(0,0,0,0.26);
+}
+.music-volume-control label {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: rgba(242,244,248,0.64);
+    font: 700 8px var(--f-mono);
+    letter-spacing: 1.2px;
+}
+.music-volume-control output { color: var(--ac); font: 700 9px var(--f-mono); }
+.music-volume-control input {
+    width: 100%;
+    height: 13px;
+    margin: 0;
+    accent-color: var(--ac);
+    cursor: pointer;
+}
+@media(max-width: 680px) {
+    .music-track-indicator { max-width: 100%; flex: 1 1 100%; justify-content: center; }
+    .music-volume-control { width: auto; flex: 1 1 145px; }
+}
+
+
+.aeon-core-workbench{width:min(1500px,calc(100% - 40px));margin:8px auto 46px;padding:clamp(18px,2.6vw,28px);border:1px solid var(--aeon-tab-border);border-radius:20px;background:linear-gradient(145deg,rgba(15,19,28,.94),rgba(7,9,14,.94));box-shadow:0 18px 52px rgba(0,0,0,.22);position:relative;overflow:hidden}
+.aeon-core-workbench::before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,var(--ac),transparent 80%);opacity:.85}
+.aeon-workbench-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}
+.aeon-workbench-head h3{font:800 clamp(16px,2vw,21px)/1.25 var(--f-sans);color:#f5f7fb;letter-spacing:.02em}
+.aeon-workbench-kicker{display:block;margin-bottom:7px;color:var(--ac);font:700 9px var(--f-mono);letter-spacing:2px}
+.aeon-workbench-description{max-width:680px;margin-top:7px;color:var(--aeon-tab-muted);font-size:12px;line-height:1.7}
+.aeon-workbench-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.aeon-workbench-metric{min-width:0;padding:13px 14px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.027)}
+.aeon-workbench-metric span{display:block;color:rgba(235,240,248,.48);font:700 8px var(--f-mono);letter-spacing:1.25px;text-transform:uppercase;margin-bottom:7px}
+.aeon-workbench-metric strong{display:block;color:#f0f4fa;font:700 15px var(--f-mono);overflow-wrap:anywhere}
+.aeon-workbench-tags{display:flex;flex-wrap:wrap;gap:7px;min-height:30px;margin:0 0 18px}
+.aeon-workbench-tag{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid rgba(0,240,255,.18);border-radius:999px;background:rgba(0,240,255,.055);color:var(--ac);font:600 10px var(--f-mono)}
+.aeon-workbench-actions{display:flex;flex-wrap:wrap;gap:8px}
+.aeon-workbench-question{margin-top:16px;padding:14px 16px;border-left:2px solid var(--ac);border-radius:0 10px 10px 0;background:rgba(0,240,255,.045);color:rgba(243,246,251,.84);font:italic 15px/1.6 var(--f-serif)}
+@media(max-width:900px){.aeon-core-workbench{width:calc(100% - 32px)}}
+@media(max-width:620px){.aeon-workbench-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.aeon-workbench-head{flex-direction:column}.aeon-workbench-actions>.btn{flex:1 1 calc(50% - 8px)}.aeon-core-workbench{width:calc(100% - 24px);padding:17px}}
+@media (max-width: 700px) { .workspace-intro { min-height: 270px; } }
+
+
+

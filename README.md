@@ -188,7 +188,7 @@ A secure context such as HTTPS or localhost is required for browser features inc
 | `index.html` | Root language-selection gateway |
 | `ru/index.html` | Russian application page |
 | `en/index.html` | English application page |
-| `assets/css/site.css` | Shared application and gateway styles |
+| `assets/css/01-foundation.css` through `10-toolbox-local-features.css` | Ordered shared CSS modules for the gateway and both languages |
 | `assets/js/01-*.js` through `25-*.js` | Ordered browser modules |
 | `manifest.webmanifest` | Russian PWA metadata |
 | `manifest.en.webmanifest` | English PWA metadata |

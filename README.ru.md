@@ -188,7 +188,7 @@ python -m http.server 8000
 | `index.html` | Стартовая страница выбора языка |
 | `ru/index.html` | Русская версия приложения |
 | `en/index.html` | Английская версия приложения |
-| `assets/css/site.css` | Общие стили приложения и стартовой страницы |
+| `assets/css/01-foundation.css` — `10-toolbox-local-features.css` | Общие CSS-модули в порядке подключения для стартовой страницы и двух языковых версий |
 | `assets/js/01-*.js` — `27-*.js` | Браузерные модули в установленном порядке |
 | `manifest.webmanifest` | Манифест PWA на русском языке |
 | `manifest.en.webmanifest` | Манифест PWA на английском языке |

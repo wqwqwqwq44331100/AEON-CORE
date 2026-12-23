@@ -33,6 +33,11 @@ const server=http.createServer((request,response)=>{
 await new Promise(resolve=>server.listen(4173,'127.0.0.1',resolve));
 const browser=await chromium.launch({headless:true});
 const failures=[];
+const stylesheetFiles=["01-foundation.css","02-core-visuals.css","03-archive-dialogs.css","04-audio-workbench.css","05-studio-security.css","06-navigation-workspace.css","07-controls-reading.css","08-launch-visual-effects.css","09-generated-content.css","10-toolbox-local-features.css"];
+const assertStylesheets=async page=>{
+    const loaded=await page.evaluate(()=>Array.from(document.styleSheets).map(sheet=>sheet.href).filter(Boolean).map(href=>new URL(href).pathname).filter(path=>path.startsWith('/assets/css/')));
+    assert.deepEqual(loaded,stylesheetFiles.map(file=>'/assets/css/'+file));
+};
 const newPage=async()=>{
     const page=await browser.newPage();
     await page.addInitScript(()=>{
@@ -66,6 +71,7 @@ const clickTab=async(page,name)=>{
 try{
     const page=await newPage();
     await page.goto('http://127.0.0.1:4173/ru/',{waitUntil:'networkidle'});
+    await assertStylesheets(page);
     await launch(page);
     await openToolbox(page);
     await clickTab(page,'editor');
@@ -155,6 +161,7 @@ try{
 
     const englishPage=await newPage();
     await englishPage.goto('http://127.0.0.1:4173/en/',{waitUntil:'networkidle'});
+    await assertStylesheets(englishPage);
     const englishDescription=await englishPage.locator('meta[name="description"]').getAttribute('content');
     const englishOgDescription=await englishPage.locator('meta[property="og:description"]').getAttribute('content');
     assert.ok(englishDescription.startsWith('AEON CORE'));

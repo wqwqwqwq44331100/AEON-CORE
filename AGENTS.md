@@ -3,8 +3,9 @@
 ## Project model
 
 - AEON CORE is a static, client-side browser application hosted on GitHub Pages.
-- The root `index.html` is a language gateway. The Russian and English applications live in `ru/index.html` and `en/index.html`, with shared CSS in `assets/css/site.css` and ordered browser modules in `assets/js/`. The project has no application backend or remote AI service.
+- The root `index.html` is a language gateway. The Russian and English applications live in `ru/index.html` and `en/index.html`, with ordered shared CSS modules in `assets/css/` and browser modules in `assets/js/`. The project has no application backend or remote AI service.
 - Preserve the existing architecture and extend the current implementation. Do not replace the application with a new framework or rewrite it from scratch.
+- Keep CSS modules numbered in loading order and synchronized across the root gateway, both language pages, and the service-worker cache.
 - Keep newly added code free of comments unless comments are explicitly requested.
 - Avoid adding runtime dependencies. Prefer browser APIs and Node built-ins for repository tooling.
 
