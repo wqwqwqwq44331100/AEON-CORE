@@ -85,7 +85,7 @@ const tabControllerEnd = tabControllerStart >= 0 ? html.indexOf('</script>',tabC
 const tabController = tabControllerStart >= 0 && tabControllerEnd > tabControllerStart ? html.slice(tabControllerStart,tabControllerEnd) : '';
 if (!tabController.includes("panel.tagName !== 'MAIN'")) errors.push('The main landmark must not be assigned the tabpanel role.');
 
-if (/<a\\s+onclick="openModal\\('/.test(html)) errors.push('Modal actions in the footer must use buttons, not anchors without destinations.');
+if (html.includes('<a onclick="openModal(')) errors.push('Modal actions in the footer must use buttons, not anchors without destinations.');
 
 if (!html.includes('rel="manifest"')) errors.push('Web app manifest link was not found.');
 if (!fs.existsSync(path.join(root,'README.ru.md'))) errors.push('Russian README is missing.');
