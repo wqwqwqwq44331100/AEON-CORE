@@ -242,7 +242,7 @@
                 tone,
                 length,
                 sourceNotes,
-                text,
+                text: [text, typeof window.AEON_BUILD_CONTEXT === 'function' ? window.AEON_BUILD_CONTEXT(topic,key,version) : ''].filter(Boolean).join('\n\n'),
                 lead:topic + ': understanding depends on context, clear methods, and the quality of the available information.',
                 explanation:profile.frame + ' Intended audience: ' + (audienceNames[audience] || audienceNames.general) + '.',
                 dialectic:'Key analytical question: ' + profile.method + ' Compare explanations instead of choosing the most convenient one without testing it.',
@@ -324,7 +324,7 @@
             tone,
             length,
             sourceNotes,
-            text,
+            text: [text, typeof window.AEON_BUILD_CONTEXT === 'function' ? window.AEON_BUILD_CONTEXT(topic,key,version) : ''].filter(Boolean).join('\n\n'),
             lead:`${topic}: ${choose([
                 'понятие раскрывается через контекст, механизмы и проверяемые основания.',
                 'его понимание зависит от условий, методов анализа и качества исходной информации.',

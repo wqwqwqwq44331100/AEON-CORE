@@ -107,8 +107,8 @@
         }
         return (hash >>> 0).toString(16).padStart(8, '0');
     };
-    const createSnapshot = async (manual = false) => {
-        const entries = readEntries();
+    const createSnapshot = async (manual = false, capturedEntries = null) => {
+        const entries = capturedEntries || readEntries();
         const signature = fingerprint(entries);
         const existing = snapshots.find(item => item.fingerprint === signature);
         const now = Date.now();
@@ -376,9 +376,14 @@
                 return result;
             };
             prototype.clear = function () {
-                const hadAppData = this === localStorage && Object.keys(readEntries()).length > 0;
+                const entries = this === localStorage ? readEntries() : {};
+                const hadAppData = Object.keys(entries).length > 0;
+                if (captureTimer) {
+                    clearTimeout(captureTimer);
+                    captureTimer = null;
+                }
                 const result = originalClear.call(this);
-                if (hadAppData) scheduleSnapshot();
+                if (hadAppData) createSnapshot(false, entries).catch(() => {});
                 return result;
             };
             storageHooked = true;

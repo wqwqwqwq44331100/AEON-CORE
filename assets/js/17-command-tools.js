@@ -25,20 +25,21 @@
     let selected = 0;
     let returnFocus = null;
     let closeTimer = null;
-    const normalize = value => String(value || '').toLocaleLowerCase('ru-RU').normalize('NFKC');
+    const normalize = value => String(value || '').toLocaleLowerCase(window.AEON_LANG === 'en' ? 'en-US' : 'ru-RU').normalize('NFKC');
+    const translate = value => typeof window.AEON_TRANSLATE === 'function' ? window.AEON_TRANSLATE(value) : value;
     const runCommand = command => {
         closePalette();
         try { command.run(); } catch (error) { if (typeof showToast === 'function') showToast('Команда не выполнена'); }
     };
     const render = () => {
         const query = normalize(search.value).trim();
-        filtered = commands.filter(item => !query || normalize(`${item.group} ${item.title} ${item.detail}`).includes(query));
+        filtered = commands.filter(item => !query || normalize(`${item.group} ${item.title} ${item.detail} ${translate(item.group)} ${translate(item.title)} ${translate(item.detail)}`).includes(query));
         selected = Math.min(selected,Math.max(0,filtered.length - 1));
         list.replaceChildren();
         if (!filtered.length) {
             const empty = document.createElement('div');
             empty.className = 'aeon-command-empty';
-            empty.textContent = 'Команды не найдены. Попробуйте другое название.';
+            empty.textContent = translate('Команды не найдены. Попробуйте другое название.');
             list.append(empty);
             return;
         }
@@ -47,7 +48,7 @@
             if (item.group !== lastGroup) {
                 const group = document.createElement('div');
                 group.className = 'aeon-command-group';
-                group.textContent = item.group;
+                group.textContent = translate(item.group);
                 list.append(group);
                 lastGroup = item.group;
             }
@@ -62,9 +63,9 @@
             const copy = document.createElement('span');
             copy.className = 'aeon-command-copy';
             const title = document.createElement('strong');
-            title.textContent = item.title;
+            title.textContent = translate(item.title);
             const detail = document.createElement('small');
-            detail.textContent = item.detail;
+            detail.textContent = translate(item.detail);
             copy.append(title,detail);
             const key = document.createElement('span');
             key.className = 'aeon-command-key';

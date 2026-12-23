@@ -151,7 +151,7 @@
         const q = currentBlock;
         const text = [q.text,q.author,q.explanation,q.dialectic,q.phenomenology,q.corollary,q.axiom,q.manifest].filter(Boolean).join('. ');
         currentUtterance = new SpeechSynthesisUtterance(text);
-        currentUtterance.lang = 'ru-RU';
+        currentUtterance.lang = window.AEON_LANG === 'en' ? 'en-US' : 'ru-RU';
         currentUtterance.rate = .96;
         currentUtterance.pitch = 1;
         currentUtterance.onend = () => { speechActive = false; currentUtterance = null; setSpeechButton(false); };

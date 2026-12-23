@@ -108,6 +108,24 @@ try{
     await page.waitForFunction(()=>Number(document.getElementById('aeon-backup-snapshots-count')?.textContent.split('/')[0]||0)>=1,{timeout:15000});
     await page.locator('#aeon-backup-create').click();
     await page.waitForTimeout(500);
+    await page.evaluate(()=>{
+        localStorage.setItem('aeon_core_clear_snapshot_probe_v1','SAVED_BEFORE_CLEAR');
+        localStorage.clear();
+    });
+    await page.waitForFunction(async()=>{
+        const database=await new Promise((resolve,reject)=>{
+            const request=indexedDB.open('aeon-core-local-backups',1);
+            request.onsuccess=()=>resolve(request.result);
+            request.onerror=()=>reject(request.error);
+        });
+        const records=await new Promise((resolve,reject)=>{
+            const request=database.transaction('snapshots','readonly').objectStore('snapshots').getAll();
+            request.onsuccess=()=>resolve(request.result);
+            request.onerror=()=>reject(request.error);
+        });
+        database.close();
+        return records.some(record=>record.entries?.aeon_core_clear_snapshot_probe_v1==='SAVED_BEFORE_CLEAR');
+    },{timeout:10000});
     const backupPayload=await page.evaluate(async()=>{
         const core={app:'AEON_CORE_LOCAL_BACKUP',version:1,createdAt:new Date().toISOString(),entries:{aeon_core_editor_draft_v1:'RESTORED_FROM_EXTERNAL_BACKUP'}};
         const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(core)));
@@ -129,9 +147,56 @@ try{
     assert.equal(await englishManifest.getAttribute('href'),'../manifest.en.webmanifest');
     assert.equal(new URL(await englishManifest.evaluate(node=>node.href)).pathname,'/manifest.en.webmanifest');
     await launch(englishPage);
+    assert.equal(await englishPage.evaluate(()=>window.AEON_LANG),'en');
+    assert.equal(await englishPage.locator('#aeon-language-switcher').getAttribute('aria-label'),'Site language');
+    assert.equal(await englishPage.locator('#aeon-generation-context-title').textContent(),'EXTENDED GENERATION CONTEXT');
+    assert.equal((await englishPage.locator('#studio .studio-title').textContent()).trim(),'Universal Knowledge Studio');
+    assert.equal((await englishPage.locator('label[for="studio-topic"]').textContent()).trim(),'TOPIC, QUESTION OR TASK');
+    assert.equal((await englishPage.locator('#studio-generate').textContent()).trim(),'CREATE CONTENT AND VISUAL');
+    assert.equal((await englishPage.locator('#aeon-quick-prompts summary').textContent()).trim(),'QUICK TOPIC STARTERS');
+    assert.equal((await englishPage.locator('#aeon-shortcuts-open').textContent()).trim(),'Shortcuts');
+    assert.equal(await englishPage.locator('.aeon-v3-mark').count(),0);
     await openToolbox(englishPage);
     await clickTab(englishPage,'local-backup');
     assert.equal(await englishPage.locator('#aeon-local-backup-tab').textContent(),'BACKUPS');
+    await englishPage.locator('#aeon-toolbox-dialog').evaluate(dialog=>dialog.close());
+    await englishPage.locator('#aeon-generation-context-select').selectOption('ethics');
+    await englishPage.locator('#aeon-generation-audience').selectOption('research');
+    await englishPage.locator('#aeon-generation-genre').selectOption('research');
+    await englishPage.locator('#aeon-generation-depth-range').fill('5');
+    await englishPage.locator('#aeon-generation-action').check();
+    const contextPreferences=await englishPage.evaluate(()=>JSON.parse(localStorage.getItem('aeon_core_generation_options_v1')||'null'));
+    assert.ok(contextPreferences&&contextPreferences.context==='ethics'&&contextPreferences.audience==='research'&&contextPreferences.genre==='research'&&contextPreferences.depth===5&&contextPreferences.action===true);
+    await englishPage.reload({waitUntil:'networkidle'});
+    await launch(englishPage);
+    assert.equal(await englishPage.locator('#aeon-generation-context-select').inputValue(),'ethics');
+    assert.equal(await englishPage.locator('#aeon-generation-audience').inputValue(),'research');
+    assert.equal(await englishPage.locator('#aeon-generation-depth-range').inputValue(),'5');
+    assert.equal(await englishPage.locator('#aeon-generation-action').isChecked(),true);
+    await englishPage.locator('#studio-topic').fill('Ethics of automated decision systems');
+    await englishPage.locator('#studio-generate').click();
+    await englishPage.waitForFunction(()=>{
+        const value=document.getElementById('studio-output')?.value||'';
+        return value.includes('CONTEXT AND SCOPE')&&value.includes('ILLUSTRATIVE EXAMPLE')&&value.includes('PRACTICAL ACTION PLAN');
+    },{timeout:15000});
+    assert.ok(await englishPage.locator('#music-next-track').count());
+    assert.equal(await englishPage.locator('#music-next-track').getAttribute('title'),'Create next composition');
+    await englishPage.locator('#music-volume').evaluate(element=>{
+        element.value='37';
+        element.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    assert.equal(await englishPage.evaluate(()=>localStorage.getItem('aeonCoreMusicVolume')),'37');
+    await englishPage.locator('#audio-toggle').click();
+    await englishPage.waitForFunction(()=>typeof actx!=='undefined'&&actx&&actx.state==='running',{timeout:10000});
+    await englishPage.locator('#audio-toggle').click();
+    await englishPage.waitForFunction(()=>typeof actx!=='undefined'&&actx&&actx.state==='suspended',{timeout:10000});
+    const motionName=await englishPage.locator('.orb-1').evaluate(element=>getComputedStyle(element).animationName);
+    assert.notEqual(motionName,'none');
+    await englishPage.setViewportSize({width:390,height:844});
+    const overflow=await englishPage.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
+    assert.equal(overflow,false,'English interface should not overflow a narrow mobile viewport.');
+    const reduceMotion=await englishPage.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+    assert.equal(typeof reduceMotion,'boolean');
     await englishPage.close();
     if(failures.length)throw new Error(failures.join('\n'));
     process.stdout.write('Browser smoke checks passed: editor autosave and reload, note autosave and reload, focus timer restore, generator persistence, IndexedDB restore points, validated external backup import, SHA-256 verification, and English PWA configuration.\n');

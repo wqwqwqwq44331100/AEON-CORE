@@ -33,6 +33,8 @@ Core blocks are generated locally. Their wording and visual output are based on 
 
 The Creative Studio produces longer topic-based materials. Its settings include topic, subject area, audience, purpose, writing tone, length, visual style, detail level, and optional source notes.
 
+An extended context panel adds academic, social, technology, ethics, culture, environment, and other perspectives; audience selection; output format; reasoning structure; analysis depth; examples; counterarguments; reflection questions; practical steps; and a verification checklist. These preferences are stored in the local browser profile and included in JSON backups for manual transfer to another device.
+
 Supported material formats include:
 
 - Article or explanation
@@ -183,7 +185,7 @@ A secure context such as HTTPS or localhost is required for browser features inc
 | `ru/index.html` | Russian application page |
 | `en/index.html` | English application page |
 | `assets/css/site.css` | Shared application and gateway styles |
-| `assets/js/01-*.js` through `24-*.js` | Ordered browser modules |
+| `assets/js/01-*.js` through `25-*.js` | Ordered browser modules |
 | `manifest.webmanifest` | Russian PWA metadata |
 | `manifest.en.webmanifest` | English PWA metadata |
 | `sw.js` | Application-shell and same-origin resource caching |
