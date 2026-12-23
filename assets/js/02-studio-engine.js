@@ -323,7 +323,7 @@
                     ? [opening, tension, extraOne, 'The first level of analysis reveals the inner logic of “' + topic + '”. The second identifies external conditions that strengthen or limit that logic. The third returns attention to the person making a decision in a concrete situation.', turn, extraTwo, ending]
                     : [opening, tension, extraOne, turn, ending];
             return {
-                text: paragraphs.join('\n\n'),
+                text: [paragraphs.join('\n\n'), typeof window.AEON_BUILD_CONTEXT === 'function' ? window.AEON_BUILD_CONTEXT(topic, key, studio.variation) : ''].filter(Boolean).join('\n\n'),
                 explanation: 'The subject “' + topic + '” is explored in a ' + ({meditative:'contemplative',dialectical:'dialectical',existential:'existential',analytical:'analytical',poetic:'poetic'})[tone] + ' style. The composition connects the initial question, an internal tension, a possible shift in thinking, and a practical implication. This is an original procedural formulation, not a claim of scientifically established fact.',
                 dialectic: 'Thesis: ' + opening + ' Antithesis: ' + tension + ' Synthesis: ' + turn + ' ' + ending,
                 phenomenology: 'Phenomenological focus: how “' + topic + '” is experienced from within, which expectations guide attention, and which details may be overlooked by automatic judgment.',
@@ -359,7 +359,8 @@
         const corollary = `Практическое следствие: прежде чем действовать, сформулируйте собственное допущение, проверьте его на альтернативном объяснении и обозначьте последствия выбранного пути.`;
         const axiom = `АКСИОМА СТУДИИ: ясность требует различать факт, интерпретацию и выбор.`;
         const manifest = `Манифест: исследовать глубже, утверждать осторожнее, действовать осознаннее.`;
-        return { text: title, explanation, dialectic, phenomenology, corollary, axiom, manifest };
+        const extendedContext = typeof window.AEON_BUILD_CONTEXT === 'function' ? window.AEON_BUILD_CONTEXT(topic, key, studio.variation) : '';
+        return { text: [title, extendedContext].filter(Boolean).join('\n\n'), explanation, dialectic, phenomenology, corollary, axiom, manifest };
     };
 
     const artPalettes = {

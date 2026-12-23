@@ -259,6 +259,7 @@ if(!read('assets/css/site.css').includes('.aeon-backup-panel'))errors.push('Loca
 if(!read('assets/js/25-generation-context.js').includes('window.AEON_BUILD_CONTEXT'))errors.push('Extended generation context is missing.');
 for(const page of pages)if(!read(page).includes('25-generation-context.js'))errors.push(page+': extended generation context script is not loaded.');
 if(!read('assets/js/05-core-renderer.js').includes('window.AEON_BUILD_CONTEXT'))errors.push('Core generator is not connected to the extended context module.');
+if(!read('assets/js/02-studio-engine.js').includes('window.AEON_BUILD_CONTEXT(topic, key, studio.variation)'))errors.push('Studio generator is not connected to the extended context module.');
 if(!read('assets/js/14-studio-presets.js').includes('Create articles, essays, learning materials, practical guides, and reports across 23 subject areas.'))errors.push('English Studio introduction is missing.');
 if(!read('sw.js').includes("BASE_PATH + 'assets/js/25-generation-context.js'"))errors.push('Extended generation context is missing from the offline cache.');
 if(!read('assets/css/site.css').includes('.aeon-generation-context'))errors.push('Extended generation context styles are missing.');
