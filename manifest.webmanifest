@@ -1,10 +1,10 @@
 {
-  "id": "./",
+  "id": "./ru/",
   "name": "AEON CORE",
   "short_name": "AEON CORE",
   "description": "Локальная студия смыслов, генерации, заметок и работы с текстом.",
   "lang": "ru",
-  "start_url": "./",
+  "start_url": "./ru/",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

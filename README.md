@@ -218,3 +218,9 @@ AEON CORE original project materials are covered by the custom [AEON CORE Person
 The license permits private, personal, non-commercial use and local evaluation. It does not grant commercial-use, public redistribution, rehosting, or publication rights for the original or modified project. AEON CORE is not distributed under MIT, GPL, or an OSI-approved open-source license.
 
 Third-party components and materials remain subject to their respective licenses. User-provided content is not transferred to the project rights holders. The legal status of generated results depends on applicable law and the user's creative contribution.
+
+## Current site structure
+
+The language gateway is at the repository root. The Russian and English site pages are separate in `ru/` and `en/`. Shared styles live in `assets/css/`; numbered browser scripts live in `assets/js/` and preserve the original execution order and globals.
+
+The toolbox includes local text-version comparison with a downloadable report and SHA-256 file integrity checking. Selected files are processed in the browser and are not uploaded.

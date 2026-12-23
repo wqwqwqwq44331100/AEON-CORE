@@ -30,7 +30,10 @@ jobs:
       - name: Audit the published website
         uses: treosh/lighthouse-ci-action@v13
         with:
-          urls: https://wqwqwqwq44331100.github.io/AEON-CORE/
+          urls: |
+            https://wqwqwqwq44331100.github.io/AEON-CORE/
+            https://wqwqwqwq44331100.github.io/AEON-CORE/ru/
+            https://wqwqwqwq44331100.github.io/AEON-CORE/en/
           configPath: .lighthouserc.json
           uploadArtifacts: true
           temporaryPublicStorage: false

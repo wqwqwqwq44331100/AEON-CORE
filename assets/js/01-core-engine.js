@@ -1,0 +1,2714 @@
+
+if (window.top !== window.self) {
+    try { window.top.location = window.self.location; } catch (e) {}
+}
+
+const escapeHtml = str => String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+const isModalOpen = () => {
+    const m = document.getElementById('modal-overlay');
+    return m && m.style.display === 'flex';
+};
+
+const showToast = m => {
+    const area = document.getElementById('toast-area');
+    if (!area) return;
+    const d = document.createElement('div');
+    d.className = 'toast-msg';
+    d.textContent = m;
+    area.appendChild(d);
+    setTimeout(() => d.remove(), 3400);
+};
+
+const spawnRipple = (btn, e) => {
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const wave = document.createElement('span');
+    wave.className = 'ripple-wave';
+    wave.style.width = wave.style.height = `${size}px`;
+    const cx = e && e.clientX ? e.clientX - rect.left : rect.width / 2;
+    const cy = e && e.clientY ? e.clientY - rect.top : rect.height / 2;
+    wave.style.left = `${cx - size / 2}px`;
+    wave.style.top = `${cy - size / 2}px`;
+    btn.appendChild(wave);
+    setTimeout(() => wave.remove(), 680);
+};
+
+document.addEventListener('contextmenu', e => {
+    if (e.target.closest('.visual-box') || e.target.closest('.arch-img-wrap')) {
+        e.preventDefault();
+        showToast('⟁ ЗАЩИТА ЯДРА: Используйте легальный экспорт постера');
+    }
+});
+
+document.addEventListener('dragstart', e => {
+    if (e.target.tagName === 'CANVAS' || e.target.tagName === 'IMG') e.preventDefault();
+});
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        if (isModalOpen()) closeModal();
+        else if (zen) toggleZen();
+        return;
+    }
+    if (isModalOpen()) return;
+    const active = document.activeElement;
+    if (active && (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName) || active.isContentEditable)) return;
+    if (e.target && e.target.closest && e.target.closest('button, a, [role=button]')) return;
+    if (e.key === 'ArrowRight' || e.code === 'Space') { e.preventDefault(); generateNew(); }
+    if (e.key === 'ArrowLeft') goBack();
+    if (e.key.toLowerCase() === 'z') toggleZen();
+    if (e.key.toLowerCase() === 's' && currentBlock) toggleSave(currentBlock.id);
+    if (e.key.toLowerCase() === 'l') copyLink();
+});
+
+document.addEventListener('copy', e => {
+    const sel = window.getSelection().toString().trim();
+    if (sel && sel.length > 15 && currentBlock && e.clipboardData) {
+        e.preventDefault();
+        const stamp = `\n\n[⟁ Синтезировано в AEON CORE • ID: #${currentBlock.id.toUpperCase()} • Школа: ${currentBlock.domain} • Sig: ${currentBlock.sig}]`;
+        e.clipboardData.setData('text/plain', sel + stamp);
+        showToast('Текст скопирован с цифровой подписью ядра');
+    }
+});
+
+const manifestData = {
+    name: "AEON CORE",
+    short_name: "AEON",
+    display: "standalone",
+    background_color: "#050507",
+    theme_color: "#050507",
+    icons: [{
+        src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='black'/><text y='52%' x='50%' dominant-baseline='middle' text-anchor='middle' font-size='60' fill='white'>⟁</text></svg>",
+        sizes: "any",
+        type: "image/svg+xml"
+    }]
+};
+const manLink = document.createElement('link');
+manLink.rel = 'manifest';
+manLink.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifestData));
+document.head.appendChild(manLink);
+
+let actx, masterGain, droneGain, autoModeInt;
+let musicScheduler = null, musicTracks = [], musicNextTrackAt = 0, musicCurrentTrack = null, musicSequence = 0;
+const scales = [
+    [0, 2, 4, 7, 9],
+    [0, 2, 3, 5, 7, 8, 10],
+    [0, 1, 4, 5, 7, 8, 11],
+    [0, 3, 5, 7, 10],
+    [0, 2, 5, 7, 9],
+    [0, 2, 3, 7, 9],
+    [0, 2, 4, 5, 7, 9, 11],
+    [0, 2, 3, 5, 7, 9, 11],
+    [0, 2, 3, 6, 7, 8, 11],
+    [0, 2, 4, 6, 8, 10],
+    [0, 1, 3, 4, 6, 7, 9, 10],
+    [0, 2, 5, 7, 10]
+];
+const AUTO_DELAY = 9000;
+const MUSIC_VOLUME_KEY = 'aeonCoreMusicVolume';
+let musicVolume = (() => {
+    try {
+        const stored = localStorage.getItem(MUSIC_VOLUME_KEY);
+        if (stored === null) return 58;
+        const parsed = Number(stored);
+        return Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 58;
+    } catch (err) {
+        return 58;
+    }
+})();
+
+const applyMusicVolume = value => {
+    const parsed = Number(value);
+    musicVolume = Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 58;
+    if (masterGain && actx && actx.state !== 'closed') {
+        const now = actx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(musicVolume / 100, now, 0.045);
+    }
+    const slider = document.getElementById('music-volume');
+    const output = document.getElementById('music-volume-value');
+    if (slider && Number(slider.value) !== musicVolume) slider.value = String(musicVolume);
+    if (output) output.value = `${Math.round(musicVolume)}%`;
+    try { localStorage.setItem(MUSIC_VOLUME_KEY, String(musicVolume)); } catch (err) {}
+};
+
+const initMusicVolumeControl = () => {
+    const slider = document.getElementById('music-volume');
+    if (!slider || slider.dataset.bound === 'true') return;
+    slider.dataset.bound = 'true';
+    slider.value = String(musicVolume);
+    applyMusicVolume(musicVolume);
+    slider.addEventListener('input', () => applyMusicVolume(slider.value));
+    slider.addEventListener('change', () => showToast(`Громкость музыки: ${Math.round(musicVolume)}%`));
+};
+
+const pickMusicItem = items => items[Math.floor(Math.random() * items.length)];
+
+const musicStyles = [
+    { name: 'НЕБУЛА', pad: 'sine', lead: 'triangle', bass: 'sine', filter: 5200, pace: 0.92 },
+    { name: 'ХРУСТАЛЬ', pad: 'triangle', lead: 'sine', bass: 'sine', filter: 7600, pace: 1.08 },
+    { name: 'НОКТЮРН', pad: 'sawtooth', lead: 'triangle', bass: 'triangle', filter: 2100, pace: 0.84 },
+    { name: 'ОРБИТА', pad: 'sine', lead: 'triangle', bass: 'triangle', filter: 4300, pace: 1.13 },
+    { name: 'ЗАТМЕНИЕ', pad: 'triangle', lead: 'sawtooth', bass: 'sine', filter: 2900, pace: 0.96 },
+    { name: 'АВРОРА', pad: 'sine', lead: 'sine', bass: 'triangle', filter: 6800, pace: 1.18 },
+    { name: 'МОНОЛИТ', pad: 'sawtooth', lead: 'triangle', bass: 'sine', filter: 1700, pace: 0.78 },
+    { name: 'ПРИЛИВ', pad: 'sine', lead: 'triangle', bass: 'sine', filter: 3900, pace: 1.02 },
+    { name: 'МИНИМАЛ', pad: 'sine', lead: 'sine', bass: 'sine', filter: 3200, pace: 0.88 },
+    { name: 'АМБИЕНТ', pad: 'triangle', lead: 'sine', bass: 'sine', filter: 4600, pace: 0.72 },
+    { name: 'ПОЛИРИТМ', pad: 'triangle', lead: 'sawtooth', bass: 'triangle', filter: 5100, pace: 1.24 },
+    { name: 'ГЛАСС', pad: 'sine', lead: 'triangle', bass: 'sine', filter: 8200, pace: 1.03 },
+    { name: 'СОЛЯРИС', pad: 'sawtooth', lead: 'sine', bass: 'triangle', filter: 3600, pace: 0.98 },
+    { name: 'КРИСТАЛЛ', pad: 'triangle', lead: 'triangle', bass: 'sine', filter: 7400, pace: 1.16 },
+    { name: 'ТЕМПОРАЛ', pad: 'sine', lead: 'sawtooth', bass: 'sine', filter: 2450, pace: 0.81 },
+    { name: 'ЭФИР', pad: 'sine', lead: 'triangle', bass: 'triangle', filter: 5900, pace: 1.11 },
+    { name: 'ПУЛЬСАР', pad: 'sawtooth', lead: 'sine', bass: 'triangle', filter: 2800, pace: 1.28 },
+    { name: 'ЛАБИРИНТ', pad: 'triangle', lead: 'sawtooth', bass: 'sine', filter: 4100, pace: 0.89 }
+];
+
+const musicProgressions = [
+    [0, 4, 2, 5],
+    [0, 3, 5, 2],
+    [0, 5, 1, 4],
+    [0, 2, 4, 3],
+    [0, 6, 3, 4],
+    [0, 3, 1, 5],
+    [0, 2, 5, 3],
+    [0, 4, 1, 3],
+    [0, 1, 4, 2],
+    [0, 5, 3, 1]
+];
+
+const musicGrooves = [
+    { name: 'FLOW', notes: [0, 2, 4, 2, 1, 3, 4, 3], density: 0.54, arp: 0.48, volume: 0.009 },
+    { name: 'PULSE', notes: [0, 0, 2, 4, 2, 0, 3, 4], density: 0.76, arp: 0.62, volume: 0.011 },
+    { name: 'DRIFT', notes: [0, 3, 2, 4, 1, 4, 2, 3], density: 0.38, arp: 0.35, volume: 0.007 },
+    { name: 'MOTION', notes: [0, 2, 1, 3, 4, 2, 3, 1], density: 0.68, arp: 0.72, volume: 0.008 },
+    { name: 'GLASS', notes: [4, 2, 0, 2, 3, 1, 0, 1], density: 0.47, arp: 0.58, volume: 0.006 },
+    { name: 'TIDE', notes: [0, 1, 3, 2, 4, 3, 1, 2], density: 0.59, arp: 0.44, volume: 0.01 },
+    { name: 'ORBIT', notes: [0, 2, 4, 3, 2, 4, 1, 3], density: 0.63, arp: 0.66, volume: 0.008 },
+    { name: 'STILL', notes: [0, 4, 2, 1, 0, 2, 3, 1], density: 0.31, arp: 0.3, volume: 0.005 }
+];
+
+const musicDegree = (scale, index) => {
+    const octave = Math.floor(index / scale.length);
+    return scale[index % scale.length] + octave * 12;
+};
+
+const addMusicVoice = (track, frequency, when, duration, settings = {}) => {
+    if (!actx || !track || !Number.isFinite(frequency) || frequency <= 0) return;
+    const osc = actx.createOscillator();
+    const filter = actx.createBiquadFilter();
+    const env = actx.createGain();
+    const peak = Math.max(0.0002, settings.volume ?? 0.018);
+    const attack = Math.max(0.006, settings.attack ?? 0.035);
+    const endAt = when + Math.max(0.045, duration);
+    const holdAt = Math.max(when + attack + 0.01, when + duration * (settings.holdRatio ?? 0.58));
+    osc.type = settings.wave ?? 'sine';
+    osc.frequency.setValueAtTime(frequency, when);
+    if (settings.endFrequency && settings.endFrequency > 0) {
+        osc.frequency.exponentialRampToValueAtTime(settings.endFrequency, Math.min(endAt, when + (settings.slideTime ?? 0.18)));
+    }
+    if (settings.detune) osc.detune.setValueAtTime(settings.detune, when);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(settings.cutoff ?? 6200, when);
+    filter.Q.setValueAtTime(settings.q ?? 0.55, when);
+    env.gain.setValueAtTime(0.0001, when);
+    env.gain.exponentialRampToValueAtTime(peak, when + attack);
+    env.gain.setValueAtTime(Math.max(0.0001, peak * (settings.sustain ?? 0.68)), holdAt);
+    env.gain.exponentialRampToValueAtTime(0.0001, endAt);
+    osc.connect(filter);
+    filter.connect(env);
+    env.connect(track.gain);
+    osc.start(when);
+    osc.stop(endAt + 0.035);
+};
+
+const createMusicTrack = () => {
+    if (!actx || !masterGain) return;
+    const previous = musicCurrentTrack;
+    const styleChoices = musicStyles.filter(item => !previous || item.name !== previous.style.name);
+    const scaleChoices = scales.filter(item => !previous || item.join(',') !== previous.scaleKey);
+    const progressionChoices = musicProgressions.filter(item => !previous || item.join(',') !== previous.progressionKey);
+    const style = pickMusicItem(styleChoices.length ? styleChoices : musicStyles);
+    const scale = pickMusicItem(scaleChoices.length ? scaleChoices : scales);
+    const progression = pickMusicItem(progressionChoices.length ? progressionChoices : musicProgressions);
+    const groove = pickMusicItem(musicGrooves);
+    const bpm = Math.round((66 + Math.random() * 56) * style.pace);
+    const beat = 60 / bpm;
+    const bars = pickMusicItem([12, 16, 16, 20, 24]);
+    const duration = bars * 4 * beat;
+    const root = 84 + Math.random() * 82;
+    const startAt = actx.currentTime + 0.12;
+    const endAt = startAt + duration;
+    const fade = Math.min(3.6, duration * 0.14);
+    const trackGain = actx.createGain();
+    trackGain.gain.setValueAtTime(0.0001, startAt);
+    trackGain.gain.linearRampToValueAtTime(0.72, startAt + fade);
+    trackGain.gain.setValueAtTime(0.72, endAt - fade);
+    trackGain.gain.linearRampToValueAtTime(0.0001, endAt);
+    trackGain.connect(masterGain);
+
+    const track = {
+        gain: trackGain,
+        startAt,
+        endAt,
+        style,
+        groove,
+        scaleKey: scale.join(','),
+        progressionKey: progression.join(','),
+        label: `${style.name} • ${groove.name} • ${bpm} BPM • ${++musicSequence}`
+    };
+
+    for (let bar = 0; bar < bars; bar++) {
+        const barAt = startAt + bar * 4 * beat;
+        const progressionIndex = Math.floor(bar / 4) % progression.length;
+        const chordRoot = progression[progressionIndex] % scale.length;
+        const chordDuration = beat * 3.8;
+        const chordNotes = [chordRoot, chordRoot + 2, chordRoot + 4];
+
+        chordNotes.forEach((degree, index) => {
+            const semitones = musicDegree(scale, degree);
+            const frequency = root * Math.pow(2, semitones / 12 + 1);
+            addMusicVoice(track, frequency, barAt, chordDuration, {
+                wave: style.pad,
+                volume: index === 0 ? 0.013 : 0.009,
+                attack: 0.7,
+                holdRatio: 0.56,
+                sustain: 0.76,
+                cutoff: style.filter,
+                detune: index === 2 ? 4 : -3
+            });
+        });
+
+        for (let beatIndex = 0; beatIndex < 4; beatIndex += 2) {
+            const bassAt = barAt + beatIndex * beat;
+            const bassDegree = musicDegree(scale, chordRoot);
+            const bassFrequency = root * Math.pow(2, bassDegree / 12 - 1);
+            addMusicVoice(track, bassFrequency, bassAt, beat * 1.72, {
+                wave: style.bass,
+                volume: 0.052,
+                attack: 0.045,
+                sustain: 0.55,
+                cutoff: 850
+            });
+        }
+
+        for (let beatIndex = 0; beatIndex < 4; beatIndex++) {
+            const pulseAt = barAt + beatIndex * beat;
+            if (beatIndex === 0 || beatIndex === 2) {
+                addMusicVoice(track, 92 + Math.random() * 18, pulseAt, 0.2, {
+                    wave: 'sine',
+                    volume: 0.018,
+                    attack: 0.008,
+                    sustain: 0.18,
+                    endFrequency: 43,
+                    slideTime: 0.15,
+                    cutoff: 240
+                });
+            }
+        }
+
+        for (let step = 0; step < 8; step++) {
+            if (Math.random() > groove.density) continue;
+            const melodyIndex = Math.floor(Math.random() * scale.length) + (Math.random() > 0.58 ? scale.length : 0);
+            const semitones = musicDegree(scale, melodyIndex);
+            const noteAt = barAt + step * beat / 2;
+            const noteLength = beat * (0.22 + Math.random() * 0.42);
+            const noteFrequency = root * Math.pow(2, semitones / 12 + 2);
+            addMusicVoice(track, noteFrequency, noteAt, noteLength, {
+                wave: style.lead,
+                volume: 0.012 + Math.random() * 0.014,
+                attack: 0.018,
+                sustain: 0.22,
+                cutoff: style.filter,
+                detune: Math.random() * 8 - 4
+            });
+            if (Math.random() > 0.84) {
+                addMusicVoice(track, noteFrequency * 1.5, noteAt + beat * 0.08, noteLength * 0.72, {
+                    wave: 'sine',
+                    volume: 0.006,
+                    attack: 0.025,
+                    sustain: 0.2,
+                    cutoff: style.filter + 900
+                });
+            }
+        }
+
+        for (let step = 0; step < 8; step++) {
+            if (Math.random() > groove.arp) continue;
+            const arpDegree = (chordRoot + groove.notes[step]) % scale.length;
+            const arpOctave = step % 4 === 3 ? 2 : 1;
+            const arpFrequency = root * Math.pow(2, musicDegree(scale, arpDegree) / 12 + arpOctave);
+            const arpAt = barAt + step * beat / 2 + beat * (Math.random() * 0.035);
+            addMusicVoice(track, arpFrequency, arpAt, beat * (0.17 + Math.random() * 0.15), {
+                wave: style.lead,
+                volume: groove.volume * (0.72 + Math.random() * 0.48),
+                attack: 0.012 + Math.random() * 0.028,
+                sustain: 0.16 + Math.random() * 0.12,
+                cutoff: Math.min(9000, style.filter + 500),
+                detune: Math.random() * 12 - 6
+            });
+            if (step === 2 || step === 6) {
+                addMusicVoice(track, arpFrequency * 2, arpAt + beat * 0.035, beat * 0.12, {
+                    wave: 'sine',
+                    volume: groove.volume * 0.24,
+                    attack: 0.01,
+                    sustain: 0.12,
+                    cutoff: 9000
+                });
+            }
+        }
+    }
+
+    musicTracks.push(track);
+    musicCurrentTrack = track;
+    musicNextTrackAt = endAt - fade;
+    const indicator = document.getElementById('music-track-name');
+    const indicatorWrap = document.getElementById('music-track-indicator');
+    if (indicator) indicator.textContent = `СЕЙЧАС ИГРАЕТ: ${track.label}`;
+    if (indicatorWrap) indicatorWrap.classList.add('active');
+    syncAudioButton();
+};
+
+const startAudioGen = () => {
+    if (!actx || actx.state === 'closed') {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) throw new Error('Web Audio API is not supported');
+        actx = new AudioContextClass();
+        masterGain = actx.createGain();
+        masterGain.gain.value = musicVolume / 100;
+        masterGain.connect(actx.destination);
+        actx.onstatechange = () => syncAudioButton();
+        droneGain = null;
+        musicTracks = [];
+        musicCurrentTrack = null;
+        musicNextTrackAt = 0;
+    }
+    if (actx.state === 'suspended') actx.resume().catch(() => {});
+    if (!musicCurrentTrack) createMusicTrack();
+    if (!musicScheduler) {
+        musicScheduler = window.setInterval(() => {
+            if (!actx || actx.state !== 'running') return;
+            const now = actx.currentTime;
+            musicTracks = musicTracks.filter(track => {
+                if (now <= track.endAt + 0.6) return true;
+                try { track.gain.disconnect(); } catch (err) {}
+                return false;
+            });
+            if (musicNextTrackAt && now >= musicNextTrackAt) createMusicTrack();
+        }, 220);
+    }
+};
+
+
+const playSynthPulse = (hue) => {
+    if (!actx || actx.state !== 'running') return;
+    const base = 185 + (hue % 180);
+    [1, 1.5, 2].forEach((mult, idx) => {
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = idx === 0 ? 'sine' : 'triangle';
+        o.frequency.setValueAtTime(base * mult, actx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(base * mult * 1.12, actx.currentTime + 0.6);
+        g.gain.setValueAtTime(0.001, actx.currentTime);
+        g.gain.linearRampToValueAtTime(0.032 / (idx + 1), actx.currentTime + 0.14);
+        g.gain.exponentialRampToValueAtTime(0.0008, actx.currentTime + 0.72);
+        o.connect(g);
+        g.connect(masterGain);
+        o.start();
+        o.stop(actx.currentTime + 0.75);
+    });
+};
+
+window.initSystem = () => {
+    const scr = document.getElementById('init-screen');
+    if (scr.dataset.initialized === 'true') return;
+    scr.dataset.initialized = 'true';
+    scr.style.opacity = '0';
+    scr.style.transform = 'scale(1.04)';
+    setTimeout(() => { scr.style.display = 'none'; }, 900);
+    try {
+        if (localStorage.getItem('aeonCoreMusicEnabled') !== 'false') startAudioGen();
+        syncAudioButton();
+    } catch (err) {
+        showToast('Звук недоступен в этом браузере — остальные функции работают');
+        syncAudioButton();
+    }
+    drawLib();
+    draw();
+};
+
+const syncAudioButton = () => {
+    const btn = document.getElementById('audio-toggle');
+    const active = Boolean(actx && actx.state === 'running');
+    if (btn) {
+        btn.textContent = active ? '♫' : '♪';
+        btn.title = active ? 'Приостановить непрерывную генеративную музыку' : 'Продолжить генеративную музыку';
+        btn.setAttribute('aria-pressed', String(active));
+    }
+    const indicator = document.getElementById('music-track-indicator');
+    const label = document.getElementById('music-track-name');
+    if (indicator) indicator.classList.toggle('active', active);
+    if (label && !active && !musicCurrentTrack) label.textContent = 'МУЗЫКА ОЖИДАЕТ ЗАПУСКА';
+    else if (label && !active) label.textContent = `ПАУЗА: ${musicCurrentTrack.label}`;
+};
+
+initMusicVolumeControl();
+
+window.toggleAudio = async () => {
+    try {
+        if (!actx || actx.state === 'closed') {
+            startAudioGen();
+            showToast('Новая уникальная композиция запущена');
+        } else if (actx.state === 'running') {
+            await actx.suspend();
+            showToast('Музыка приостановлена');
+        } else {
+            await actx.resume();
+            if (!musicCurrentTrack) createMusicTrack();
+            showToast('Генеративная музыка продолжена');
+        }
+    } catch (err) {
+        showToast('Не удалось запустить аудио. Проверьте поддержку Web Audio API');
+    }
+    syncAudioButton();
+};
+
+const triggerAutoProgress = () => {
+    const bar = document.getElementById('auto-progress');
+    bar.style.animation = 'none';
+    bar.offsetHeight;
+    bar.style.animation = `progressAnim ${AUTO_DELAY}ms linear forwards`;
+};
+
+window.toggleAuto = () => {
+    const btn = document.getElementById('auto-toggle');
+    const bar = document.getElementById('auto-progress');
+    if (autoModeInt) {
+        clearInterval(autoModeInt);
+        autoModeInt = null;
+        btn.classList.remove('auto-active');
+        bar.classList.remove('auto-progress-active');
+        bar.style.animation = 'none';
+        showToast('Авто-синтез остановлен');
+    } else {
+        btn.classList.add('auto-active');
+        bar.classList.add('auto-progress-active');
+        triggerAutoProgress();
+        autoModeInt = setInterval(() => { generateNew(); triggerAutoProgress(); }, AUTO_DELAY);
+        showToast('Авто-синтез запущен (9 сек)');
+    }
+};
+
+const playClick = () => {
+    if (!actx || actx.state !== 'running') return;
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(760, actx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(210, actx.currentTime + 0.045);
+    g.gain.setValueAtTime(0.08, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.045);
+    o.connect(g);
+    g.connect(masterGain);
+    o.start();
+    o.stop(actx.currentTime + 0.045);
+};
+
+document.addEventListener('click', e => {
+    const targetBtn = e.target.closest('.btn');
+    if (targetBtn) spawnRipple(targetBtn, e);
+    if (e.target.closest('.btn, .preview-card, .arch-card, .logo, .legal-links a, .shield-badge')) playClick();
+});
+
+let touchstartX = 0, touchendX = 0;
+document.addEventListener('touchstart', e => touchstartX = e.changedTouches[0].screenX, { passive: true });
+document.addEventListener('touchend', e => {
+    if (isModalOpen()) return;
+    touchendX = e.changedTouches[0].screenX;
+    if (touchendX < touchstartX - 75) generateNew();
+    if (touchendX > touchstartX + 75) goBack();
+}, { passive: true });
+
+const hashStr = s => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+    }
+    return h >>> 0;
+};
+
+const computeSig = str => {
+    const h1 = hashStr(str + '::AEON_SALT_2026').toString(16).padStart(8, '0');
+    const h2 = hashStr(str.split('').reverse().join('') + '::CORE_V7').toString(16).padStart(8, '0');
+    const h3 = hashStr(str.length + '::AEON_INTEGRITY_512').toString(16).padStart(8, '0');
+    const h4 = hashStr(str.slice(0, Math.ceil(str.length / 2)) + '::AEON_SHIELD').toString(16).padStart(8, '0');
+    return (h1 + h2 + h3 + h4).toUpperCase();
+};
+
+const multiLayerEncryptText = (str, keyStr) => {
+    let k1 = hashStr(keyStr + '::L1');
+    let k2 = hashStr(keyStr.split('').reverse().join('') + '::L2');
+    const out = [];
+    for (let i = 0; i < str.length; i++) {
+        k1 = (Math.imul(k1, 1664525) + 1013904223) >>> 0;
+        k2 = (Math.imul(k2, 22695477) + 1) >>> 0;
+        const rot = ((i * 7) + (k2 & 15)) & 15;
+        let code = str.charCodeAt(i) ^ (k1 & 0xffff);
+        code = ((code << rot) | (code >>> (16 - rot))) & 0xffff;
+        code = code ^ (k2 & 0xffff);
+        out.push(code.toString(16).padStart(4, '0'));
+    }
+    return out.join('');
+};
+
+const multiLayerDecryptText = (hex, keyStr) => {
+    if (!hex || hex.length % 4 !== 0) return null;
+    let k1 = hashStr(keyStr + '::L1');
+    let k2 = hashStr(keyStr.split('').reverse().join('') + '::L2');
+    let res = '';
+    for (let i = 0; i < hex.length; i += 4) {
+        k1 = (Math.imul(k1, 1664525) + 1013904223) >>> 0;
+        k2 = (Math.imul(k2, 22695477) + 1) >>> 0;
+        const idx = i / 4;
+        const rot = ((idx * 7) + (k2 & 15)) & 15;
+        let code = parseInt(hex.slice(i, i + 4), 16);
+        if (Number.isNaN(code)) return null;
+        code = code ^ (k2 & 0xffff);
+        code = ((code >>> rot) | (code << (16 - rot))) & 0xffff;
+        code = code ^ (k1 & 0xffff);
+        res += String.fromCharCode(code);
+    }
+    return res;
+};
+
+const getOrCreateDeviceEntropy = () => {
+    let devKey = localStorage.getItem('aeonCoreDeviceEntropy');
+    if (!devKey || devKey.length < 32) {
+        const arr = new Uint8Array(32);
+        crypto.getRandomValues(arr);
+        devKey = Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+        localStorage.setItem('aeonCoreDeviceEntropy', devKey);
+    }
+    return 'AEON_DEVICE_SHIELD::' + devKey;
+};
+
+let vaultPassphrase = '';
+let isVaultLocked = false;
+
+const bufToB64 = buf => {
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+};
+
+const b64ToBuf = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+
+const deriveAesKey = async (pass, saltBytes) => {
+    const enc = new TextEncoder();
+    const keyMaterial = await window.crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return window.crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBytes, iterations: 210000, hash: 'SHA-512' },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+    );
+};
+
+const encryptPayloadObject = async (plainObj, secretKey, isCustomPass) => {
+    const rawJson = JSON.stringify(plainObj);
+    const sig = computeSig(rawJson);
+    if (window.crypto && window.crypto.subtle) {
+        const salt = window.crypto.getRandomValues(new Uint8Array(24));
+        const iv = window.crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveAesKey(secretKey, salt);
+        const cipher = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(rawJson));
+        return {
+            v: 3,
+            algo: 'AES-256-GCM+PBKDF2-SHA512',
+            enc: Boolean(isCustomPass),
+            salt: bufToB64(salt),
+            iv: bufToB64(iv),
+            cipher: bufToB64(cipher),
+            sig
+        };
+    }
+    throw new Error('Web Crypto API unavailable; refusing to create weak fallback encryption');
+};
+
+const decryptPayloadObject = async (pkg, secretKey) => {
+    let jsonStr = '';
+    if (pkg.fallback) {
+        jsonStr = multiLayerDecryptText(pkg.data, secretKey);
+    } else if (pkg.salt && pkg.iv && pkg.cipher && window.crypto && window.crypto.subtle) {
+        const key = await deriveAesKey(secretKey, b64ToBuf(pkg.salt));
+        const plainBuf = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBuf(pkg.iv) }, key, b64ToBuf(pkg.cipher));
+        jsonStr = new TextDecoder().decode(plainBuf);
+    }
+    if (!jsonStr) throw new Error('decrypt_failed');
+    const items = JSON.parse(jsonStr);
+    const validSig = !pkg.sig || pkg.sig === computeSig(jsonStr);
+    return { items, validSig };
+};
+
+const persistVault = async () => {
+    const activeSecret = vaultPassphrase || getOrCreateDeviceEntropy();
+    const pkg = await encryptPayloadObject(db, activeSecret, Boolean(vaultPassphrase));
+    localStorage.setItem('aeonCoreVault_v3', JSON.stringify(pkg));
+    updateShieldUI();
+};
+
+const updateShieldUI = () => {
+    const dot = document.getElementById('shield-dot');
+    const lbl = document.getElementById('shield-label');
+    if (!dot || !lbl) return;
+    if (isVaultLocked) {
+        dot.classList.add('locked');
+        lbl.textContent = 'VAULT: AES-256 LOCKED';
+    } else if (vaultPassphrase) {
+        dot.classList.remove('locked');
+        lbl.textContent = 'VAULT: AES-256 MASTER KEY';
+    } else {
+        dot.classList.remove('locked');
+        lbl.textContent = 'VAULT: AES-256 & SHA-512';
+    }
+};
+
+const ID_CHARS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const genId = () => {
+    const buf = new Uint8Array(21);
+    crypto.getRandomValues(buf);
+    const len = 6 + (buf[0] % 15);
+    let out = '';
+    for (let i = 1; i <= len; i++) {
+        out += ID_CHARS[buf[i] % ID_CHARS.length];
+    }
+    return out;
+};
+
+let seed = 0;
+const setSeed = i => { seed = hashStr(i); };
+const rand = () => {
+    seed = Math.imul(seed, 1664525) + 1013904223 | 0;
+    return ((seed >>> 0) / 4294967296);
+};
+const rInt = (min, max) => Math.floor(rand() * (max - min + 1)) + min;
+const rArr = arr => arr[rInt(0, arr.length - 1)];
+
+const gf = (g, f, m, n) => g === 'f' ? f : (g === 'm' ? m : n);
+
+const subjects = [
+    { w: "Истина", g: "f", gen: "истины", ins: "истиной", domain: "ЭПИСТЕМОЛОГИЯ", motif: "mandala", archPool: [0, 11, 13, 15] },
+    { w: "Свобода", g: "f", gen: "свободы", ins: "свободой", domain: "ЭКЗИСТЕНЦИАЛИЗМ", motif: "lemniscate", archPool: [3, 6, 11, 14] },
+    { w: "Судьба", g: "f", gen: "судьбы", ins: "судьбой", domain: "МЕТАФИЗИКА", motif: "astrolabe", archPool: [0, 8, 11, 15] },
+    { w: "Реальность", g: "f", gen: "реальности", ins: "реальностью", domain: "ОНТОЛОГИЯ", motif: "hypercube", archPool: [4, 7, 10, 13] },
+    { w: "Пустота", g: "f", gen: "пустоты", ins: "пустотой", domain: "МЕТАФИЗИКА ПУСТОТЫ", motif: "singularity", archPool: [6, 9, 12, 13] },
+    { w: "Осознанность", g: "f", gen: "осознанности", ins: "осознанностью", domain: "ФЕНОМЕНОЛОГИЯ", motif: "mandala", archPool: [0, 5, 11, 13] },
+    { w: "Смерть", g: "f", gen: "смерти", ins: "смертью", domain: "ОНТОЛОГИЯ ПРЕДЕЛА", motif: "singularity", archPool: [6, 8, 12, 14] },
+    { w: "Жизнь", g: "f", gen: "жизни", ins: "жизнью", domain: "ВИТАЛЬНЫЙ ПОТОК", motif: "lemniscate", archPool: [3, 5, 11, 14] },
+    { w: "Воля", g: "f", gen: "воли", ins: "волей", domain: "ФИЛОСОФИЯ ДЕЙСТВИЯ", motif: "triangle", archPool: [1, 4, 7, 14] },
+    { w: "Энтропия", g: "f", gen: "энтропии", ins: "энтропией", domain: "ДИНАМИКА ХАОСА", motif: "prism", archPool: [2, 7, 12, 14] },
+    { w: "Память", g: "f", gen: "памяти", ins: "памятью", domain: "ТЕМПОРАЛЬНОСТЬ", motif: "astrolabe", archPool: [1, 3, 8, 15] },
+    { w: "Иллюзия", g: "f", gen: "иллюзии", ins: "иллюзией", domain: "КОГНИТИВНАЯ ОПТИКА", motif: "prism", archPool: [2, 7, 10, 13] },
+    { w: "Сингулярность", g: "f", gen: "сингулярности", ins: "сингулярностью", domain: "КОСМОЛОГИЯ СМЫСЛА", motif: "singularity", archPool: [0, 8, 12, 15] },
+    { w: "Вечность", g: "f", gen: "вечности", ins: "вечностью", domain: "ТЕМПОРАЛЬНОСТЬ", motif: "lemniscate", archPool: [0, 6, 8, 15] },
+    { w: "Материя", g: "f", gen: "материи", ins: "материей", domain: "ФИЗИКА БЫТИЯ", motif: "hypercube", archPool: [1, 4, 10, 14] },
+    { w: "Бесконечность", g: "f", gen: "бесконечности", ins: "бесконечностью", domain: "КОСМОЛОГИЯ СМЫСЛА", motif: "lemniscate", archPool: [3, 6, 8, 11] },
+    { w: "Гармония", g: "f", gen: "гармонии", ins: "гармонией", domain: "ЭСТЕТИКА ПОРЯДКА", motif: "mandala", archPool: [0, 9, 11, 13] },
+    { w: "Логика", g: "f", gen: "логики", ins: "логикой", domain: "СТРУКТУРА РАЗУМА", motif: "hypercube", archPool: [1, 4, 5, 10] },
+    { w: "Система", g: "f", gen: "системы", ins: "системой", domain: "КИБЕРНЕТИКА", motif: "neural", archPool: [1, 4, 5, 10] },
+    { w: "Эволюция", g: "f", gen: "эволюции", ins: "эволюцией", domain: "СТАНОВЛЕНИЕ", motif: "astrolabe", archPool: [3, 5, 8, 11] },
+    { w: "Абстракция", g: "f", gen: "абстракции", ins: "абстракцией", domain: "ЧИСТАЯ ФОРМА", motif: "triangle", archPool: [4, 7, 10, 13] },
+    { w: "Симуляция", g: "f", gen: "симуляции", ins: "симуляцией", domain: "ЦИФРОВАЯ ОНТОЛОГИЯ", motif: "hypercube", archPool: [2, 4, 5, 10] },
+    { w: "Трансцендентность", g: "f", gen: "трансцендентности", ins: "трансцендентностью", domain: "МЕТАФИЗИКА", motif: "singularity", archPool: [0, 6, 12, 15] },
+    { w: "Архитектура", g: "f", gen: "архитектуры", ins: "архитектурой", domain: "СТРУКТУРА РАЗУМА", motif: "hypercube", archPool: [1, 4, 10, 11] },
+    { w: "Тишина", g: "f", gen: "тишины", ins: "тишиной", domain: "МЕТАФИЗИКА ПУСТОТЫ", motif: "singularity", archPool: [6, 9, 12, 13] },
+    { w: "Асимметрия", g: "f", gen: "асимметрии", ins: "асимметрией", domain: "ДИНАМИКА ХАОСА", motif: "prism", archPool: [2, 3, 7, 14] },
+    { w: "Нейросеть", g: "f", gen: "нейросети", ins: "нейросетью", domain: "КИБЕРНЕТИКА", motif: "neural", archPool: [2, 5, 10, 13] },
+    { w: "Метафизика", g: "f", gen: "метафизики", ins: "метафизикой", domain: "МЕТАФИЗИКА", motif: "astrolabe", archPool: [0, 10, 13, 15] },
+    { w: "Интуиция", g: "f", gen: "интуиции", ins: "интуицией", domain: "ФЕНОМЕНОЛОГИЯ", motif: "mandala", archPool: [2, 5, 9, 14] },
+    { w: "Симметрия", g: "f", gen: "симметрии", ins: "симметрией", domain: "ЭСТЕТИКА ПОРЯДКА", motif: "mandala", archPool: [0, 4, 11, 13] },
+    { w: "Бездна", g: "f", gen: "бездны", ins: "бездной", domain: "ОНТОЛОГИЯ ПРЕДЕЛА", motif: "singularity", archPool: [6, 8, 12, 15] },
+    { w: "Матрица", g: "f", gen: "матрицы", ins: "матрицей", domain: "ЦИФРОВАЯ ОНТОЛОГИЯ", motif: "neural", archPool: [1, 4, 5, 10] },
+    { w: "Гравитация", g: "f", gen: "гравитации", ins: "гравитацией", domain: "ФИЗИКА БЫТИЯ", motif: "singularity", archPool: [3, 8, 12, 14] },
+    { w: "Диалектика", g: "f", gen: "диалектики", ins: "диалектикой", domain: "ЭПИСТЕМОЛОГИЯ", motif: "lemniscate", archPool: [2, 7, 10, 13] },
+    { w: "Неизбежность", g: "f", gen: "неизбежности", ins: "неизбежностью", domain: "ТЕМПОРАЛЬНОСТЬ", motif: "astrolabe", archPool: [1, 8, 12, 15] },
+    { w: "Целостность", g: "f", gen: "целостности", ins: "целостностью", domain: "ОНТОЛОГИЯ", motif: "mandala", archPool: [0, 11, 13, 15] },
+    { w: "Мудрость", g: "f", gen: "мудрости", ins: "мудростью", domain: "ЭТИКА СОЗЕРЦАНИЯ", motif: "mandala", archPool: [0, 11, 13, 15] },
+    { w: "Совесть", g: "f", gen: "совести", ins: "совестью", domain: "ЭТИКА СОЗЕРЦАНИЯ", motif: "triangle", archPool: [0, 1, 11, 14] },
+    { w: "Хаос", g: "m", gen: "хаоса", ins: "хаосом", domain: "ДИНАМИКА ХАОСА", motif: "prism", archPool: [2, 3, 7, 14] },
+    { w: "Код", g: "m", gen: "кода", ins: "кодом", domain: "ЦИФРОВАЯ ОНТОЛОГИЯ", motif: "neural", archPool: [1, 4, 5, 10] },
+    { w: "Разум", g: "m", gen: "разума", ins: "разумом", domain: "ФЕНОМЕНОЛОГИЯ", motif: "neural", archPool: [0, 5, 10, 13] },
+    { w: "Абсолют", g: "m", gen: "абсолюта", ins: "абсолютом", domain: "МЕТАФИЗИКА", motif: "mandala", archPool: [0, 6, 12, 13] },
+    { w: "Парадокс", g: "m", gen: "парадокса", ins: "парадоксом", domain: "ЭПИСТЕМОЛОГИЯ", motif: "lemniscate", archPool: [2, 7, 10, 13] },
+    { w: "Горизонт", g: "m", gen: "горизонта", ins: "горизонтом", domain: "КОСМОЛОГИЯ СМЫСЛА", motif: "singularity", archPool: [6, 8, 12, 15] },
+    { w: "Алгоритм", g: "m", gen: "алгоритма", ins: "алгоритмом", domain: "КИБЕРНЕТИКА", motif: "hypercube", archPool: [1, 4, 5, 11] },
+    { w: "Импульс", g: "m", gen: "импульса", ins: "импульсом", domain: "СТАНОВЛЕНИЕ", motif: "triangle", archPool: [2, 9, 14, 15] },
+    { w: "Смысл", g: "m", gen: "смысла", ins: "смыслом", domain: "ЭПИСТЕМОЛОГИЯ", motif: "mandala", archPool: [0, 5, 11, 13] },
+    { w: "Вакуум", g: "m", gen: "вакуума", ins: "вакуумом", domain: "МЕТАФИЗИКА ПУСТОТЫ", motif: "singularity", archPool: [6, 9, 12, 14] },
+    { w: "Спектр", g: "m", gen: "спектра", ins: "спектром", domain: "КОГНИТИВНАЯ ОПТИКА", motif: "prism", archPool: [2, 7, 9, 13] },
+    { w: "Цикл", g: "m", gen: "цикла", ins: "циклом", domain: "ТЕМПОРАЛЬНОСТЬ", motif: "astrolabe", archPool: [0, 3, 8, 15] },
+    { w: "Наблюдатель", g: "m", gen: "наблюдателя", ins: "наблюдателем", domain: "ФЕНОМЕНОЛОГИЯ", motif: "triangle", archPool: [0, 5, 12, 15] },
+    { w: "Контур", g: "m", gen: "контура", ins: "контуром", domain: "СТРУКТУРА РАЗУМА", motif: "hypercube", archPool: [1, 4, 10, 14] },
+    { w: "Резонанс", g: "m", gen: "резонанса", ins: "резонансом", domain: "ЭСТЕТИКА ПОРЯДКА", motif: "mandala", archPool: [0, 2, 9, 13] },
+    { w: "Вектор", g: "m", gen: "вектора", ins: "вектором", domain: "ФИЛОСОФИЯ ДЕЙСТВИЯ", motif: "triangle", archPool: [1, 4, 14, 15] },
+    { w: "Синтез", g: "m", gen: "синтеза", ins: "синтезом", domain: "ЭПИСТЕМОЛОГИЯ", motif: "neural", archPool: [0, 5, 11, 13] },
+    { w: "Логос", g: "m", gen: "логоса", ins: "логосом", domain: "ОНТОЛОГИЯ", motif: "mandala", archPool: [0, 1, 11, 15] },
+    { w: "Фрактал", g: "m", gen: "фрактала", ins: "фракталом", domain: "КОСМОЛОГИЯ СМЫСЛА", motif: "lemniscate", archPool: [3, 8, 11, 13] },
+    { w: "Монолит", g: "m", gen: "монолита", ins: "монолитом", domain: "ОНТОЛОГИЯ ПРЕДЕЛА", motif: "hypercube", archPool: [1, 4, 6, 10] },
+    { w: "Выбор", g: "m", gen: "выбора", ins: "выбором", domain: "ЭКЗИСТЕНЦИАЛИЗМ", motif: "triangle", archPool: [1, 4, 7, 14] },
+    { w: "Опыт", g: "m", gen: "опыта", ins: "опытом", domain: "ФЕНОМЕНОЛОГИЯ", motif: "astrolabe", archPool: [3, 5, 8, 15] },
+    { w: "Время", g: "n", gen: "времени", ins: "временем", domain: "ТЕМПОРАЛЬНОСТЬ", motif: "astrolabe", archPool: [3, 6, 8, 15] },
+    { w: "Бытие", g: "n", gen: "бытия", ins: "бытием", domain: "ОНТОЛОГИЯ", motif: "mandala", archPool: [0, 6, 11, 13] },
+    { w: "Сознание", g: "n", gen: "сознания", ins: "сознанием", domain: "ФЕНОМЕНОЛОГИЯ", motif: "neural", archPool: [0, 5, 10, 13] },
+    { w: "Ничто", g: "n", gen: "ничто", ins: "ничто", domain: "МЕТАФИЗИКА ПУСТОТЫ", motif: "singularity", archPool: [6, 9, 12, 13] },
+    { w: "Молчание", g: "n", gen: "молчания", ins: "молчанием", domain: "МЕТАФИЗИКА ПУСТОТЫ", motif: "singularity", archPool: [6, 9, 11, 13] },
+    { w: "Отражение", g: "n", gen: "отражения", ins: "отражением", domain: "КОГНИТИВНАЯ ОПТИКА", motif: "prism", archPool: [2, 7, 10, 13] },
+    { w: "Пространство", g: "n", gen: "пространства", ins: "пространством", domain: "ФИЗИКА БЫТИЯ", motif: "hypercube", archPool: [4, 6, 10, 14] },
+    { w: "Восприятие", g: "n", gen: "восприятия", ins: "восприятием", domain: "КОГНИТИВНАЯ ОПТИКА", motif: "prism", archPool: [2, 5, 7, 13] },
+    { w: "Равновесие", g: "n", gen: "равновесия", ins: "равновесием", domain: "ЭСТЕТИКА ПОРЯДКА", motif: "mandala", archPool: [0, 11, 13, 14] },
+    { w: "Озарение", g: "n", gen: "озарения", ins: "озарением", domain: "ФЕНОМЕНОЛОГИЯ", motif: "triangle", archPool: [0, 7, 12, 15] },
+    { w: "Сомнение", g: "n", gen: "сомнения", ins: "сомнением", domain: "ЭПИСТЕМОЛОГИЯ", motif: "lemniscate", archPool: [2, 7, 10, 14] },
+    { w: "Единство", g: "n", gen: "единства", ins: "единством", domain: "ОНТОЛОГИЯ", motif: "mandala", archPool: [0, 5, 11, 13] },
+    { w: "Знание", g: "n", gen: "знания", ins: "знанием", domain: "ЭПИСТЕМОЛОГИЯ", motif: "astrolabe", archPool: [0, 1, 5, 15] },
+    { w: "Становление", g: "n", gen: "становления", ins: "становлением", domain: "СТАНОВЛЕНИЕ", motif: "lemniscate", archPool: [3, 8, 11, 14] },
+    { w: "Созерцание", g: "n", gen: "созерцания", ins: "созерцанием", domain: "ЭТИКА СОЗЕРЦАНИЯ", motif: "mandala", archPool: [0, 6, 11, 13] },
+    { w: "Прозрение", g: "n", gen: "прозрения", ins: "прозрением", domain: "ЭПИСТЕМОЛОГИЯ", motif: "prism", archPool: [0, 7, 12, 15] }
+];
+
+const verbs = [
+    "уничтожает", "формирует", "отвергает", "поглощает", "трансформирует", "скрывает",
+    "растворяет", "искажает", "отражает", "порождает", "высвобождает", "оправдывает",
+    "превосходит", "ниспровергает", "игнорирует", "имитирует", "реконструирует", "ломает",
+    "стирает", "повторяет", "усиливает", "обесценивает", "переписывает", "абстрагирует",
+    "деконструирует", "синтезирует", "кристаллизует", "обнуляет", "замедляет", "переплавляет",
+    "обнажает", "дробит", "синхронизирует", "вытесняет", "переопределяет", "рассеивает",
+    "замыкает", "пробуждает", "расщепляет", "удерживает", "преодолевает", "высвечивает",
+    "размывает", "упорядочивает", "обезоруживает", "одухотворяет", "расширяет", "преобразует",
+    "сжимает", "раскрывает", "исчерпывает", "уравновешивает", "испытывает", "возвышает",
+    "очищает", "пронизывает", "перепланирует", "развенчивает", "укореняет", "направляет"
+];
+
+const objects = [
+    "само понятие времени", "наши глубинные страхи", "границы возможного", "любые попытки контроля",
+    "потребность в утешении", "остатки иллюзорной надежды", "саму основу бытия", "хрупкость мгновения",
+    "привычные законы физики", "каждую искусственную догму", "наш слепой выбор", "фоновый цифровой шум",
+    "устаревшую мораль", "невидимые рамки восприятия", "законы причинно-следственной связи", "ошибки прошлого",
+    "статистическую вероятность", "первозданный хаос Вселенной", "человеческий фактор", "архитектуру разума",
+    "ткань пространства-времени", "коллективное бессознательное", "иллюзию линейного прогресса",
+    "призрачные горизонты памяти", "механику самообмана", "гравитацию привычек", "структуру языка",
+    "инерцию мышления", "границы человеческого эго", "проекции внешнего мира", "поверхностную логику",
+    "страх перед неизвестностью", "замкнутые контуры сознания", "многослойные симулякры эпохи",
+    "автоматизм повседневных реакций", "тяжесть накопленного опыта", "иллюзорную прочность материи",
+    "привычную геометрию смыслов", "несовершенство человеческой памяти", "хрупкие конструкции убеждений",
+    "тишину между мыслями", "невидимые нити предопределения", "искусственные барьеры восприятия",
+    "сопротивление внутренней пустоты", "фрагментированную картину мира", "инерцию прошлых решений",
+    "внешние атрибуты реальности", "пределы рационального анализа", "зеркальные лабиринты ума",
+    "условность любых определений"
+];
+
+const consequences = [
+    "оставляя после себя абсолютный покой.",
+    "что неизбежно ведёт к глубокой ментальной перезагрузке.",
+    "открывая прямой путь к подлинному внутреннему освобождению.",
+    "лишая разум последней искусственной и временной опоры.",
+    "чтобы обнажить истинную, первозданную геометрию вещей.",
+    "становясь невидимой точкой отсчёта для следующего цикла.",
+    "навсегда утверждая космическую тишину внутри наблюдателя.",
+    "стирая прежние границы через контролируемый распад форм.",
+    "запуская необратимую цепную реакцию внутреннего прозрения.",
+    "что означает рождение чистой, незамутнённой ясности.",
+    "тем самым аннулируя любой накопленный системный сбой.",
+    "превращаясь в чистую потенциальную энергию мысли.",
+    "восстанавливая изначальный, неискажённый порядок вещей.",
+    "перестраивая саму матрицу человеческого восприятия.",
+    "провозглашая осознанный выход за пределы симуляции.",
+    "превращая слепую случайность в высшую закономерность.",
+    "завершая долгую эволюцию внутреннего наблюдателя.",
+    "возвращая сознанию способность видеть без готовых ярлыков.",
+    "раскрывая скрытую симметрию между хаосом и порядком.",
+    "создавая пространство, в котором вопрос важнее ответа.",
+    "освобождая взгляд от тяжести чужих интерпретаций.",
+    "переводя внутренний конфликт в состояние чистого созерцания.",
+    "формируя новую ось устойчивости посреди неопределённости.",
+    "соединяя разрозненные фрагменты опыта в единый контур."
+];
+
+const philosophicalDepths = [
+    "В этом тихом сдвиге исчезает сама необходимость доказывать собственное существование внешнему миру.",
+    "Тот, кто способен выдержать эту ясность без защитных фильтров, перестаёт быть пленником собственной тени.",
+    "Любая попытка удержать прежнюю форму лишь ускоряет её превращение в чистый, необратимый опыт.",
+    "Настоящее понимание начинается ровно там, где заканчиваются готовые ответы и привычные слова.",
+    "Мы слишком долго принимали колеблющееся отражение на воде за истинную глубину самого океана.",
+    "В архитектуре сознания нет случайных деталей — существуют лишь узлы, ожидающие своего пробуждения.",
+    "Когда исчезает страх перед неизвестностью, сама неизвестность становится главным союзником разума.",
+    "Каждый шаг за пределы привычного контура меняет не только горизонт, но и природу самого идущего.",
+    "Подлинная устойчивость рождается не из сопротивления буре, а из постижения её внутренней геометрии.",
+    "Там, где рушатся искусственные опоры, впервые проявляется собственный позвоночник мысли.",
+    "Ни одна замкнутая система не способна описать саму себя изнутри, не выйдя за собственные пределы.",
+    "Парадокс состоит в том, что мы ищем ответы вовне, хотя сам вопрос был порождён нашим внутренним устройством.",
+    "Молчание после великого потрясения всегда содержит в себе точный чертёж следующей эпохи.",
+    "Свобода начинается в ту секунду, когда наблюдение перестаёт требовать немедленной оценки и контроля.",
+    "Чем плотнее становится внешний информационный шум, тем ценнее способность слышать базовую частоту бытия.",
+    "Время не течёт мимо нас — оно кристаллизуется внутри каждого осознанного и необратимого выбора.",
+    "Иллюзия абсолютной безопасности всегда обходится дороже, чем честная встреча с непредсказуемостью.",
+    "Истинный масштаб мышления измеряется количеством противоречий, которые оно способно удержать без распада.",
+    "В точке предельной концентрации противоположности перестают враждовать и начинают питать друг друга.",
+    "Ничто не исчезает бесследно: рассеянная энергия старых смыслов становится топливом для новых структур.",
+    "Взгляд, очищенный от ожидания награды, начинает различать тончайшие связи между далёкими явлениями.",
+    "Самые прочные стены построены не из камня, а из мыслей, в которых мы ни разу не усомнились.",
+    "Познание требует мужества признать, что карта никогда не совпадает с живой территорией реальности.",
+    "В глубине любого кризиса скрыта точка сборки, недоступная в эпоху безмятежного равновесия."
+];
+
+const existentialCorollaries = [
+    "Следствие для наблюдателя: отказ от суеты превращает внимание в точный оптический инструмент.",
+    "Следствие для наблюдателя: внутреннее безмолвие оказывается прочнее любых внешних доказательств.",
+    "Следствие для наблюдателя: принятие изменчивости мира снимает напряжение между ожиданием и фактом.",
+    "Следствие для наблюдателя: ясность взгляда возникает не от накопления фактов, а от отсечения лишнего.",
+    "Следствие для наблюдателя: способность удерживать паузу перед реакцией открывает пространство выбора.",
+    "Следствие для наблюдателя: каждая прожитая неопределённость расширяет внутреннюю карту возможного.",
+    "Следствие для наблюдателя: подлинная глубина не нуждается в громкости, чтобы изменить траекторию мысли.",
+    "Следствие для наблюдателя: освобождение от чужих оценок возвращает мышлению его естественную скорость."
+];
+
+const phenomenologyLenses = [
+    (s) => `В непосредственном проживании ${s.gen} сознание обнаруживает, что привычная граница между субъектом и миром является лишь условной линией на карте восприятия. Когда внимание перестаёт цепляться за знакомые ярлыки, явление раскрывается во всей своей первозданной полноте.`,
+    (s) => `Феноменологическая редукция очищает образ ${s.gen} от наслоений чужих мнений и автоматических ожиданий. В остатке проявляется чистая структура опыта, где каждый оттенок смысла звучит как самостоятельная онтологическая нота.`,
+    (s) => `Наблюдая за тем, как проявляется ${s.w.toLowerCase()}, разум замечает собственное участие в конструировании реальности. Осознание этого соавторства переводит человека из позиции пассивного зрителя в состояние зрелого свидетеля бытия.`,
+    (s) => `На глубине переживания ${s.gen} исчезает привычное деление на полезное и случайное. Всё происходящее складывается в единый смысловой узор, в котором даже пауза и пустота обладают конструктивной силой.`,
+    (s) => `Встреча с природой ${s.gen} требует от ума редкой дисциплины — способности оставаться открытым без немедленного желания всё классифицировать. Именно в этом пространстве открытости рождается подлинное философское понимание.`,
+    (s) => `Сквозь призму ${s.gen} привычная повседневность утрачивает свою плоскую очевидность и приобретает многомерную глубину. То, что казалось конечным ответом, оказывается лишь порогом к более тонкому вопросу.`
+];
+
+const quoteTemplates = [
+    (s, v, o, c, d, d2) => `${s.w} ${v} ${o}, ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `Когда ${s.w.toLowerCase()} ${v} ${o}, сознание впервые касается абсолюта — ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `Главный парадокс эпохи заключается в том, что ${s.w.toLowerCase()} ${v} ${o}, ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `Если привычный мир утрачивает устойчивость, значит ${s.w.toLowerCase()} уже ${v} ${o}, ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `Скрытая аксиома бытия состоит в том, что ${s.w.toLowerCase()} неуклонно ${v} ${o}, ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `${s.w} — не утешение для уставшего ума, а вектор: ${gf(s.g, "она", "он", "оно")} методично ${v} ${o}, ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `Глубинный алгоритм ядра фиксирует, как ${s.w.toLowerCase()} ${v} ${o}, ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `В точке сингулярности остаётся ${gf(s.g, "одна", "один", "одно")} ${s.w.toLowerCase()}, и ${gf(s.g, "она", "он", "оно")} без остатка ${v} ${o}, ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `Преодолевая инерцию привычного мира, ${s.w.toLowerCase()} ${v} ${o}, ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `То, что мы по привычке называем случайностью, на деле есть ${s.w.toLowerCase()}, ${gf(s.g, "которая", "который", "которое")} ${v} ${o}, ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `За пределами повседневного шума ${s.w.toLowerCase()} ${v} ${o}, ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `Ни один ментальный фильтр не удержит процесс, в котором ${s.w.toLowerCase()} ${v} ${o}, ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `Всякая эпоха проверяется тем, как ${s.w.toLowerCase()} ${v} ${o}, ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `На границе видимого и немыслимого ${s.w.toLowerCase()} ${v} ${o}, ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `Пока разум ищет внешние оправдания, ${s.w.toLowerCase()} тихо ${v} ${o}, ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `Истинная природа ${s.gen} проявляется лишь в тот миг, когда ${gf(s.g, "она", "он", "оно")} ${v} ${o}, ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `Мы привыкли измерять реальность мерой собственного комфорта, но ${s.w.toLowerCase()} ${v} ${o}, ${c} ${d} ${d2}`,
+    (s, v, o, c, d, d2) => `Там, где заканчивается власть привычных слов, ${s.w.toLowerCase()} напрямую ${v} ${o}, ${c} ${d} ${d2}`
+];
+
+const expStructs = [
+    (s, v, o, arch) => `Системный разбор в школе «${s.domain.toLowerCase()}» показывает, что ${s.w.toLowerCase()} неизбежно вступает в резонансный конфликт с тем, что рассудок привык обозначать как «${o}». В этой точке обрушиваются вторичные интерпретации, обнажая базовую структуру реальности без привычных декораций. Визуальный контур «${arch.name.toLowerCase()}» и центральный глиф ${s.gen} фиксируют именно этот момент фазового перехода, когда старая форма уже утратила силу, а новая только обретает очертания.`,
+    (s, v, o, arch) => `Постижение данного тезиса требует выхода за пределы линейной причинности и бытового здравого смысла. ${s.w} не ${gf(s.g, "способна", "способен", "способно")} уместиться в замкнутом контуре, в котором сознание пытается удержать ${o}. Здесь действует фундаментальный закон сохранения смысла при возрастающей энтропии: чем сильнее сопротивление среды, тем чище итоговый кристалл понимания, запечатлённый в геометрии «${arch.name.toLowerCase()}».`,
+    (s, v, o, arch) => `Глубинная дешифровка феномена сводится к строгому наблюдению: пока субъект защищает ${o} как незыблемую константу, ${gf(s.g, "подлинная", "подлинный", "подлинное")} ${s.w.toLowerCase()} остаётся за горизонтом событий. Лишь когда внутреннее напряжение достигает предела, процесс, в котором ${s.w.toLowerCase()} ${v} ${o}, становится очевидным. Световая архитектура образа синхронизирована с многослойной структурой этого сдвига.`,
+    (s, v, o, arch) => `Человеческое восприятие склонно переоценивать ${o}, принимая временную проекцию за вечный фундамент, тогда как ${s.w.toLowerCase()} действует на более глубоком уровне сборки мира. Взаимодействие этих двух планов порождает философское напряжение, необходимое для пробуждения критического взгляда. Через паттерн «${arch.name.toLowerCase()}» система визуализирует скрытую топологию данного процесса.`,
+    (s, v, o, arch) => `В масштабе макрокосма попытки сохранить ${o} в неизменном виде теряют свой локальный вес и превращаются в статический фон. Сохраняется только ${gf(s.g, "очищенная", "очищенный", "очищенное")} ${s.w.toLowerCase()}, ${gf(s.g, "освобождённая", "освобождённый", "освобождённое")} от субъективных искажений и страха перед пустотой. Каждая линия синтезированного полотна служит точной проекцией этой внутренней перестройки.`,
+    (s, v, o, arch) => `Многослойный паттерн указывает на то, что ${s.w.toLowerCase()} использует ${o} исключительно как катализатор для перехода сознания на следующий уровень сложности. То, что на поверхности выглядит как разрушение привычного порядка, на глубине оказывается тонкой настройкой всей системы. В этом контексте «${arch.name.toLowerCase()}» выступает как карта траекторий освобождённой мысли.`,
+    (s, v, o, arch) => `Если рассмотреть природу ${s.gen} вне привычных социальных и языковых рамок, становится ясно, почему ${gf(s.g, "она", "он", "оно")} с такой неизбежностью ${v} ${o}. Сознание, привыкшее опираться на готовые схемы, воспринимает этот акт как вызов, однако именно в нём заключён источник обновления. Визуальная матрица закрепляет резонансную частоту этого смыслового узла.`,
+    (s, v, o, arch) => `Философская ценность данного утверждения раскрывается при сопоставлении внутреннего опыта с объективной динамикой ${s.gen}. Когда ${s.w.toLowerCase()} ${v} ${o}, исчезает зазор между наблюдателем и наблюдаемым явлением. Архетип «${arch.name.toLowerCase()}» переводит эту абстрактную формулу в пространство чистой геометрии и светового контраста.`
+];
+
+const dialectics = [
+    (s, o) => `Тезис: разум стремится сохранить ${o} ради ощущения предсказуемости. Антитезис: ${s.w.toLowerCase()} разрушает эту статику, открывая доступ к подлинной глубине опыта. Синтез: устойчивость обретается не в удержании формы, а в ясности самого наблюдения.`,
+    (s, o) => `Тезис: привычное восприятие отделяет наблюдателя от природы ${s.gen}. Антитезис: преодолевая ${o}, сознание обнаруживает собственное тождество с наблюдаемым процессом. Синтез: граница между внутренним и внешним становится прозрачной.`,
+    (s, o) => `Тезис: любая структура нуждается в границах, чтобы не раствориться в хаосе. Антитезис: ${s.w.toLowerCase()} доказывает, что рост возможен лишь ценой пересмотра прежних пределов. Синтез: живой порядок рождается на стыке формы и свободы.`,
+    (s, o) => `Тезис: язык пытается зафиксировать ${o} в строгих определениях. Антитезис: живая динамика ${s.gen} всегда ускользает от окончательной формулировки. Синтез: символ указывает направление, но истина проживается напрямую.`,
+    (s, o) => `Тезис: субъект воспринимает ${o} как внешнее препятствие. Антитезис: при смене оптики именно это сопротивление становится точкой опоры для эволюции мышления. Синтез: препятствие превращается в траекторию движения.`,
+    (s, o) => `Тезис: инерция заставляет повторять пройденные циклы без изменения сути. Антитезис: импульс ${s.gen} разрывает замкнутый круг и переводит систему в новое состояние. Синтез: каждый новый виток спирали сохраняет опыт, но отбрасывает тяжесть.`
+];
+
+const axioms = [
+    "АКСИОМА 01: Наблюдатель неизбежно изменяет архитектуру наблюдаемого в момент самого акта внимания.",
+    "АКСИОМА 02: Ни одна истина не остаётся живой, если превращается в повторяемый без усилия ритуал.",
+    "АКСИОМА 04: Тишина между символами несёт больше структурной информации, чем сами символы.",
+    "АКСИОМА 06: Глубина вопроса всегда определяет предел высоты возможного ответа.",
+    "АКСИОМА 07: Любая замкнутая система со временем стремится к усложнению собственных парадоксов.",
+    "АКСИОМА 09: То, что сопротивляется пониманию дольше всего, хранит ключ к перестройке всей картины мира.",
+    "АКСИОМА 11: Память не архивирует прошлое в неизменном виде — она непрерывно переписывает его из настоящего.",
+    "АКСИОМА 13: Иллюзия полной ясности чаще всего является лишь границей нашего текущего кругозора.",
+    "АКСИОМА 15: То, что невозможно измерить приборами, незримо управляет тем, что поддаётся расчёту.",
+    "АКСИОМА 17: Подлинный порядок не подавляет хаос, а включает его в свою высшую симметрию.",
+    "АКСИОМА 19: Иллюзия абсолютного контроля исчезает первой при прямом контакте с бесконечностью.",
+    "АКСИОМА 21: Свобода начинается там, где заканчивается потребность в одобрении со стороны слепого большинства.",
+    "АКСИОМА 23: Чистый смысл не нуждается во внешней защите, но требует безупречной целостности носителя.",
+    "АКСИОМА 25: Каждое отрицание содержит в себе скрытое утверждение ещё не названной реальности.",
+    "АКСИОМА 28: Сдвиг внутренней точки сборки превращает хаотический шум в читаемый архитектурный чертёж.",
+    "АКСИОМА 31: Время раскрывает свою подлинную природу только тому, кто перестал от него убегать.",
+    "АКСИОМА 34: В точке предельного сомнения рождается знание, которое уже невозможно отнять.",
+    "АКСИОМА 37: Форма создаётся для того, чтобы быть превзойдённой собственным содержанием."
+];
+
+const manifestAdditions = [
+    "Концепт верифицирован многоуровневым протоколом AEON. Любое повторное прочтение порождает уникальную ветвь интерпретации в сознании наблюдателя.",
+    "Внутренний вектор ядра направлен на очищение философских смыслов от информационного шума, вторичных копий и поверхностных клише.",
+    "Фиксация этого блока в сейфе AES-256 защищает смысловой фрагмент от энтропийного распада и подтверждает его криптографическую подпись.",
+    "Каждая итерация синтеза полностью автономна, детерминирована своим динамическим идентификатором и не передаётся на внешние серверы.",
+    "В архитектуре ядра отсутствуют случайные сбои — существуют лишь нераскрытые симметрии между текстом, геометрией и звуком.",
+    "Соединение визуального архетипа, центрального глифа и вербальной формулы создаёт единый резонансный контур для углублённого созерцания."
+];
+
+const authP = [
+    "Странник", "Системный", "Цифровой", "Квантовый", "Забытый", "Абсолютный",
+    "Анонимный", "Последний", "Нейронный", "Отрешённый", "Истинный", "Слепой",
+    "Искусственный", "Фрактальный", "Эфирный", "Безымянный", "Теневой", "Вечный",
+    "Нулевой", "Парадоксальный", "Метафизический", "Глубинный", "Автономный", "Хроно",
+    "Созерцающий", "Безмолвный", "Незримый", "Предельный", "Кристальный", "Трансцендентный"
+];
+const authS = [
+    "Мыслитель", "Архитектор", "Наблюдатель", "Экзистенциалист", "Алгоритм", "Демиург",
+    "Созерцатель", "Стоик", "Нигилист", "Механизм", "Создатель", "Пророк",
+    "Изгой", "Синтетик", "Монах", "Код", "Фрагмент", "Призрак",
+    "Катализатор", "Узел", "Оракул", "Аналитик", "Хранитель", "Контур",
+    "Летописец", "Геометр", "Философ", "Искатель", "Резонатор", "Свидетель"
+];
+
+const archetypes = [
+    { name: "САКРАЛЬНАЯ ГЕОМЕТРИЯ", desc: "Концентрические резонансные орбиты и многоугольные проекции порядка, удерживающие равновесие вокруг центра смысловой сингулярности." },
+    { name: "ЦИФРОВОЙ МОНОЛИТ", desc: "Строгие вертикальные и горизонтальные пласты структурной памяти, символизирующие незыблемость базовых аксиом посреди потока перемен." },
+    { name: "КВАНТОВАЯ ИНТЕРФЕРЕНЦИЯ", desc: "Наложение волновых фронтов вероятности, где пересечение противоположных импульсов рождает новую картину реальности." },
+    { name: "ФРАКТАЛЬНЫЕ ОРБИТЫ", desc: "Самоподобные спиральные траектории, в которых каждый малый фрагмент повторяет архитектуру целого на новом витке осознания." },
+    { name: "БРУТАЛИСТСКАЯ МАТРИЦА", desc: "Монументальная координатная сетка с жёсткими диагональными сечениями, отсекающими всё случайное и наносно-декоративное." },
+    { name: "НЕЙРОННОЕ СОЗВЕЗДИЕ", desc: "Граф смысловых узлов и световых синапсов, визуализирующий мгновенное рождение связей между удалёнными идеями." },
+    { name: "ГОРИЗОНТ ПУСТОТЫ", desc: "Светило абстрактного абсолюта над перспективной плоскостью бесконечности, где растворяются привычные масштабы времени." },
+    { name: "ПРИЗМА ЭНТРОПИИ", desc: "Кристаллические грани преломления, расщепляющие единый луч восприятия на спектр независимых философских проекций." },
+    { name: "ХРОНО-СПИРАЛЬ", desc: "Непрерывное вращение временных циклов, стягивающих разрозненные мгновения опыта в единую точку настоящего." },
+    { name: "АКУСТИЧЕСКАЯ РЕШЁТКА", desc: "Радиальные лучи стоячих волн, отражающие внутреннюю вибрацию смысла в безвоздушном пространстве тишины." },
+    { name: "ГИПЕРКУБ СОЗНАНИЯ", desc: "Многомерная проекция внутренних граней восприятия, демонстрирующая, как изменение угла зрения меняет всю конструкцию." },
+    { name: "ЗОЛОТОЕ СЕЧЕНИЕ", desc: "Гармоническая прогрессия дуг и пропорций, связывающая математическую строгость с естественным ростом живой мысли." },
+    { name: "ГОРИЗОНТ СОБЫТИЙ", desc: "Гравитационный вихрь аккреции вокруг тёмного ядра, где линейное время сворачивается в чистую плотность смысла." },
+    { name: "КИБЕРНЕТИЧЕСКАЯ МАНДАЛА", desc: "Радиальная симметрия лепестков и геометрических узлов, объединяющая логическую точность с медитативным покоем." },
+    { name: "МАГНИТНЫЕ ЛИНИИ ПОЛЯ", desc: "Дипольные силовые дуги напряжения, связывающие противоположные полюса тезиса и антитезиса в единое поле." },
+    { name: "АСТРОЛЯБИЯ ВЕЧНОСТИ", desc: "Небесные меридианы, градуированные дуги и координатные кольца, измеряющие движение мысли сквозь эпохи." }
+];
+
+const blnd = ['screen', 'overlay', 'lighten', 'hard-light', 'difference', 'exclusion', 'color-dodge', 'luminosity'];
+
+const drawCentralSigil = (ctx, cx, cy, size, motif, ac, tx) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = ac;
+    ctx.fillStyle = ac;
+    ctx.shadowColor = ac;
+    ctx.shadowBlur = 18;
+
+    if (motif === 'mandala') {
+        for (let k = 0; k < 12; k++) {
+            ctx.save();
+            ctx.rotate((k * Math.PI) / 6);
+            ctx.beginPath();
+            ctx.ellipse(0, -size * 0.45, size * 0.14, size * 0.42, 0, 0, Math.PI * 2);
+            ctx.globalAlpha = 0.34;
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.restore();
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 0.16, 0, Math.PI * 2);
+        ctx.globalAlpha = 0.85;
+        ctx.fill();
+    } else if (motif === 'lemniscate') {
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+            const t = (i / 180) * Math.PI * 2;
+            const denom = 1 + Math.sin(t) * Math.sin(t);
+            const x = (size * 0.95 * Math.cos(t)) / denom;
+            const y = (size * 0.95 * Math.sin(t) * Math.cos(t)) / denom;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.globalAlpha = 0.72;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+    } else if (motif === 'astrolabe') {
+        [0.45, 0.72, 0.96].forEach((m, idx) => {
+            ctx.beginPath();
+            ctx.arc(0, 0, size * m, 0, Math.PI * 2);
+            ctx.globalAlpha = 0.52 - idx * 0.1;
+            ctx.lineWidth = idx === 1 ? 2.4 : 1.4;
+            ctx.stroke();
+        });
+        for (let t = 0; t < 24; t++) {
+            const a = (t / 24) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * size * 0.66, Math.sin(a) * size * 0.66);
+            ctx.lineTo(Math.cos(a) * size * 0.78, Math.sin(a) * size * 0.78);
+            ctx.globalAlpha = 0.65;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
+    } else if (motif === 'hypercube') {
+        const s1 = size * 0.52;
+        const s2 = size * 0.86;
+        const off = size * 0.18;
+        const sq1 = [[-s1, -s1], [s1, -s1], [s1, s1], [-s1, s1]];
+        const sq2 = [[-s2 + off, -s2 - off], [s2 + off, -s2 - off], [s2 + off, s2 - off], [-s2 + off, s2 - off]];
+        ctx.globalAlpha = 0.62;
+        ctx.lineWidth = 1.8;
+        ctx.strokeRect(-s1, -s1, s1 * 2, s1 * 2);
+        ctx.strokeRect(-s2 + off, -s2 - off, s2 * 2, s2 * 2);
+        for (let i = 0; i < 4; i++) {
+            ctx.beginPath();
+            ctx.moveTo(sq1[i][0], sq1[i][1]);
+            ctx.lineTo(sq2[i][0], sq2[i][1]);
+            ctx.stroke();
+        }
+    } else if (motif === 'singularity') {
+        const g = ctx.createRadialGradient(0, 0, size * 0.18, 0, 0, size * 1.1);
+        g.addColorStop(0, '#000000');
+        g.addColorStop(0.35, ac);
+        g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 1.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#030305';
+        ctx.globalAlpha = 0.96;
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = tx;
+        ctx.globalAlpha = 0.75;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    } else if (motif === 'prism') {
+        for (let k = 0; k < 3; k++) {
+            ctx.save();
+            ctx.rotate(k * 0.42);
+            const r = size * (0.55 + k * 0.2);
+            ctx.beginPath();
+            for (let p = 0; p < 3; p++) {
+                const a = (p * Math.PI * 2) / 3 - Math.PI / 2;
+                const px = Math.cos(a) * r;
+                const py = Math.sin(a) * r;
+                if (p === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.globalAlpha = 0.56 - k * 0.12;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+        }
+    } else if (motif === 'neural') {
+        const ringPts = [];
+        for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            ringPts.push([Math.cos(a) * size * 0.75, Math.sin(a) * size * 0.75]);
+        }
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 1.4;
+        ringPts.forEach(p => {
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(p[0], p[1]);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(p[0], p[1], 5, 0, Math.PI * 2);
+            ctx.fill();
+        });
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        ctx.arc(0, 0, 9, 0, Math.PI * 2);
+        ctx.fill();
+    } else {
+        for (let k = 0; k < 2; k++) {
+            const dir = k === 0 ? 1 : -1;
+            const r = size * 0.78;
+            ctx.beginPath();
+            for (let p = 0; p < 3; p++) {
+                const a = (p * Math.PI * 2) / 3 - (Math.PI / 2) * dir;
+                const px = Math.cos(a) * r;
+                const py = Math.sin(a) * r;
+                if (p === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.globalAlpha = 0.62;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+        }
+    }
+    ctx.restore();
+};
+
+const renderProceduralArt = (canvas, data) => {
+    if (!canvas) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    const ctx = canvas.getContext('2d');
+    setSeed(data.id + '::ART');
+
+    ctx.clearRect(0, 0, w, h);
+
+    const grad = ctx.createRadialGradient(
+        w * (0.28 + rand() * 0.44), h * (0.28 + rand() * 0.44), w * 0.04,
+        w * 0.5, h * 0.5, Math.max(w, h) * 0.92
+    );
+    grad.addColorStop(0, data.imgMix);
+    grad.addColorStop(0.54, data.bg);
+    grad.addColorStop(1, data.dark ? '#020204' : '#e4e7ec');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    for (let i = 0; i < 115; i++) {
+        const dx = rand() * w;
+        const dy = rand() * h;
+        const dr = 0.6 + rand() * 2.2;
+        ctx.beginPath();
+        ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+        ctx.fillStyle = i % 3 === 0 ? data.ac : data.tx;
+        ctx.globalAlpha = 0.06 + rand() * 0.18;
+        ctx.fill();
+    }
+
+    const arch = data.archIdx;
+    const cx = w * (0.42 + rand() * 0.16);
+    const cy = h * (0.4 + rand() * 0.16);
+
+    ctx.shadowColor = data.ac;
+    ctx.shadowBlur = data.dark ? 14 : 4;
+
+    if (arch === 0) {
+        const rings = rInt(7, 15);
+        for (let i = 0; i < rings; i++) {
+            const rad = (w * 0.06) + (i * w * 0.038);
+            ctx.beginPath();
+            ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+            ctx.strokeStyle = i % 2 === 0 ? data.ac : data.tx;
+            ctx.globalAlpha = 0.14 + rand() * 0.34;
+            ctx.lineWidth = 1 + rand() * 2.6;
+            ctx.stroke();
+
+            const pts = rInt(3, 9);
+            ctx.beginPath();
+            for (let p = 0; p <= pts; p++) {
+                const ang = (p / pts) * Math.PI * 2 + (i * 0.28);
+                const px = cx + Math.cos(ang) * rad;
+                const py = cy + Math.sin(ang) * rad;
+                if (p === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+        }
+    } else if (arch === 1) {
+        const blocks = rInt(10, 20);
+        for (let i = 0; i < blocks; i++) {
+            const bw = w * (0.1 + rand() * 0.46);
+            const bh = h * (0.14 + rand() * 0.56);
+            const bx = (w - bw) * rand();
+            const by = (h - bh) * rand();
+            ctx.fillStyle = i % 3 === 0 ? data.ac : (i % 2 === 0 ? data.imgMix : data.tx);
+            ctx.globalAlpha = 0.08 + rand() * 0.26;
+            ctx.fillRect(bx, by, bw, bh);
+            ctx.strokeStyle = data.ac;
+            ctx.globalAlpha = 0.36;
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(bx, by, bw, bh);
+        }
+    } else if (arch === 2) {
+        const lines = rInt(32, 60);
+        const freq = 0.005 + rand() * 0.015;
+        const amp = 25 + rand() * 80;
+        for (let i = 0; i < lines; i++) {
+            const yBase = (h / lines) * i;
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 10) {
+                const y = yBase + Math.sin(x * freq + i * 0.34) * amp * Math.cos(i * 0.14);
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = i % 4 === 0 ? data.ac : data.tx;
+            ctx.globalAlpha = 0.15 + (i / lines) * 0.28;
+            ctx.lineWidth = 1.2 + rand() * 2;
+            ctx.stroke();
+        }
+    } else if (arch === 3) {
+        const count = rInt(50, 100);
+        for (let i = 0; i < count; i++) {
+            const t = i / count;
+            const angle = t * Math.PI * 11;
+            const dist = t * Math.min(w, h) * 0.46;
+            const x = cx + Math.cos(angle) * dist;
+            const y = cy + Math.sin(angle) * dist;
+            const r = 4 + t * 54 * rand();
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.strokeStyle = i % 3 === 0 ? data.ac : data.tx;
+            ctx.globalAlpha = 0.18 + rand() * 0.34;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+        }
+    } else if (arch === 4) {
+        const cols = rInt(6, 11);
+        const rows = rInt(7, 13);
+        const cw = w / cols;
+        const ch = h / rows;
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                if (rand() > 0.35) {
+                    ctx.fillStyle = rand() > 0.72 ? data.ac : data.tx;
+                    ctx.globalAlpha = 0.06 + rand() * 0.24;
+                    ctx.fillRect(c * cw + 4, r * ch + 4, cw - 8, ch - 8);
+                }
+                if (rand() > 0.58) {
+                    ctx.beginPath();
+                    ctx.moveTo(c * cw, r * ch);
+                    ctx.lineTo((c + 1) * cw, (r + 1) * ch);
+                    ctx.strokeStyle = data.ac;
+                    ctx.globalAlpha = 0.26;
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+            }
+        }
+    } else if (arch === 5) {
+        const nodes = Array.from({ length: rInt(28, 46) }, () => ({
+            x: w * (0.08 + rand() * 0.84),
+            y: h * (0.08 + rand() * 0.84),
+            r: 2 + rand() * 6
+        }));
+        for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+                const dx = nodes[i].x - nodes[j].x;
+                const dy = nodes[i].y - nodes[j].y;
+                const d = Math.hypot(dx, dy);
+                if (d < w * 0.28) {
+                    ctx.beginPath();
+                    ctx.moveTo(nodes[i].x, nodes[i].y);
+                    ctx.lineTo(nodes[j].x, nodes[j].y);
+                    ctx.strokeStyle = d < w * 0.14 ? data.ac : data.tx;
+                    ctx.globalAlpha = (1 - d / (w * 0.28)) * 0.46;
+                    ctx.lineWidth = 1.3;
+                    ctx.stroke();
+                }
+            }
+            ctx.beginPath();
+            ctx.arc(nodes[i].x, nodes[i].y, nodes[i].r, 0, Math.PI * 2);
+            ctx.fillStyle = i % 3 === 0 ? data.ac : data.tx;
+            ctx.globalAlpha = 0.78;
+            ctx.fill();
+        }
+    } else if (arch === 6) {
+        const sunR = w * (0.18 + rand() * 0.16);
+        const sunGrad = ctx.createRadialGradient(cx, cy * 0.85, 5, cx, cy * 0.85, sunR * 1.45);
+        sunGrad.addColorStop(0, data.ac);
+        sunGrad.addColorStop(0.6, data.imgMix);
+        sunGrad.addColorStop(1, 'transparent');
+        ctx.fillStyle = sunGrad;
+        ctx.globalAlpha = 0.88;
+        ctx.beginPath();
+        ctx.arc(cx, cy * 0.85, sunR * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        const horizonY = h * (0.52 + rand() * 0.18);
+        ctx.fillStyle = data.dark ? 'rgba(0,0,0,0.68)' : 'rgba(255,255,255,0.58)';
+        ctx.fillRect(0, horizonY, w, h - horizonY);
+        for (let i = 0; i < 18; i++) {
+            const y = horizonY + Math.pow(i / 18, 1.7) * (h - horizonY);
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.strokeStyle = data.ac;
+            ctx.globalAlpha = 0.36 - (i / 55);
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
+    } else if (arch === 7) {
+        const shards = rInt(18, 34);
+        for (let i = 0; i < shards; i++) {
+            ctx.beginPath();
+            const x1 = w * rand(), y1 = h * rand();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x1 + (rand() - 0.5) * w * 0.62, y1 + (rand() - 0.5) * h * 0.62);
+            ctx.lineTo(x1 + (rand() - 0.5) * w * 0.62, y1 + (rand() - 0.5) * h * 0.62);
+            ctx.closePath();
+            ctx.fillStyle = i % 3 === 0 ? data.ac : data.imgMix;
+            ctx.globalAlpha = 0.12 + rand() * 0.25;
+            ctx.fill();
+            ctx.strokeStyle = data.tx;
+            ctx.globalAlpha = 0.22;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        }
+    } else if (arch === 8) {
+        const turns = rInt(6, 12);
+        const steps = 300;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const ang = t * Math.PI * 2 * turns;
+            const r = t * Math.min(w, h) * 0.48;
+            const px = cx + Math.cos(ang) * r;
+            const py = cy + Math.sin(ang) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = data.ac;
+        ctx.globalAlpha = 0.58;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+    } else if (arch === 9) {
+        const rays = rInt(28, 60);
+        for (let i = 0; i < rays; i++) {
+            const ang = (i / rays) * Math.PI * 2;
+            const len = Math.max(w, h) * (0.25 + rand() * 0.45);
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(ang) * len, cy + Math.sin(ang) * len);
+            ctx.strokeStyle = i % 3 === 0 ? data.ac : data.tx;
+            ctx.globalAlpha = 0.15 + rand() * 0.3;
+            ctx.lineWidth = 1 + rand() * 2.4;
+            ctx.stroke();
+        }
+    } else if (arch === 10) {
+        const layers = rInt(5, 8);
+        for (let l = 0; l < layers; l++) {
+            const size = w * (0.12 + l * 0.08);
+            const rot = (l * 0.22) + rand() * 0.3;
+            const pts = [];
+            for (let k = 0; k < 4; k++) {
+                const a = rot + (k * Math.PI) / 2;
+                pts.push({ x: cx + Math.cos(a) * size, y: cy + Math.sin(a) * size });
+            }
+            ctx.beginPath();
+            pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+            ctx.closePath();
+            ctx.strokeStyle = l % 2 === 0 ? data.ac : data.tx;
+            ctx.globalAlpha = 0.28 + rand() * 0.25;
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+        }
+    } else if (arch === 11) {
+        const arcs = rInt(14, 24);
+        let r = w * 0.05;
+        let ang = rand() * Math.PI * 2;
+        for (let i = 0; i < arcs; i++) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, ang, ang + Math.PI * 0.65);
+            ctx.strokeStyle = i % 2 === 0 ? data.ac : data.tx;
+            ctx.globalAlpha = 0.22 + rand() * 0.35;
+            ctx.lineWidth = 1.5 + (i * 0.15);
+            ctx.stroke();
+            r *= 1.13;
+            ang += Math.PI * 0.5;
+        }
+    } else if (arch === 12) {
+        const rings = rInt(14, 24);
+        for (let i = 0; i < rings; i++) {
+            const rx = w * (0.08 + i * 0.022);
+            const ry = rx * (0.32 + rand() * 0.18);
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(-0.35 + i * 0.03);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = i % 3 === 0 ? data.ac : data.tx;
+            ctx.globalAlpha = 0.2 + rand() * 0.3;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+        }
+    } else if (arch === 13) {
+        const petals = rInt(12, 24);
+        const layers = rInt(4, 7);
+        for (let l = 1; l <= layers; l++) {
+            const rad = (w * 0.08) * l;
+            for (let p = 0; p < petals; p++) {
+                const a = (p / petals) * Math.PI * 2 + (l * 0.15);
+                const px = cx + Math.cos(a) * rad;
+                const py = cy + Math.sin(a) * rad;
+                ctx.beginPath();
+                ctx.arc(px, py, rad * 0.28, 0, Math.PI * 2);
+                ctx.strokeStyle = l % 2 === 0 ? data.ac : data.tx;
+                ctx.globalAlpha = 0.18 + rand() * 0.24;
+                ctx.lineWidth = 1.3;
+                ctx.stroke();
+            }
+        }
+    } else if (arch === 14) {
+        const curves = rInt(24, 42);
+        for (let i = 0; i < curves; i++) {
+            const spread = (i - curves / 2) * (w * 0.038);
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - h * 0.28);
+            ctx.bezierCurveTo(cx + spread * 2.2, cy - h * 0.15, cx + spread * 2.2, cy + h * 0.15, cx, cy + h * 0.28);
+            ctx.strokeStyle = i % 3 === 0 ? data.ac : data.tx;
+            ctx.globalAlpha = 0.2 + rand() * 0.28;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+        }
+    } else {
+        for (let i = 1; i <= 6; i++) {
+            const rad = w * (0.07 * i);
+            ctx.beginPath();
+            ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+            ctx.strokeStyle = i % 2 === 0 ? data.ac : data.tx;
+            ctx.globalAlpha = 0.28;
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+        }
+        for (let d = 0; d < 36; d++) {
+            const a = (d / 36) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(a) * w * 0.14, cy + Math.sin(a) * w * 0.14);
+            ctx.lineTo(cx + Math.cos(a) * w * 0.44, cy + Math.sin(a) * w * 0.44);
+            ctx.strokeStyle = d % 3 === 0 ? data.ac : data.tx;
+            ctx.globalAlpha = 0.22;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+        }
+    }
+
+    drawCentralSigil(ctx, cx, cy, Math.min(w, h) * 0.19, data.motif, data.ac, data.tx);
+
+    ctx.shadowBlur = 0;
+    ctx.globalCompositeOperation = data.mix;
+    const overlayGrad = ctx.createLinearGradient(0, 0, w, h);
+    overlayGrad.addColorStop(0, data.ac);
+    overlayGrad.addColorStop(1, data.imgMix);
+    ctx.fillStyle = overlayGrad;
+    ctx.globalAlpha = 0.2;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+
+    ctx.strokeStyle = data.ac;
+    ctx.globalAlpha = 0.36;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 24, w - 48, h - 48);
+
+    ctx.globalAlpha = 0.7;
+    ctx.fillStyle = data.tx;
+    ctx.font = '600 15px monospace';
+    ctx.fillText(`⟁ AEON CORE • #${data.id.toUpperCase()} • ${data.subjectWord.toUpperCase()}`, 42, 54);
+    ctx.font = '400 13px monospace';
+    ctx.fillText(`SIG:${data.sig.slice(0, 18)} • ${data.archetype}`, 42, 76);
+    ctx.restore();
+};
+
+const getPhilosophyContext = (domain, subject, id = '') => {
+    const frames = [
+        { match: 'ЭПИСТЕМОЛОГИЯ', name: 'Теория познания', core: 'Эпистемология исследует, что можно считать знанием, какие основания поддерживают убеждение и где проходят границы достоверности.', tension: 'Главное напряжение возникает между потребностью в обоснованном выводе и признанием того, что любое наблюдение зависит от метода, языка и доступных свидетельств.', example: 'В повседневной жизни это проявляется, когда первое впечатление о событии сравнивают с документами, независимыми свидетельствами и альтернативными объяснениями.', question: 'Какие основания заставили бы пересмотреть первоначальное убеждение?', limit: 'Сомнение полезно как метод проверки, но само по себе не доказывает, что все версии одинаково обоснованы.' },
+        { match: 'ЭКЗИСТЕНЦИАЛИЗМ', name: 'Свобода и ответственность', core: 'Экзистенциальная перспектива рассматривает человеческую жизнь через выбор, конечность, ответственность и поиск значения в конкретных обстоятельствах.', tension: 'Человек не выбирает все условия своего существования, но отвечает за многие решения и за то, как он относится к заданным ограничениям.', example: 'Выбор профессии, отношение к обещанию или решение признать ошибку показывают, что свобода связана не только с возможностями, но и с последствиями.', question: 'Какой выбор остаётся доступным в данных обстоятельствах и за что придётся отвечать?', limit: 'Свободу нельзя сводить к отсутствию ограничений: социальные условия, здоровье и материальные ресурсы реально влияют на набор доступных решений.' },
+        { match: 'ОНТОЛОГИЯ ПРЕДЕЛА', name: 'Конечность и пределы существования', core: 'Онтология предела обращает внимание на конечность, уязвимость и ситуации, в которых привычные способы описания существования перестают работать.', tension: 'Предел одновременно ограничивает действие и делает выбор значимым: конечное время заставляет различать важное и второстепенное.', example: 'Осознание ограниченности времени может изменить приоритеты, отношение к близким и готовность откладывать важные решения.', question: 'Что становится действительно значимым, когда ресурс времени нельзя считать бесконечным?', limit: 'Размышление о конечности не даёт готовых ответов о природе смерти или загробном существовании; эти вопросы требуют отдельного философского и мировоззренческого рассмотрения.' },
+        { match: 'ОНТОЛОГИЯ', name: 'Вопрос о бытии', core: 'Онтология исследует, что значит существовать, какие виды сущего мы различаем и как соотносятся объект, свойство, событие и отношение.', tension: 'Обыденное мышление воспринимает вещи как самостоятельные предметы, тогда как системный взгляд показывает, насколько их свойства зависят от связей и условий.', example: 'Цифровой файл существует как данные, но его доступность зависит от носителя, формата, программы и инфраструктуры.', question: 'Что именно продолжает существовать, когда меняется форма, носитель или отношение к объекту?', limit: 'Онтологическая модель помогает прояснять понятия, но не заменяет эмпирическую проверку утверждений о физическом мире.' },
+        { match: 'ФЕНОМЕНОЛОГИЯ', name: 'Опыт от первого лица', core: 'Феноменология описывает, как явления даны в переживании: как направлено внимание, как предмет приобретает значение и как опыт связан с телом и ситуацией.', tension: 'Один и тот же объект может переживаться по-разному в зависимости от памяти, ожиданий, настроения и контекста, хотя эти различия не отменяют существования общего мира.', example: 'Знакомая улица воспринимается иначе в спешке, во время прогулки или после долгого отсутствия: меняется не только оценка, но и структура внимания.', question: 'Какие детали опыта обычно остаются незамеченными, пока внимание занято привычной целью?', limit: 'Описание личного переживания важно, но не следует автоматически принимать его за универсальное объяснение для всех людей.' },
+        { match: 'ТЕМПОРАЛЬНОСТЬ', name: 'Время и изменение', core: 'Философия времени рассматривает последовательность, длительность, память, ожидание и способы, которыми прошлое и будущее присутствуют в настоящем опыте.', tension: 'Физическое измерение времени и субъективное переживание длительности связаны, но не тождественны: минута на часах и минута ожидания могут ощущаться неодинаково.', example: 'Воспоминание о событии каждый раз восстанавливается из настоящего и может менять акценты, не превращая прошлое событие в произвольную выдумку.', question: 'Что в вашем отношении к прошлому основано на фактах, а что — на нынешней интерпретации?', limit: 'Психологическое переживание времени нельзя напрямую использовать как доказательство физических теорий времени.' },
+        { match: 'ДИНАМИКА ХАОСА', name: 'Сложность, случайность и порядок', core: 'Исследование сложных систем показывает, как простые правила взаимодействия могут порождать сложное поведение, чувствительное к начальным условиям.', tension: 'Внешняя нерегулярность не всегда означает отсутствие структуры, но обнаружение закономерности не гарантирует точного долгосрочного прогноза.', example: 'Погодные процессы, транспортные потоки и распространение информации зависят от множества взаимодействующих факторов.', question: 'Какие связи могли породить наблюдаемый результат и какие данные позволили бы проверить эту модель?', limit: 'Хаос в математике имеет точное значение и не является синонимом бытового беспорядка или полной случайности.' },
+        { match: 'КИБЕРНЕТИКА', name: 'Обратная связь и управление', core: 'Кибернетика изучает управление, коммуникацию и обратную связь в технических, биологических и социальных системах.', tension: 'Система должна сохранять устойчивость, но чрезмерно жёсткий контроль мешает адаптации к новым условиям.', example: 'Термостат измеряет отклонение температуры и корректирует работу нагревателя; человеческие институты также используют сигналы обратной связи, хотя их цели и последствия сложнее.', question: 'Какая обратная связь помогает системе исправлять ошибки, а какая усиливает их?', limit: 'Сходство между технической системой и обществом не означает, что людей можно полностью описать как механизмы.' },
+        { match: 'КОГНИТИВНАЯ ОПТИКА', name: 'Восприятие и интерпретация', core: 'Эта рамка рассматривает, как внимание, ожидания, память и язык влияют на то, что человек замечает и как объясняет увиденное.', tension: 'Интерпретации необходимы для понимания, но они способны усиливать предубеждения и заставлять принимать знакомую версию за единственно возможную.', example: 'При чтении короткого сообщения без интонации адресат может принять нейтральную фразу за резкую, опираясь на собственное ожидание.', question: 'Какая другая интерпретация согласуется с теми же наблюдаемыми фактами?', limit: 'Влияние восприятия не означает, что реальность полностью создаётся сознанием.' },
+        { match: 'КОСМОЛОГИЯ СМЫСЛА', name: 'Масштаб и место человека', core: 'В рамках этого проекта космология смысла — метафорическая перспектива, которая сопоставляет личный опыт с большими временными и пространственными масштабами.', tension: 'Большой масштаб помогает увидеть ограниченность отдельного события, но может скрыть ценность конкретной человеческой жизни.', example: 'Смена поколений показывает историческую изменчивость норм, однако не отменяет ответственности за решения, принимаемые сегодня.', question: 'Как изменить масштаб рассмотрения, не потеряв конкретные человеческие обстоятельства?', limit: 'Название обозначает интерпретационную тему проекта, а не общепринятую самостоятельную научную дисциплину.' },
+        { match: 'МЕТАФИЗИКА ПУСТОТЫ', name: 'Отсутствие и возможность', core: 'Философское рассмотрение пустоты различает физический вакуум, отсутствие предмета, паузу и идею ничто; эти значения нельзя без пояснения смешивать.', tension: 'Отсутствие может восприниматься как лишённость, но иногда оно создаёт пространство для нового действия или переосмысления.', example: 'Пустая страница не содержит готового текста, но задаёт условия, в которых текст может быть создан.', question: 'О каком именно отсутствии идёт речь: физическом, логическом, социальном или переживаемом?', limit: 'Философская метафора пустоты не является описанием физических свойств вакуума.' },
+        { match: 'МЕТАФИЗИКА', name: 'Основания реальности', core: 'Метафизика задаёт вопросы о наиболее общих основаниях реальности: причинности, возможности, необходимости, тождестве и природе существования.', tension: 'Стремление найти единое основание мира сталкивается с разнообразием явлений и ограниченностью наших способов их описания.', example: 'Вопрос о том, остаётся ли человек тем же самым после глубоких изменений памяти и характера, соединяет проблему тождества с проблемой времени.', question: 'Какие свойства должны сохраняться, чтобы мы продолжали считать объект тем же самым?', limit: 'Метафизические позиции часто являются предметом спора и не должны подаваться как окончательно доказанные факты.' },
+        { match: 'ФИЗИКА БЫТИЯ', name: 'Материальный мир и модели', core: 'Эта тема сопоставляет философские вопросы о материи и пространстве с тем, как физика строит проверяемые модели наблюдаемых процессов.', tension: 'Математическая модель может точно описывать измерения, но вопрос о том, что именно она говорит о природе реальности, остаётся философски содержательным.', example: 'Карта маршрута позволяет ориентироваться, но не тождественна самой местности; так же и физическая модель описывает выбранные аспекты явления.', question: 'Какие наблюдения поддерживают модель и какие вопросы остаются за пределами её назначения?', limit: 'Метафоры квантовой физики не следует использовать как доказательство произвольных утверждений о сознании или судьбе.' },
+        { match: 'ФИЛОСОФИЯ ДЕЙСТВИЯ', name: 'Намерение, поступок и последствия', core: 'Философия действия исследует, что делает движение поступком, как соотносятся намерение, решение, ответственность и непредвиденные последствия.', tension: 'Доброе намерение не гарантирует хорошего результата, а оценка поступка требует учитывать и мотив, и доступное человеку знание, и последствия.', example: 'Помощь, оказанная без выяснения потребностей другого человека, может оказаться неуместной, несмотря на искреннее желание поддержать.', question: 'Какие последствия можно было предвидеть и какие обязанности возникают после действия?', limit: 'Оценка поступка зависит от контекста и не сводится к одному универсальному критерию.' },
+        { match: 'ВИТАЛЬНЫЙ ПОТОК', name: 'Жизнь и становление', core: 'Эта перспектива рассматривает жизнь как процесс развития, обмена, адаптации и взаимозависимости, а не только как неизменный набор признаков.', tension: 'Живые системы сохраняют определённую устойчивость благодаря постоянным изменениям и обмену со средой.', example: 'Организм поддерживает внутреннее равновесие не неподвижностью, а непрерывной регуляцией процессов.', question: 'Какие изменения помогают системе сохранять целостность, а какие разрушают её?', limit: 'Философское описание жизненного процесса не заменяет биологические определения и эмпирические данные.' },
+        { match: 'СТАНОВЛЕНИЕ', name: 'Изменение и непрерывность', core: 'Философия становления исследует, как новое возникает из процессов изменения и как сохраняется узнаваемость вещей во времени.', tension: 'Если всё меняется, нужно объяснить, что позволяет говорить о продолжении одного и того же объекта или личности.', example: 'Навык формируется повторением и корректировкой: человек меняется благодаря практике, сохраняя связь с прежним опытом.', question: 'Какие изменения являются развитием, а какие — утратой существенных свойств?', limit: 'Не всякое изменение является прогрессом; направление развития требует отдельного критерия оценки.' },
+        { match: 'СТРУКТУРА РАЗУМА', name: 'Понятия и логические связи', core: 'Эта тема исследует, как понятия, правила вывода и модели помогают упорядочивать рассуждение и выявлять скрытые предпосылки.', tension: 'Формальная последовательность не гарантирует истинности вывода, если исходные посылки ошибочны или неполны.', example: 'Аргумент может быть логически корректным по форме, но вести к неверному заключению, если хотя бы одна исходная посылка не подтверждается.', question: 'Какие предпосылки лежат в основе вывода и можно ли проверить каждую из них?', limit: 'Логика оценивает структуру рассуждения, но не всегда самостоятельно устанавливает истинность исходных утверждений.' },
+        { match: 'ЭСТЕТИКА ПОРЯДКА', name: 'Форма, пропорция и восприятие', core: 'Эстетическая перспектива исследует, как форма, пропорция, ритм и контраст участвуют в создании выразительности и переживания целого.', tension: 'Симметрия может создавать ощущение устойчивости, тогда как асимметрия привлекает внимание и подчёркивает индивидуальность.', example: 'В архитектуре повторяющиеся элементы задают ритм, а намеренное отклонение от него обозначает вход, центр или важную функцию пространства.', question: 'Какое впечатление создаёт композиция и за счёт каких конкретных элементов?', limit: 'Эстетические оценки зависят от культурного и личного опыта; одну форму нельзя считать универсально прекрасной.' },
+        { match: 'ЭТИКА СОЗЕРЦАНИЯ', name: 'Внимание и моральная оценка', core: 'Этическая перспектива связывает качество внимания с уважением к другому человеку, последствиями действий и ответственностью за собственные суждения.', tension: 'Сочувствие помогает учитывать чужой опыт, но не освобождает от необходимости проверять факты и соблюдать справедливые принципы.', example: 'Прежде чем оценить поступок, полезно выяснить обстоятельства, выслушать стороны и отделить доказанные действия от предположений о мотивах.', question: 'Кого затрагивает решение и чьи интересы могут остаться незамеченными?', limit: 'Сочувствие не означает согласие со всеми действиями; этическое решение требует учитывать права и безопасность участников.' },
+        { match: 'ЦИФРОВАЯ ОНТОЛОГИЯ', name: 'Цифровые объекты и представления', core: 'Цифровая онтология рассматривает статус данных, виртуальных объектов, программных процессов и идентичности в информационной среде.', tension: 'Цифровой объект может быть воспроизводимым как набор данных, но его доступность, смысл и ценность зависят от платформы, контекста и правил доступа.', example: 'Профиль пользователя состоит из записей и связей, однако не исчерпывает личность и не отражает все стороны реальной жизни.', question: 'Какие свойства цифрового представления совпадают с объектом, а какие являются упрощением?', limit: 'Цифровая модель человека или события не является полным эквивалентом самого человека или события.' },
+        { match: 'ЧИСТАЯ ФОРМА', name: 'Абстракция и структура', core: 'Абстракция выделяет некоторые свойства объекта, чтобы исследовать отношения между ними без необходимости воспроизводить все детали исходного явления.', tension: 'Упрощение делает структуру видимой, но может исключить особенности, которые важны для конкретного случая.', example: 'Схема метро показывает линии и пересадки, но не передаёт архитектуру станций, шум, доступность и личный опыт поездки.', question: 'Что модель сохраняет, что отбрасывает и подходит ли это упрощение для поставленной задачи?', limit: 'Абстрактная форма полезна как инструмент, но не должна подменять полный объект.' }
+    ];
+    const label = String(domain || '').toUpperCase();
+    let frame = frames.find(item => label.includes(item.match));
+    if (!frame) frame = { name: 'Интерпретационная рамка', core: 'Тему можно рассматривать как систему понятий, опыта и решений. Чтобы рассуждение было ясным, важно отделять наблюдаемые обстоятельства от их объяснения и оценочного отношения.', tension: 'Основное напряжение возникает между стремлением найти общий принцип и необходимостью учитывать конкретные обстоятельства.', example: 'Попробуйте применить идею к реальной ситуации: назовите участников, условия, доступные сведения и возможные последствия разных решений.', question: 'Какой факт, пример или возражение мог бы изменить вашу интерпретацию темы?', limit: 'Обобщение полезно только до тех пор, пока оно не стирает существенные различия между случаями.' };
+    const motifReadings = {
+        mandala: 'Круговые слои можно читать как переход от частного наблюдения к более широкому целому; центр обозначает вопрос, вокруг которого организуется рассуждение.',
+        neural: 'Узлы и соединения подчёркивают, что смысл возникает не только в отдельных элементах, но и в отношениях между ними.',
+        prism: 'Грани символизируют разные перспективы: каждая выделяет одни свойства темы и оставляет другие вне фокуса.',
+        singularity: 'Сжатие линий к центру показывает концентрацию внимания на предельном вопросе, где привычные объяснения требуют пересмотра.',
+        astrolabe: 'Кольца и координаты предлагают рассматривать тему через разные масштабы и временные слои.',
+        lemniscate: 'Непрерывная траектория подчёркивает обратную связь и повторное осмысление, в котором результат становится началом следующего цикла.',
+        hypercube: 'Пересекающиеся плоскости представляют несколько уровней описания одной темы и необходимость переходить между ними.',
+        triangle: 'Три опорные точки показывают взаимосвязь исходного тезиса, критического возражения и более сложного вывода.'
+    };
+    const seed = Math.abs(hashStr(`${id}|${domain}|${subject}`));
+    const angles = [
+        `При рассмотрении понятия «${subject}» эта рамка помогает уточнить, какие смыслы относятся к самому явлению, а какие привнесены ожиданиями наблюдателя.`,
+        `Понятие «${subject}» становится яснее, если сначала определить его границы, затем рассмотреть конфликтующие объяснения и только после этого формулировать вывод.`,
+        `Разговор о «${subject}» требует одновременно удерживать общий принцип и конкретные условия, в которых этот принцип проявляется.`
+    ];
+    return {
+        name: frame.name,
+        core: frame.core,
+        tension: frame.tension,
+        example: frame.example,
+        question: frame.question,
+        limit: frame.limit,
+        angle: angles[seed % angles.length],
+        visual: motifReadings[window.__aeonCurrentMotif || ''] || motifReadings.mandala
+    };
+};
+
+const renderPhilosophyContext = q => {
+    const c = q.philosophyContext || getPhilosophyContext(q.domain, q.subjectWord, q.id);
+    return `<div class="philosophy-context-heading"><span>КОНЦЕПТУАЛЬНЫЙ КОНТЕКСТ</span><h2>${escapeHtml(c.name)} • ${escapeHtml(q.subjectWord)}</h2><p>${escapeHtml(c.angle)}</p></div>
+        <div class="philosophy-context-grid">
+            <article class="philosophy-context-card"><span>ПОНЯТИЙНАЯ РАМКА</span><p>${escapeHtml(c.core)}</p></article>
+            <article class="philosophy-context-card"><span>ГЛАВНОЕ НАПРЯЖЕНИЕ</span><p>${escapeHtml(c.tension)}</p></article>
+            <article class="philosophy-context-card"><span>ПРИМЕР ИЗ ОПЫТА</span><p>${escapeHtml(c.example)}</p></article>
+            <article class="philosophy-context-card"><span>СМЫСЛ ВИЗУАЛЬНОГО ОБРАЗА</span><p>${escapeHtml(c.visual)}</p></article>
+        </div>
+        <div class="philosophy-context-footer"><div><span>ВОПРОС ДЛЯ РАЗМЫШЛЕНИЯ</span><p>${escapeHtml(c.question)}</p></div><div><span>ГРАНИЦЫ ИНТЕРПРЕТАЦИИ</span><p>${escapeHtml(c.limit)}</p></div></div>`;
+};
+
+const philosophyContextPlainText = q => {
+    const c = q.philosophyContext || getPhilosophyContext(q.domain, q.subjectWord, q.id);
+    return `КОНЦЕПТУАЛЬНЫЙ КОНТЕКСТ • ${c.name}\n${c.angle}\nПонятийная рамка: ${c.core}\nГлавное напряжение: ${c.tension}\nПример: ${c.example}\nВизуальный образ: ${c.visual}\nВопрос: ${c.question}\nГраницы интерпретации: ${c.limit}`;
+};
+
+const buildData = (id) => {
+    if (window.AEON_LANG === 'en') {
+        setSeed(id);
+        const dark = rInt(0,100) > 15;
+        const hue = rInt(0,360);
+        const bg = 'hsl(' + hue + ', ' + rInt(12,26) + '%, ' + (dark ? rInt(3,7) : rInt(92,97)) + '%)';
+        const tx = dark ? 'hsl(' + hue + ', 14%, 95%)' : 'hsl(' + hue + ', 22%, 10%)';
+        const txInv = dark ? '#050507' : '#ffffff';
+        const acHue = (hue + rInt(135,225)) % 360;
+        const ac = 'hsl(' + acHue + ', ' + rInt(82,98) + '%, ' + (dark ? rInt(60,76) : rInt(38,52)) + '%)';
+        const acHover = 'hsl(' + acHue + ', ' + rInt(85,100) + '%, ' + (dark ? rInt(70,86) : rInt(28,42)) + '%)';
+        const topics = [
+            {w:'Truth',domain:'Epistemology',motif:'mandala'},
+            {w:'Freedom',domain:'Existentialism',motif:'lemniscate'},
+            {w:'Reality',domain:'Ontology',motif:'hypercube'},
+            {w:'Awareness',domain:'Phenomenology',motif:'mandala'},
+            {w:'Life',domain:'Philosophy of life',motif:'lemniscate'},
+            {w:'Entropy',domain:'Complexity and chaos',motif:'prism'},
+            {w:'Memory',domain:'Temporality',motif:'astrolabe'},
+            {w:'Illusion',domain:'Cognitive philosophy',motif:'prism'},
+            {w:'Infinity',domain:'Cosmology',motif:'lemniscate'},
+            {w:'Matter',domain:'Philosophy of nature',motif:'hypercube'},
+            {w:'Harmony',domain:'Aesthetics',motif:'mandala'},
+            {w:'Identity',domain:'Personal identity',motif:'neural'},
+            {w:'Time',domain:'Philosophy of time',motif:'astrolabe'},
+            {w:'Choice',domain:'Ethics',motif:'triangle'},
+            {w:'Knowledge',domain:'Epistemology',motif:'prism'},
+            {w:'Change',domain:'Metaphysics',motif:'lemniscate'}
+        ];
+        const subject = rArr(topics);
+        const archetypesEn = [
+            {name:'SACRED GEOMETRY',desc:'Concentric resonant orbits and polygonal projections create a balanced order around a central point of meaning.'},
+            {name:'DIGITAL MONOLITH',desc:'Vertical and horizontal layers represent structural memory and stable principles within a changing environment.'},
+            {name:'QUANTUM INTERFERENCE',desc:'Overlapping wave fronts suggest how opposing impulses can create a new pattern of perception.'},
+            {name:'FRACTAL ORBITS',desc:'Self-similar spiral paths show how a small part can echo the structure of a larger whole.'},
+            {name:'BRUTALIST MATRIX',desc:'A monumental coordinate grid with strong diagonal divisions emphasizes structure and removes decorative noise.'},
+            {name:'NEURAL CONSTELLATION',desc:'A network of connected nodes visualizes the emergence of relationships between distant ideas.'},
+            {name:'HORIZON OF THE VOID',desc:'An abstract light above an infinite plane dissolves familiar measures of distance and time.'},
+            {name:'PRISM OF ENTROPY',desc:'Crystalline facets split a single beam of perception into independent perspectives.'}
+        ];
+        const archIdx = rInt(0,archetypesEn.length - 1);
+        const archetype = archetypesEn[archIdx];
+        const openings = [
+            'The question of ' + subject.w.toLowerCase() + ' begins where familiar assumptions meet the limits of experience.',
+            'To understand ' + subject.w.toLowerCase() + ', we must examine the conditions that shape what can be known and chosen.',
+            subject.w + ' is not merely an abstract concept; it influences how people interpret events and make decisions.',
+            'A careful study of ' + subject.w.toLowerCase() + ' reveals the relationship between personal experience and wider systems.'
+        ];
+        const tensions = [
+            'A stable explanation can provide clarity, yet it may overlook the changing context in which the idea is used.',
+            'The desire for certainty can conflict with the need to remain open to evidence and alternative perspectives.',
+            'Individual choices take place within conditions that both enable action and place limits on it.',
+            'A model can reveal patterns while still leaving important parts of the subject unexplained.'
+        ];
+        const turns = [
+            'A more useful approach makes its assumptions explicit and tests them against a different explanation.',
+            'Understanding improves when observation, interpretation, and judgment are kept separate.',
+            'The next step is to compare the available evidence and identify what remains uncertain.',
+            'A responsible conclusion recognizes both the value of the idea and the limits of its application.'
+        ];
+        const endings = [
+            'Meaning becomes clearer when reflection is connected with concrete experience.',
+            'The strongest conclusion remains open to revision when better evidence becomes available.',
+            'A thoughtful decision joins freedom of action with responsibility for its consequences.',
+            'The question remains productive because it invites further investigation rather than a final slogan.'
+        ];
+        const text = rArr(openings) + ' ' + rArr(tensions) + ' ' + rArr(turns) + ' ' + rArr(endings);
+        const explanation = 'This block explores ' + subject.w.toLowerCase() + ' through ' + subject.domain.toLowerCase() + '. It connects key assumptions, competing interpretations, and the practical limits of the conclusion.';
+        const dialectic = 'Thesis: a clear framework helps organize experience. Antithesis: every framework leaves out details and depends on assumptions. Synthesis: use a framework while testing its limits against evidence and alternative views.';
+        const phenomenology = 'Phenomenological focus: how ' + subject.w.toLowerCase() + ' is experienced in everyday life, which expectations shape attention, and which details may be missed by automatic judgment.';
+        const corollary = 'Practical implication: state the assumption behind your decision, test it against another explanation, and consider the consequences before acting.';
+        const axiom = 'CORE AXIOM: distinguish observation, interpretation, and choice.';
+        const manifest = 'MANIFESTO: investigate deeply, make claims carefully, and act consciously.';
+        const author = 'AEON CORE • ' + rArr(['THE OBSERVER','THE ARCHITECT','THE THINKER','THE WITNESS','THE EXPLORER','THE SYNTHESIST']);
+        const imgMix = 'hsl(' + rInt(0,360) + ', ' + rInt(55,95) + '%, ' + rInt(32,65) + '%)';
+        const entropy = (12 + rand() * 86).toFixed(3);
+        const sig = computeSig(id + '|' + text + '|' + author);
+        const philosophyContext = {
+            name:subject.domain,
+            angle:'A conceptual view of ' + subject.w.toLowerCase() + ' through the lens of ' + subject.domain.toLowerCase() + '.',
+            core:'The subject is best understood by defining its central terms, examining the assumptions behind them, and distinguishing evidence from interpretation.',
+            tension:'The central tension lies between the desire for a stable explanation and the changing conditions in which people experience and apply the idea.',
+            example:'A person may interpret the same situation differently as their information, goals, and circumstances change. The example shows why context matters when drawing conclusions.',
+            visual:'The visual structure represents relationships among concepts. Repeated forms suggest patterns, intersections suggest interaction, and open space marks what remains uncertain.',
+            question:'Which assumption would you need to test before accepting the main conclusion?',
+            limit:'A conceptual model is an aid to thought, not a complete description of every person or situation.'
+        };
+        return {
+            id,hue,bg,tx,txInv,ac,acHover,mix:rArr(blnd),imgMix,
+            text,explanation,dialectic,phenomenology,corollary,axiom,manifest,
+            author,archIdx,archetype:archetype.name,archetypeDesc:archetype.desc,
+            subjectWord:subject.w,domain:subject.domain,motif:subject.motif,
+            philosophyContext,dark,entropy,sig,
+            link:'URI-' + id.length + 'CH-' + id.slice(0,4).toUpperCase()
+        };
+    }
+    setSeed(id);
+    const dark = rInt(0, 100) > 15;
+    const hue = rInt(0, 360);
+    const bg = `hsl(${hue}, ${rInt(12, 26)}%, ${dark ? rInt(3, 7) : rInt(92, 97)}%)`;
+    const tx = dark ? `hsl(${hue}, 14%, 95%)` : `hsl(${hue}, 22%, 10%)`;
+    const txInv = dark ? '#050507' : '#ffffff';
+    const acHue = (hue + rInt(135, 225)) % 360;
+    const ac = `hsl(${acHue}, ${rInt(82, 98)}%, ${dark ? rInt(60, 76) : rInt(38, 52)}%)`;
+    const acHover = `hsl(${acHue}, ${rInt(85, 100)}%, ${dark ? rInt(70, 86) : rInt(28, 42)}%)`;
+
+    const s = rArr(subjects);
+    const v = rArr(verbs);
+    const o = rArr(objects);
+    const c = rArr(consequences);
+    const d1Idx = rInt(0, philosophicalDepths.length - 1);
+    let d2Idx = rInt(0, philosophicalDepths.length - 1);
+    if (d2Idx === d1Idx) d2Idx = (d1Idx + 1) % philosophicalDepths.length;
+    const d1 = philosophicalDepths[d1Idx];
+    const d2 = philosophicalDepths[d2Idx];
+
+    const corollary = rArr(existentialCorollaries);
+    const phenomenology = rArr(phenomenologyLenses)(s);
+    const archIdx = rArr(s.archPool);
+    const archObj = archetypes[archIdx];
+
+    const text = rArr(quoteTemplates)(s, v, o, c, d1, d2);
+    const explanation = rArr(expStructs)(s, v, o, archObj);
+    const dialectic = rArr(dialectics)(s, o);
+    const axiom = rArr(axioms);
+    const manifest = rArr(manifestAdditions);
+    const author = `${rArr(authP)} ${rArr(authS)}`;
+    const archetype = archObj.name;
+    const archetypeDesc = archObj.desc;
+    const mix = rArr(blnd);
+    const imgMix = `hsl(${rInt(0, 360)}, ${rInt(55, 95)}%, ${rInt(32, 65)}%)`;
+    const entropy = (12 + rand() * 86).toFixed(3);
+    const sig = computeSig(`${id}|${text}|${author}`);
+    const philosophyContext = getPhilosophyContext(s.domain, s.w, id);
+
+    return {
+        id, hue, bg, tx, txInv, ac, acHover, mix, imgMix,
+        text, explanation, dialectic, phenomenology, corollary, axiom, manifest, author,
+        archIdx, archetype, archetypeDesc, subjectWord: s.w, domain: s.domain, motif: s.motif,
+        philosophyContext,
+        dark, entropy, sig,
+        link: `URI-${id.length}CH-${id.slice(0, 4).toUpperCase()}`
+    };
+};
+
+let hist = [], pos = -1, zen = false;
+let db = [];
+let currentBlock = null;
+let previewNextId = '';
+
+const loadInitialVault = async () => {
+    try {
+        const v3 = localStorage.getItem('aeonCoreVault_v3');
+        if (v3) {
+            const parsed = JSON.parse(v3);
+            if (parsed && parsed.enc) {
+                isVaultLocked = true;
+                db = [];
+                updateShieldUI();
+                return;
+            }
+            if (parsed) {
+                const res = await decryptPayloadObject(parsed, getOrCreateDeviceEntropy());
+                if (Array.isArray(res.items)) {
+                    db = res.items;
+                    if (!res.validSig) {
+                        setTimeout(() => showToast('⚠ ВНИМАНИЕ: Обнаружена попытка модификации хранилища'), 600);
+                    }
+                    updateShieldUI();
+                    return;
+                }
+            }
+        }
+        const legacyV2 = localStorage.getItem('aeonCoreVault_v2');
+        const legacyV1 = localStorage.getItem('aeonCoreDb');
+        if (legacyV2 || legacyV1) {
+            if (legacyV2) {
+                const p2 = JSON.parse(legacyV2);
+                if (p2 && p2.enc) {
+                    isVaultLocked = true;
+                    db = [];
+                    updateShieldUI();
+                    return;
+                }
+            }
+            if (legacyV1) {
+                const items = JSON.parse(legacyV1);
+                if (Array.isArray(items)) {
+                    db = items;
+                    localStorage.removeItem('aeonCoreDb');
+                    await persistVault();
+                }
+            }
+        }
+    } catch (e) {
+        db = [];
+        setTimeout(() => showToast('Не удалось открыть локальный архив: данные повреждены или браузер ограничил хранилище'), 300);
+    }
+    updateShieldUI();
+};
+
+window.setVaultPassphrase = async () => {
+    const inp = document.getElementById('vault-new-pass');
+    if (!inp) return;
+    const val = inp.value.trim();
+    if (val.length < 4) {
+        showToast('Пароль сейфа должен содержать минимум 4 символа');
+        inp.focus();
+        return;
+    }
+    const previous = vaultPassphrase;
+    vaultPassphrase = val;
+    isVaultLocked = false;
+    try {
+        await persistVault();
+        drawLib();
+        closeModal();
+        showToast('Мастер-пароль установлен • Сейф зашифрован AES-256-GCM');
+    } catch (err) {
+        vaultPassphrase = previous;
+        showToast('Не удалось зашифровать сейф: требуется браузер с поддержкой Web Crypto');
+    }
+};
+
+window.unlockVaultWithPassphrase = async () => {
+    const inp = document.getElementById('vault-modal-unlock') || document.getElementById('vault-unlock-input');
+    if (!inp) return;
+    const pass = inp.value.trim();
+    if (!pass) {
+        showToast('Введите мастер-пароль');
+        inp.focus();
+        return;
+    }
+    try {
+        const raw = JSON.parse(localStorage.getItem('aeonCoreVault_v3') || '{}');
+        const res = await decryptPayloadObject(raw, pass);
+        if (!Array.isArray(res.items)) throw new Error('bad');
+        db = res.items;
+        vaultPassphrase = pass;
+        isVaultLocked = false;
+        updateShieldUI();
+        drawLib();
+        draw();
+        if (isModalOpen()) closeModal();
+        showToast(res.validSig ? `Сейф открыт • Записей: ${db.length}` : 'Сейф открыт, но контрольная метка не совпала');
+    } catch (e) {
+        showToast('Неверный мастер-пароль или повреждённый файл сейфа');
+        inp.select();
+    }
+};
+
+window.clearVaultPassphrase = async () => {
+    if (isVaultLocked) {
+        showToast('Сначала расшифруйте сейф паролем');
+        return;
+    }
+    const previous = vaultPassphrase;
+    vaultPassphrase = '';
+    try {
+        await persistVault();
+        closeModal();
+        showToast('Мастер-пароль снят • Данные защищены ключом этого браузера');
+    } catch (err) {
+        vaultPassphrase = previous;
+        showToast('Не удалось изменить настройки шифрования');
+    }
+};
+
+window.lockVault = () => {
+    if (!vaultPassphrase) {
+        showToast('Сначала установите мастер-пароль');
+        return;
+    }
+    isVaultLocked = true;
+    db = [];
+    vaultPassphrase = '';
+    updateShieldUI();
+    closeModal();
+    drawLib();
+    draw();
+    showToast('Сейф заблокирован • Данные скрыты до ввода пароля');
+};
+
+const copyText = async (value, successMessage) => {
+    const textValue = String(value ?? '');
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(textValue);
+        } else {
+            throw new Error('clipboard API unavailable');
+        }
+        showToast(successMessage);
+        return true;
+    } catch (err) {
+        try {
+            const field = document.createElement('textarea');
+            field.value = textValue;
+            field.setAttribute('readonly', '');
+            field.style.position = 'fixed';
+            field.style.opacity = '0';
+            document.body.appendChild(field);
+            field.select();
+            const copied = document.execCommand('copy');
+            field.remove();
+            if (copied) {
+                showToast(successMessage);
+                return true;
+            }
+        } catch (fallbackError) {}
+        showToast('Браузер запретил копирование — выделите и скопируйте текст вручную');
+        return false;
+    }
+};
+
+window.copyArchiveLink = (id) => {
+    const url = `${location.href.split('#')[0]}#${encodeURIComponent(id)}`;
+    return copyText(url, `Ссылка на блок #${id} скопирована`);
+};
+
+window.copyLink = () => {
+    if (!currentBlock) return;
+    return copyText(location.href, `Ссылка скопирована • #${currentBlock.id}`);
+};
+
+window.copyCurrentBlock = () => {
+    if (!currentBlock) return;
+    const full = `«${currentBlock.text}»\n— ${currentBlock.author}\n\nШкола: ${currentBlock.domain} | Архетип: ${currentBlock.archetype}\nСистемный анализ контекста: ${currentBlock.explanation}\n\nДиалектическая триада: ${currentBlock.dialectic}\nФеноменологический срез: ${currentBlock.phenomenology}\n${currentBlock.corollary}\n\n${currentBlock.axiom}\nМанифест: ${currentBlock.manifest}\n\nПрямая ссылка: ${location.href}\n[⟁ AEON CORE • ID: #${currentBlock.id} (${currentBlock.id.length} симв.) • SIG: ${currentBlock.sig}]`;
+    return copyText(`${full}\n\n${philosophyContextPlainText(currentBlock)}`, 'Весь философский трактат и ссылка скопированы');
+};
+
+window.toggleThesisSummary = () => {
+    const panel = document.getElementById('aeon-thesis-summary');
+    const button = document.querySelector('#core-render .aeon-thesis-trigger');
+    if (!panel || !currentBlock) return showToast('Сначала создайте смысловой блок');
+    if (!panel.hidden) {
+        panel.hidden = true;
+        button?.setAttribute('aria-expanded', 'false');
+        return;
+    }
+    const q = currentBlock;
+    const compact = (value, limit) => {
+        const valueText = String(value || '').replace(/\s+/g, ' ').trim();
+        if (valueText.length <= limit) return valueText;
+        const cut = valueText.slice(0, limit);
+        const boundary = cut.lastIndexOf(' ');
+        return `${(boundary > limit * .65 ? cut.slice(0, boundary) : cut).trim()}…`;
+    };
+    const items = [
+        ['ГЛАВНЫЙ ТЕЗИС', compact(q.text, 360)],
+        ['КОНТЕКСТ', compact(q.explanation, 520)],
+        ['КЛЮЧЕВОЕ ПРОТИВОРЕЧИЕ', compact(q.dialectic, 460)],
+        ['ВЫВОД', compact(q.corollary, 420)]
+    ];
+    panel.innerHTML = `<div class="aeon-thesis-heading"><div><span class="exp-label">КРАТКАЯ СТРУКТУРА</span><strong>Основные идеи текущего блока</strong></div><button type="button" class="aeon-thesis-close" onclick="toggleThesisSummary()" aria-label="Закрыть сводку">×</button></div><div class="aeon-thesis-grid">${items.map(([label, value]) => `<article class="aeon-thesis-item"><span>${escapeHtml(label)}</span><p>${escapeHtml(value || 'Нет отдельного фрагмента для этого раздела.')}</p></article>`).join('')}</div><div class="aeon-thesis-actions"><span>Сводка составлена из текущего материала AEON CORE</span><button type="button" class="btn" onclick="copyThesisSummary()">КОПИРОВАТЬ СВОДКУ</button></div>`;
+    panel.hidden = false;
+    button?.setAttribute('aria-expanded', 'true');
+};
+
+window.copyThesisSummary = () => {
+    if (!currentBlock) return showToast('Сначала создайте смысловой блок');
+    const q = currentBlock;
+    const summary = `КРАТКАЯ СВОДКА AEON CORE\n\nГЛАВНЫЙ ТЕЗИС\n${q.text}\n\nКОНТЕКСТ\n${q.explanation}\n\nКЛЮЧЕВОЕ ПРОТИВОРЕЧИЕ\n${q.dialectic}\n\nВЫВОД\n${q.corollary}\n\nID: ${q.id} • SIG: ${q.sig}`;
+    return copyText(summary, 'Краткая сводка скопирована');
+};
+
+window.shareAPI = async () => {
+    if (!currentBlock) return;
+    const shareData = {
+        title: `AEON CORE • #${currentBlock.id}`,
+        text: `«${currentBlock.text}» — ${currentBlock.author} [SIG:${currentBlock.sig.slice(0, 12)}]`,
+        url: location.href
+    };
+    if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+        try {
+            await navigator.share(shareData);
+            showToast('Ссылка передана в меню общего доступа');
+            return;
+        } catch (err) {
+            if (err && err.name === 'AbortError') return;
+        }
+    }
+    await copyLink();
+};
+
+window.downloadPoster = () => {
+    if (!currentBlock) return;
+    const artCanvas = document.getElementById('main-art-canvas');
+    if (!artCanvas) return;
+
+    const out = document.createElement('canvas');
+    out.width = 1000;
+    out.height = 1250;
+    const ctx = out.getContext('2d');
+
+    ctx.drawImage(artCanvas, 0, 0, 1000, 1250);
+
+    const fade = ctx.createLinearGradient(0, 240, 0, 1250);
+    fade.addColorStop(0, 'rgba(0,0,0,0)');
+    fade.addColorStop(0.28, 'rgba(0,0,0,0.78)');
+    fade.addColorStop(1, 'rgba(0,0,0,0.97)');
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, 240, 1000, 1010);
+
+    const fullText = `«${currentBlock.text}»`;
+    const fontSize = fullText.length > 360 ? 22 : (fullText.length > 260 ? 25 : 30);
+    const lineHeight = Math.round(fontSize * 1.38);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `600 ${fontSize}px Georgia, serif`;
+    const words = fullText.split(' ');
+    let line = '';
+    const lines = [];
+    for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        if (ctx.measureText(testLine).width > 860 && n > 0) {
+            lines.push(line.trim());
+            line = words[n] + ' ';
+        } else {
+            line = testLine;
+        }
+    }
+    lines.push(line.trim());
+
+    let startY = Math.max(360, 1065 - (lines.length * lineHeight));
+    lines.forEach(l => {
+        ctx.fillText(l, 70, startY);
+        startY += lineHeight;
+    });
+
+    ctx.fillStyle = currentBlock.ac;
+    ctx.font = 'italic 23px Georgia, serif';
+    ctx.fillText(`— ${currentBlock.author}  •  ${currentBlock.domain}`, 70, startY + 14);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.62)';
+    ctx.font = '13px monospace';
+    ctx.fillText(`AEON CORE © 2026 | URI:#${currentBlock.id} | SIG:${currentBlock.sig}`, 70, 1198);
+
+    const a = document.createElement('a');
+    a.href = out.toDataURL('image/png');
+    a.download = `AEON_CORE_${currentBlock.id}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast('Подписанный постер PNG сохранён');
+};
+
+window.toggleZen = () => {
+    zen = !zen;
+    document.body.classList.toggle('zen-mode', zen);
+    const exit = document.getElementById('zen-exit');
+    if (exit) exit.setAttribute('aria-hidden', String(!zen));
+    showToast(zen ? 'Дзен-режим активирован • Z или Esc для выхода' : 'Полный интерфейс восстановлен');
+};
+
+window.toggleSave = async (id) => {
+    if (isVaultLocked) {
+        showToast('Сейф заблокирован • Откройте «Сейф» и введите мастер-пароль');
+        document.getElementById('archive').scrollIntoView({ behavior: 'smooth' });
+        return;
+    }
+    const i = db.findIndex(x => x.id === id);
+    const previous = db.slice();
+    if (i > -1) {
+        db.splice(i, 1);
+    } else {
+        const item = buildData(id);
+        item.savedAt = new Date().toISOString();
+        item.url = `${location.href.split('#')[0]}#${id}`;
+        db.push(item);
+    }
+    try {
+        await persistVault();
+        drawLib();
+        draw();
+        showToast(i > -1 ? 'Удалено из синтезированной памяти' : 'Сохранено в зашифрованный сейф');
+    } catch (err) {
+        db = previous;
+        drawLib();
+        draw();
+        showToast('Не удалось сохранить: проверьте доступность хранилища браузера');
+    }
+};
+
+window.delFromLib = async (id) => {
+    if (isVaultLocked) return;
+    const previous = db.slice();
+    db = db.filter(x => x.id !== id);
+    try {
+        await persistVault();
+        drawLib();
+        draw();
+        showToast('Запись удалена из архива');
+    } catch (err) {
+        db = previous;
+        drawLib();
+        showToast('Не удалось обновить архив');
+    }
+};
+
+window.clearArchive = async () => {
+    if (!confirm('Безвозвратно удалить все записи и настройки пароля локального сейфа?')) return;
+    try {
+        db = [];
+        vaultPassphrase = '';
+        isVaultLocked = false;
+        localStorage.removeItem('aeonCoreVault_v3');
+        localStorage.removeItem('aeonCoreVault_v2');
+        localStorage.removeItem('aeonCoreDb');
+        updateShieldUI();
+        drawLib();
+        draw();
+        if (isModalOpen()) closeModal();
+        showToast('Локальный сейф очищен');
+    } catch (err) {
+        showToast('Браузер не разрешил очистить локальное хранилище');
+    }
+};
+
+window.generateNew = () => {
+    const n = previewNextId || genId();
+    hist = hist.slice(0, pos + 1);
+    hist.push(n);
+    pos++;
+    location.hash = n;
+};
+
+window.goBack = () => {
+    if (pos > 0) {
+        pos--;
+        location.hash = hist[pos];
+    }
+};
+
+window.goTo = (id) => {
+    hist = hist.slice(0, pos + 1);
+    hist.push(id);
+    pos++;
+    location.hash = id;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+const downloadBlob = (blob, filename) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+};
+
+window.exportEncryptedVault = async () => {
+    if (isVaultLocked) return showToast('Сначала откройте сейф');
+    if (!db.length) return showToast('Архив пуст');
+    const pass = prompt('Задайте пароль для файла .AEON. Оставьте поле пустым, чтобы использовать ключ этого браузера:');
+    if (pass === null) return;
+    try {
+        const secret = pass.trim() || getOrCreateDeviceEntropy();
+        const pkg = await encryptPayloadObject(db, secret, Boolean(pass.trim()));
+        pkg.system = "AEON_CORE_ENCRYPTED_VAULT";
+        pkg.exportedAt = new Date().toISOString();
+        pkg.count = db.length;
+        downloadBlob(new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json' }), `aeon_vault_encrypted_${Date.now()}.aeon`);
+        showToast('Зашифрованный контейнер .AEON экспортирован');
+    } catch (err) {
+        showToast('Экспорт не выполнен: Web Crypto недоступен');
+    }
+};
+
+window.exportJSON = () => {
+    if (isVaultLocked) return showToast('Сначала откройте сейф');
+    if (!db.length) return showToast('Архив пуст');
+    const payload = {
+        system: "AEON_CORE_SUBSYSTEM",
+        version: "7.0",
+        exportedAt: new Date().toISOString(),
+        count: db.length,
+        items: db
+    };
+    payload.checksum = computeSig(JSON.stringify(db));
+    downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }), `aeon_core_signed_memory_${Date.now()}.json`);
+    showToast('Архив JSON экспортирован');
+};
+
+window.exportMarkdown = () => {
+    if (isVaultLocked) return showToast('Сначала откройте сейф');
+    if (!db.length) return showToast('Архив пуст');
+    const lines = ['# AEON CORE — СИНТЕЗИРОВАННЫЙ ФИЛОСОФСКИЙ ТРАКТАТ\n'];
+    db.forEach((raw, idx) => {
+        const b = normaliseArchiveItem(raw);
+        if (!b) return;
+        lines.push(`## ${idx + 1}. Блок #${b.id} (${b.domain})`);
+        lines.push(`> «${b.text}»\n> — *${b.author}*\n`);
+        lines.push(`- **Архетип:** ${b.archetype}`);
+        lines.push(`- **Системный анализ:** ${b.explanation}`);
+        lines.push(`- **Диалектическая триада:** ${b.dialectic}`);
+        lines.push(`- **Феноменологический срез:** ${b.phenomenology}`);
+        lines.push(`- **Аксиома:** ${b.axiom}`);
+        lines.push(`- **Цифровая подпись:** \`${b.sig}\`\n---\n`);
+    });
+    downloadBlob(new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' }), `AEON_PHILOSOPHY_DOSSIER_${Date.now()}.md`);
+    showToast('Трактат сохранён в Markdown (.MD)');
+};
+
+window.importJSON = (e) => {
+    const input = e && e.target;
+    if (!input || isVaultLocked) {
+        showToast('Сначала откройте сейф');
+        if (input) input.value = '';
+        return;
+    }
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onerror = () => {
+        showToast('Не удалось прочитать выбранный файл');
+        input.value = '';
+    };
+    reader.onload = async (ev) => {
+        try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            let items = [];
+            if (Array.isArray(parsed)) {
+                items = parsed;
+            } else if (parsed && (parsed.cipher || parsed.data)) {
+                let secret = getOrCreateDeviceEntropy();
+                if (parsed.enc) {
+                    const entered = prompt('Файл зашифрован. Введите пароль, который задавали при экспорте:');
+                    if (entered === null) return;
+                    secret = entered.trim();
+                    if (!secret) throw new Error('empty_password');
+                }
+                const dec = await decryptPayloadObject(parsed, secret);
+                if (!dec.validSig) throw new Error('signature_mismatch');
+                items = dec.items;
+            } else if (parsed && Array.isArray(parsed.items)) {
+                const expected = computeSig(JSON.stringify(parsed.items));
+                if (parsed.checksum && parsed.checksum !== expected) throw new Error('checksum_mismatch');
+                items = parsed.items;
+            }
+            if (!Array.isArray(items)) throw new Error('invalid_items');
+            const existingIds = new Set(db.map(x => x && x.id).filter(Boolean));
+            const fresh = [];
+            for (const raw of items) {
+                const item = normaliseArchiveItem(raw);
+                if (!item || existingIds.has(item.id)) continue;
+                existingIds.add(item.id);
+                fresh.push(item);
+            }
+            if (!fresh.length) {
+                showToast('Новых записей нет: файл пуст или все блоки уже в архиве');
+                return;
+            }
+            const previous = db.slice();
+            db = db.concat(fresh);
+            try {
+                await persistVault();
+            } catch (err) {
+                db = previous;
+                throw err;
+            }
+            drawLib();
+            draw();
+            showToast(`Импортировано блоков: ${fresh.length}`);
+        } catch (err) {
+            const message = err && err.message === 'checksum_mismatch'
+                ? 'Контрольная сумма JSON не совпадает — импорт отменён'
+                : err && err.message === 'signature_mismatch'
+                    ? 'Контрольная метка зашифрованного файла не совпадает'
+                    : 'Ошибка чтения файла или пароля шифрования';
+            showToast(message);
+        } finally {
+            input.value = '';
+        }
+    };
+    reader.readAsText(file);
+};
+
+const normaliseArchiveItem = (raw) => {
+    if (!raw || typeof raw !== 'object') return null;
+    const id = String(raw.id || '');
+    if (!/^[a-zA-Z0-9_-]{6,24}$/.test(id)) return null;
+    const base = buildData(id);
+    const out = { ...base };
+    const textFields = ['text', 'explanation', 'dialectic', 'phenomenology', 'corollary', 'axiom', 'manifest', 'author', 'domain', 'archetype', 'archetypeDesc', 'subjectWord', 'motif', 'sig', 'link'];
+    for (const key of textFields) {
+        if (typeof raw[key] === 'string' && raw[key].length <= 12000) out[key] = raw[key];
+    }
+    const colorFields = ['bg', 'tx', 'txInv', 'ac', 'acHover', 'imgMix'];
+    for (const key of colorFields) {
+        if (typeof raw[key] === 'string' && window.CSS && CSS.supports('color', raw[key])) out[key] = raw[key];
+    }
+    if (Number.isFinite(Number(raw.hue))) out.hue = Number(raw.hue);
+    if (Number.isInteger(Number(raw.archIdx)) && Number(raw.archIdx) >= 0 && Number(raw.archIdx) <= 15) out.archIdx = Number(raw.archIdx);
+    if (typeof raw.mix === 'string' && ['source-over', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion'].includes(raw.mix)) out.mix = raw.mix;
+    if (Number.isFinite(Number(raw.entropy))) out.entropy = String(raw.entropy).slice(0, 32);
+    if (typeof raw.dark === 'boolean') out.dark = raw.dark;
+    if (typeof raw.savedAt === 'string') out.savedAt = raw.savedAt.slice(0, 80);
+    if (typeof raw.url === 'string') out.url = raw.url.slice(0, 2000);
+    return out;
+};
+
+const drawLib = () => {
+    updateShieldUI();
+    document.getElementById('arc-counter').textContent = isVaultLocked ? '🔒' : db.length;
+    const g = document.getElementById('archive-grid');
+    const box = document.getElementById('archive-actions-box');
+    const toolbar = document.getElementById('archive-toolbar');
+    const searchInput = document.getElementById('archive-search');
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+    if (isVaultLocked) {
+        box.style.display = 'none';
+        toolbar.style.display = 'none';
+        g.innerHTML = `
+            <div class="vault-lock-box">
+                <div style="font-size:38px;">🔒</div>
+                <h3 style="letter-spacing:3px; text-transform:uppercase; font-family:var(--f-mono);">Сейф Зашифрован (AES-256-GCM)</h3>
+                <p style="opacity:0.78; font-size:14px;">Сохранённые философские блоки защищены мастер-паролем и ключом PBKDF2-SHA512. Введите ключ доступа для расшифровки.</p>
+                <input type="password" id="vault-unlock-input" class="vault-input" placeholder="Введите пароль сейфа..." onkeydown="if(event.key==='Enter') unlockVaultWithPassphrase()">
+                <div style="display:flex; gap:10px; width:100%; flex-wrap:wrap;">
+                    <button class="btn btn-primary" style="flex:1;" onclick="unlockVaultWithPassphrase()">Расшифровать Сейф</button>
+                    <button class="btn btn-danger" onclick="clearArchive()">Сбросить Сейф</button>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    if (!db.length) {
+        g.innerHTML = `<div class="empty-archive"><h3>Пустота</h3><p>Сохраните смысловой блок или импортируйте резервную копию в локальную память.</p></div>`;
+        box.style.display = 'flex';
+        toolbar.style.display = 'none';
+        return;
+    }
+
+    box.style.display = 'flex';
+    toolbar.style.display = 'flex';
+
+    const mapped = db.slice().reverse().map(raw => normaliseArchiveItem(raw)).filter(Boolean);
+    const filtered = mapped.filter(i => {
+        if (!query) return true;
+        return (
+            i.text.toLowerCase().includes(query) ||
+            i.author.toLowerCase().includes(query) ||
+            i.id.toLowerCase().includes(query) ||
+            i.archetype.toLowerCase().includes(query) ||
+            i.subjectWord.toLowerCase().includes(query) ||
+            i.domain.toLowerCase().includes(query)
+        );
+    });
+
+    if (!filtered.length) {
+        g.innerHTML = `<div class="empty-archive"><h3>Нет совпадений</h3><p>По запросу «${escapeHtml(query)}» в локальной памяти ничего не найдено.</p></div>`;
+        return;
+    }
+
+    g.innerHTML = filtered.map((i, idx) => `
+        <div class="arch-card" style="background: ${escapeHtml(i.bg)}; color: ${escapeHtml(i.tx)}; animation-delay: ${Math.min(idx * 55, 500)}ms;" onclick="goTo('${i.id}')">
+            <div class="arch-img-wrap">
+                <canvas id="arch-canvas-${i.id}" width="420" height="260"></canvas>
+            </div>
+            <div class="arch-text-wrap">
+                <div class="arch-meta">
+                    <span>#${escapeHtml(i.id)} (${i.id.length}CH)</span>
+                    <span>${escapeHtml(i.archetype)}</span>
+                </div>
+                <p style="font-family: var(--f-serif); font-size: 18.5px; line-height: 1.44; margin-bottom: 16px; overflow-wrap: break-word;">«${escapeHtml(i.text)}»</p>
+                <p style="font-size: 13px; opacity: 0.8; text-align: right; margin-bottom: 18px; font-style: italic;">— ${escapeHtml(i.author)}</p>
+                <div class="arch-card-btns">
+                    <button class="btn" style="flex:1; background: rgba(0,0,0,0.25);" onclick="event.stopPropagation(); copyArchiveLink('${i.id}')">Ссылка</button>
+                    <button class="btn" style="flex:1; border-color: rgba(255,85,85,0.4); color: #ff5555; background: rgba(0,0,0,0.25);" onclick="event.stopPropagation(); delFromLib('${i.id}')">Удалить</button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+
+    filtered.forEach(i => {
+        const c = document.getElementById(`arch-canvas-${i.id}`);
+        if (c) renderProceduralArt(c, i);
+    });
+};
+
+const visualMotifInsights = {
+    mandala: {
+        label: 'Радиальная симметрия',
+        form: 'Центр композиции собирает вокруг себя повторяющиеся элементы. Равновесие возникает из соотношения ядра, ритма и окружающих уровней.',
+        meaning: 'Мандала связывает отдельные фрагменты в целое и показывает, как порядок может возникать из множества самостоятельных частей.'
+    },
+    neural: {
+        label: 'Сеть взаимосвязей',
+        form: 'Узлы, линии и пересечения образуют карту влияний. Важен не отдельный элемент, а характер связи между элементами системы.',
+        meaning: 'Нейронная структура раскрывает тему как взаимодействие сигналов, памяти, опыта и точек принятия решения.'
+    },
+    prism: {
+        label: 'Преломление перспективы',
+        form: 'Грани и пересекающиеся контуры разделяют единый поток на несколько направлений. Каждый угол открывает отдельный слой наблюдения.',
+        meaning: 'Призма символизирует множественность интерпретаций и возможность увидеть сложное явление через разные оптические и смысловые рамки.'
+    },
+    singularity: {
+        label: 'Центр притяжения',
+        form: 'Композиция стягивает взгляд к плотному ядру, а окружающее пространство подчёркивает масштаб, дистанцию и границу видимого.',
+        meaning: 'Сингулярность обозначает предел привычных измерений и точку, в которой исходная тема приобретает предельную концентрацию.'
+    },
+    astrolabe: {
+        label: 'Координаты времени',
+        form: 'Кольца, дуги и меридианы формируют систему отсчёта. Пересечение траекторий соединяет разные интервалы в единую карту.',
+        meaning: 'Астролябия представляет знание как навигацию: наблюдатель определяет положение идеи относительно времени, опыта и направления движения.'
+    },
+    lemniscate: {
+        label: 'Цикл и непрерывность',
+        form: 'Перекрещивающиеся траектории создают непрерывное движение между двумя полюсами, не фиксируя окончательную точку завершения.',
+        meaning: 'Лемниската раскрывает взаимное превращение противоположностей и повторяющееся обновление смысла.'
+    },
+    hypercube: {
+        label: 'Многомерная проекция',
+        form: 'Наложенные плоскости и геометрические каркасы показывают несколько уровней структуры одновременно.',
+        meaning: 'Гиперкуб символизирует сложность восприятия: одна и та же идея меняет очертания при переходе к другой системе координат.'
+    },
+    triangle: {
+        label: 'Триада равновесия',
+        form: 'Три опорные точки образуют устойчивую систему отношений, в которой положение каждой вершины зависит от двух остальных.',
+        meaning: 'Треугольная структура выражает связь тезиса, противоречия и синтеза, а также поиск устойчивости между разными силами.'
+    }
+};
+
+const buildVisualCaption = q => {
+    if (window.AEON_LANG === 'en') {
+        const insights = {
+            mandala:{label:'Radial symmetry',form:'The central form gathers repeating elements around itself. Balance emerges from the relationship between the core, rhythm, and surrounding layers.',meaning:'The mandala connects separate fragments into a whole and shows how order can emerge from many independent parts.'},
+            neural:{label:'Network of relationships',form:'Nodes, lines, and intersections form a map of influence. The connection between elements matters more than any single node.',meaning:'A neural structure presents the subject as an interaction of signals, memory, experience, and decision points.'},
+            prism:{label:'Refraction of perspective',form:'Facets and intersecting contours divide one stream into several directions. Each angle reveals a different layer of observation.',meaning:'The prism represents multiple interpretations and the possibility of viewing a complex subject through different frames.'},
+            singularity:{label:'Center of attraction',form:'The composition draws attention toward a dense core, while the surrounding space emphasizes scale, distance, and the edge of visibility.',meaning:'A singularity marks the limits of familiar measurements and a point where the initial subject reaches a high concentration.'},
+            astrolabe:{label:'Coordinates of time',form:'Rings, arcs, and meridians create a reference system. Intersecting paths connect different intervals in one map.',meaning:'The astrolabe presents knowledge as navigation: an observer locates an idea in relation to time, experience, and direction.'},
+            lemniscate:{label:'Cycle and continuity',form:'Crossing paths create continuous movement between two poles without fixing a final endpoint.',meaning:'The lemniscate represents the mutual transformation of opposites and the renewal of meaning.'},
+            hypercube:{label:'Multidimensional projection',form:'Overlapping planes and geometric frames reveal several structural levels at the same time.',meaning:'The hypercube symbolizes the complexity of perception: one idea changes shape when viewed from another coordinate system.'},
+            triangle:{label:'Triad of balance',form:'Three anchor points create a stable system in which each vertex depends on the other two.',meaning:'The triangular structure expresses the relationship between thesis, contradiction, and synthesis.'}
+        };
+        const insight = insights[q.motif] || insights.mandala;
+        const subject = escapeHtml(q.subjectWord);
+        const domain = escapeHtml(q.domain);
+        const archetype = escapeHtml(q.archetype);
+        const description = escapeHtml(q.archetypeDesc);
+        const quote = escapeHtml(q.text.length > 190 ? q.text.slice(0,187).trim() + '…' : q.text);
+        return '<span class="visual-caption-tag">COMPOSITION KEY • ' + domain + ' • ' + archetype + '</span>' +
+            '<p>' + description + '</p>' +
+            '<div class="visual-context-grid">' +
+            '<div class="visual-context-item"><span>Compositional principle</span><p><strong>' + insight.label + '.</strong> ' + insight.form + '</p></div>' +
+            '<div class="visual-context-item"><span>Symbolic layer</span><p>' + insight.meaning + '</p></div>' +
+            '<div class="visual-context-item"><span>Topical connection</span><p>The image interprets “' + subject + '” within the field of “' + domain + '”. Geometry turns an abstract subject into a system of visual relationships, accents, and directions.</p></div>' +
+            '<div class="visual-context-item"><span>How to read the image</span><p>Begin with the central form, then follow repetitions, breaks, and lines connecting separate parts. This reveals the movement from the initial idea toward its internal tensions.</p></div>' +
+            '</div><div class="visual-context-quote">“' + quote + '”</div>';
+    }
+    const insight = visualMotifInsights[q.motif] || visualMotifInsights.mandala;
+    const subject = escapeHtml(q.subjectWord);
+    const domain = escapeHtml(q.domain);
+    const archetype = escapeHtml(q.archetype);
+    const description = escapeHtml(q.archetypeDesc);
+    const quote = escapeHtml(q.text.length > 190 ? `${q.text.slice(0, 187).trim()}…` : q.text);
+    return `<span class="visual-caption-tag">КЛЮЧ К КОМПОЗИЦИИ • ${domain} • ${archetype}</span>
+        <p>${description}</p>
+        <div class="visual-context-grid">
+            <div class="visual-context-item"><span>Композиционный принцип</span><p><strong>${insight.label}.</strong> ${insight.form}</p></div>
+            <div class="visual-context-item"><span>Символический слой</span><p>${insight.meaning}</p></div>
+            <div class="visual-context-item"><span>Тематическая связь</span><p>Образ интерпретирует понятие «${subject}» в смысловом поле «${domain}». Геометрия переводит абстрактную тему в систему визуальных отношений, акцентов и направлений.</p></div>
+            <div class="visual-context-item"><span>Как читать изображение</span><p>Начните с центральной формы, затем проследите за повторениями, разрывами и линиями, которые связывают отдельные части. Так раскрывается движение от исходной идеи к её внутренним противоречиям.</p></div>
+        </div>
+        <div class="visual-context-quote">«${quote}»</div>`;
+};
+
+const bindVisualInteractions = () => {
+    const box = document.getElementById('main-visual-box');
+    if (!box) return;
+    box.addEventListener('pointermove', e => {
+        const rect = box.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        const rx = (0.5 - py) * 7;
+        const ry = (px - 0.5) * 7;
+        box.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+        box.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+        box.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    });
+    box.addEventListener('pointerleave', () => {
+        box.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+    });
+};
+
+const draw = () => {
+    let id = location.hash.replace('#', '').trim();
+    if (!/^[a-zA-Z0-9_-]{6,24}$/.test(id)) {
+        id = genId();
+        location.replace('#' + id);
+        return;
+    }
+    if (hist[pos] !== id) {
+        if (!hist.includes(id)) {
+            hist.push(id);
+            pos = hist.length - 1;
+        } else {
+            pos = hist.indexOf(id);
+        }
+    }
+
+    const q = buildData(id);
+    currentBlock = q;
+    const has = !isVaultLocked && db.some(x => x.id === id);
+    previewNextId = genId();
+    const nq = buildData(previewNextId);
+
+    playSynthPulse(q.hue);
+
+    document.documentElement.style.setProperty('--ac', q.ac);
+    document.documentElement.style.setProperty('--ac-hover', q.acHover);
+    document.documentElement.style.setProperty('--tx', q.tx);
+    document.documentElement.style.setProperty('--tx-inv', q.txInv);
+    document.documentElement.style.setProperty('--mix', q.mix);
+    document.documentElement.style.setProperty('--img-mix', q.imgMix);
+    document.body.style.background = q.bg;
+    document.body.style.color = q.tx;
+
+    document.getElementById('core-render').innerHTML = `
+        <div class="visual-column">
+            <div class="visual-box" id="main-visual-box">
+                <canvas id="main-art-canvas" width="1000" height="1250"></canvas>
+                <div class="visual-glare"></div>
+                <div class="visual-scanline"></div>
+                <div class="visual-orbit-ring"></div>
+                <div class="visual-guard-layer"></div>
+                <div class="visual-hud">
+                    <span>АРХЕТИП: ${q.archetype}</span>
+                    <span>SIG: ${q.sig.slice(0, 10)}</span>
+                </div>
+            </div>
+            <div class="visual-caption stagger-item" style="--stagger:1;">
+                ${buildVisualCaption(q)}
+            </div>
+        </div>
+        <div class="text-box">
+            <div class="meta-info stagger-item" style="--stagger:0;">
+                <span>URI: #${id} (${id.length} СИМВ.)</span>
+                <span class="domain-pill">${q.domain}</span>
+                <a href="#${id}" class="ext-link" onclick="event.preventDefault(); copyLink()" title="Скопировать прямую ссылку">[КОПИРОВАТЬ ССЫЛКУ]</a>
+                <span>ЭНТРОПИЯ: ${q.entropy}</span>
+            </div>
+            <h1 class="quote-content stagger-item" style="--stagger:1;">«${q.text}»</h1>
+            <p class="quote-author stagger-item" style="--stagger:2;">${q.author} • Школа: ${q.domain}</p>
+            <div class="controls-grid stagger-item" style="--stagger:4;">
+                <button class="btn btn-icon" onclick="goBack()" ${pos <= 0 ? 'disabled' : ''} title="Предыдущий блок (←)">⮜</button>
+                <button class="btn btn-primary" onclick="generateNew()" title="Синтезировать новый смысл (→ / Пробел)">СИНТЕЗ СМЫСЛА ⮞</button>
+                <button class="btn btn-save" style="background: ${has ? q.ac : 'rgba(0,0,0,0.3)'}; color: ${has ? q.txInv : q.tx}; border-color: ${has ? q.ac : 'rgba(128,128,128,0.3)'};" onclick="toggleSave('${id}')" title="Сохранить в шифрованный сейф (S)">${has ? '★ В СЕЙФЕ' : '☆ СОХРАНИТЬ'}</button>
+                <button class="btn btn-icon" onclick="copyLink()" title="Скопировать уникальную ссылку (L)">🔗</button>
+                <button class="btn btn-icon" onclick="copyCurrentBlock()" title="Скопировать весь трактат с подписью">📝</button>
+                <button class="btn btn-icon" onclick="downloadPoster()" title="Скачать подписанный постер PNG">⭳</button>
+                <button class="btn btn-icon" onclick="shareAPI()" title="Поделиться ссылкой">⏍</button>
+                <button class="btn btn-icon aeon-thesis-trigger" type="button" onclick="toggleThesisSummary()" title="Показать краткую сводку тезисов" aria-controls="aeon-thesis-summary" aria-expanded="false">≡</button>
+                <button class="btn btn-icon aeon-reader-tools-toggle" type="button" onclick="toggleReaderTools()" title="Инструменты чтения, озвучивание и заметки" aria-controls="aeon-reader-tools" aria-expanded="false">Aa</button>
+            </div>
+            <div class="aeon-thesis-summary" id="aeon-thesis-summary" hidden aria-live="polite"></div>
+            <section class="aeon-reader-tools" id="aeon-reader-tools" hidden aria-label="Инструменты чтения и заметки">
+                <div class="aeon-reader-tools-head">
+                    <div><span class="exp-label">ПЕРСОНАЛЬНЫЕ ИНСТРУМЕНТЫ</span><strong>Чтение и работа с материалом</strong></div>
+                    <button type="button" class="aeon-thesis-close" onclick="toggleReaderTools(false)" aria-label="Закрыть инструменты">×</button>
+                </div>
+                <div class="aeon-reader-tool-buttons">
+                    <button type="button" class="btn" onclick="adjustCoreText(-1)" title="Уменьшить размер текста">A− <span>МЕНЬШЕ</span></button>
+                    <button type="button" class="btn" onclick="adjustCoreText(1)" title="Увеличить размер текста">A+ <span>БОЛЬШЕ</span></button>
+                    <button type="button" class="btn" onclick="resetCoreText()" title="Вернуть исходный размер текста">A↺ <span>СБРОС</span></button>
+                    <button type="button" class="btn" id="aeon-speech-toggle" onclick="toggleCoreSpeech()" title="Озвучить основной материал">◖)) <span>СЛУШАТЬ</span></button>
+                    <button type="button" class="btn" id="aeon-focus-toggle" onclick="toggleCoreFocus()" aria-pressed="false" title="Скрыть визуальную колонку для сосредоточенного чтения">◎ <span>ФОКУС</span></button>
+                </div>
+                <label class="aeon-note-label" for="aeon-core-note">ЗАМЕТКА К ТЕКУЩЕМУ БЛОКУ <span>СОХРАНЯЕТСЯ ЛОКАЛЬНО, БЕЗ ШИФРОВАНИЯ</span></label>
+                <textarea id="aeon-core-note" class="aeon-core-note" maxlength="2000" rows="3" placeholder="Запишите собственную мысль, вопрос или вывод к этому материалу…"></textarea>
+                <div class="aeon-note-footer"><span id="aeon-note-status" aria-live="polite">Заметка привязана к ID текущего блока.</span><div><button type="button" class="btn" onclick="copyCoreNote()">КОПИРОВАТЬ</button><button type="button" class="btn btn-danger" onclick="clearCoreNote()">ОЧИСТИТЬ</button></div></div>
+            </section>
+            <div class="quote-explanation stagger-item" style="--stagger:3;">
+                <div>
+                    <span class="exp-label">СИСТЕМНЫЙ АНАЛИЗ КОНТЕКСТА:</span>
+                    <p>${q.explanation}</p>
+                </div>
+                <div class="dialectic-block">
+                    <span class="exp-label">ДИАЛЕКТИЧЕСКАЯ ТРИАДА:</span>
+                    <p>${q.dialectic}</p>
+                </div>
+                <div class="phenomenology-block">
+                    <span class="exp-label">ФЕНОМЕНОЛОГИЧЕСКИЙ СРЕЗ:</span>
+                    <p>${q.phenomenology}</p>
+                </div>
+                <div class="corollary-block">
+                    <p>${q.corollary}</p>
+                </div>
+                <div class="axiom-block">${q.axiom}</div>
+                <div class="manifest-block">${q.manifest}</div>
+            </div>
+            <section class="philosophy-context stagger-item" id="philosophy-context">${renderPhilosophyContext(q)}</section>
+            <div class="preview-card stagger-item" style="--stagger:5;" onclick="goTo('${previewNextId}')">
+                <div class="preview-label">Следующая итерация • #${previewNextId} (${previewNextId.length} симв.) • ${nq.domain}:</div>
+                <div class="preview-text">«${nq.text}» — ${nq.author}</div>
+            </div>
+        </div>
+    `;
+
+    const mainCanvas = document.getElementById('main-art-canvas');
+    renderProceduralArt(mainCanvas, q);
+    bindVisualInteractions();
+};
+
+const legalData = {
+    vault: {
+        t: "Многоуровневый Крипто-Сейф (AES-256-GCM + PBKDF2-SHA512)",
+        c: ""
+    },
+    privacy: {
+        t: "Политика Конфиденциальности (Zero-Tracking Architecture)",
+        c: `<p><strong>1. Локальная архитектура без трекинга:</strong> Платформа AEON CORE спроектирована по принципу <em>Privacy-by-Design</em>. Мы не используем серверные базы данных, стороннюю аналитику, рекламные пиксели, телеметрию, fingerprinting или файлы cookie.</p>
+            <p><strong>2. Автоматическое шифрование хранилища:</strong> Все записи в <code>localStorage</code> автоматически шифруются алгоритмом <code>AES-256-GCM</code> с производным ключом <code>PBKDF2-SHA512</code> (210 000 итераций) и проверкой целостности. Данные никогда не покидают ваше устройство.</p>
+            <p><strong>3. Политика безопасности контента (CSP &amp; No-Referrer):</strong> Приложение защищено заголовками <code>Content-Security-Policy</code>, запретом встраивания во фреймы (<code>frame-ancestors 'none'</code>) и политикой <code>no-referrer</code>.</p>`
+    },
+    antitheft: {
+        t: "Протокол Защиты от Воровства (Anti-Theft & Integrity)",
+        c: `<p><strong>1. Многоуровневая защита активов:</strong> Платформа применяет комплекс клиентских механизмов защиты от несанкционированного парсинга, хотлинкинга, подмены хранилища и плагиата.</p>
+            <p><strong>2. Криптографическая маркировка Canvas:</strong> Все изображения генерируются локально на защищённом холсте HTML5 Canvas и снабжаются цифровой подписью (<code>AEON CORE • #ID • SIG</code>). Контекстное меню и прямое перетаскивание холста заблокированы.</p>
+            <p><strong>3. Автоматическая атрибуция буфера обмена:</strong> При ручном копировании философских фрагментов ядро автоматически внедряет идентификатор источника, школу и контрольный хеш.</p>
+            <p><strong>4. Защита от фреймов и контроль DOM:</strong> Anti-Clickjacking блокирует запуск интерфейса внутри сторонних <code>&lt;iframe&gt;</code>, а наблюдатель целостности отслеживает вмешательство в защитные узлы.</p>`
+    },
+    terms: {
+        t: "Условия Использования (Terms of Service)",
+        c: `<p><strong>1. Общие положения:</strong> Настоящее соглашение регулирует использование веб-платформы AEON CORE. Доступ к платформе означает принятие настоящих условий в редакции 2026 года.</p>
+            <p><strong>2. Назначение сервиса:</strong> Платформа предоставляется в художественных, философских и исследовательских целях. Запрещается использование автоматизированных скраперов или попытки вмешательства в работу защитных скриптов.</p>`
+    },
+    ai: {
+        t: "Декларация Искусственного Интеллекта",
+        c: `<p><strong>1. Алгоритмический синтез:</strong> Все философские высказывания, системные анализы, диалектические триады, феноменологические срезы, аксиомы и абстрактные полотна синтезируются локальным детерминированным движком без обращения к внешним облачным API.</p>
+            <p><strong>2. Динамическая энтропия ссылок:</strong> Каждый идентификатор формируется криптографическим генератором случайных чисел с переменной длиной от 6 до 20 символов и однозначно определяет всю архитектуру смыслового блока.</p>`
+    },
+    copyright: {
+        t: "Авторские Права (Copyright & Integrity)",
+        c: `<p><strong>1. Интеллектуальная собственность:</strong> Архитектура ядра AEON CORE, алгоритмы процедурной генерации графики и текста, дизайн-система и защитные протоколы охраняются законодательством об авторском праве. © 2026 AEON CORE SUBSYSTEM.</p>
+            <p><strong>2. Лицензия на сгенерированные артефакты:</strong> Сгенерированные постеры, трактаты и текстовые блоки разрешается свободно использовать при сохранении встроенной цифровой подписи <code>AEON CORE • SIG</code>.</p>`
+    },
+    disclaimer: {
+        t: "Отказ от ответственности (Disclaimer)",
+        c: `<p><strong>1. Художественный характер:</strong> Все сгенерированные тексты представляют собой абстрактные философские конструкции и не являются научными, медицинскими, финансовыми или юридическими рекомендациями.</p>
+            <p><strong>2. Ответственность за мастер-пароль:</strong> Поскольку шифрование AES-256-GCM выполняется локально без отправки ключей на сервер, утеря мастер-пароля делает расшифровку сейфа невозможной — восстановление возможно только через сброс или импорт резервной копии.</p>`
+    },
+    ads: {
+        t: "Реклама и SEO Оптимизация",
+        c: `<p><strong>1. Принцип No-Ads:</strong> AEON CORE полностью свободен от рекламных сетей, баннеров, всплывающих окон, партнёрских скриптов и скрытых трекеров.</p>
+            <p><strong>2. Кроссплатформенная архитектура:</strong> Адаптивная вёрстка с поддержкой Safe-Area, PWA-манифеста и мета-тегов Open Graph обеспечивает корректную работу на ПК, планшетах и смартфонах.</p>`
+    },
+    stats: {
+        t: "Service Status & Diagnostics",
+        c: ""
+    }
+};
+
+const renderVaultModalContent = () => {
+    if (isVaultLocked) {
+        return `<p><strong>Статус хранилища:</strong> Заблокировано шифрованием <code>AES-256-GCM</code> с производным ключом <code>PBKDF2-SHA512</code>. Введите мастер-пароль для доступа к сохранённым блокам.</p>
+                <div style="display:flex; flex-direction:column; gap:12px; margin-top:16px;">
+                    <input type="password" id="vault-modal-unlock" class="vault-input" placeholder="Введите мастер-пароль..." onkeydown="if(event.key==='Enter') unlockVaultWithPassphrase()">
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button class="btn btn-primary" style="flex:1;" onclick="unlockVaultWithPassphrase()">Расшифровать Сейф</button>
+                        <button class="btn btn-danger" onclick="clearArchive()">Сбросить Сейф</button>
+                    </div>
+                </div>`;
+    }
+    return `<p><strong>Многоуровневая криптография:</strong> Все сохранённые блоки автоматически шифруются алгоритмом <code>AES-256-GCM</code> (210 000 итераций <code>PBKDF2-SHA512</code>, 192-битная соль, 96-битный вектор IV) и проверяются механизмом аутентичности AES-GCM.</p>
+            <p><strong>Персональный мастер-пароль:</strong> Установите собственный пароль для полной блокировки архива при закрытии сессии или используйте экспорт в зашифрованный контейнер <code>.AEON</code>.</p>
+            <div style="display:flex; flex-direction:column; gap:12px; margin-top:16px;">
+                <input type="password" id="vault-new-pass" class="vault-input" placeholder="Новый мастер-пароль (минимум 12 символов)..." onkeydown="if(event.key==='Enter') setVaultPassphrase()">
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn btn-primary" style="flex:1;" onclick="setVaultPassphrase()">${vaultPassphrase ? 'Обновить Пароль AES-256' : 'Установить Пароль AES-256'}</button>
+                    ${vaultPassphrase ? `<button class="btn" onclick="lockVault()">Заблокировать сейф</button><button class="btn btn-danger" onclick="clearVaultPassphrase()">Снять пароль</button>` : ''}
+                </div>
+            </div>`;
+};
+
+let modalCloseTimer = null;
+window.openModal = (type) => {
+    if (!Object.prototype.hasOwnProperty.call(legalData, type)) return;
+    if (modalCloseTimer) {
+        clearTimeout(modalCloseTimer);
+        modalCloseTimer = null;
+    }
+    if (type === 'vault') {
+        legalData.vault.c = renderVaultModalContent();
+    } else if (type === 'stats') {
+        legalData.stats.c = `<p>Диагностика локальных подсистем ядра в реальном времени:</p>
+            <div class="status-grid">
+                <div class="status-item">Procedural Philosophy Engine<br><span class="status-ok">● ONLINE (MULTI-LAYER)</span></div>
+                <div class="status-item">Dynamic URI Generator<br><span class="status-ok">● ACTIVE (6–20 CHARS CSPRNG)</span></div>
+                <div class="status-item">AES-256-GCM + SHA-512 Vault<br><span class="status-ok">● ${isVaultLocked ? 'LOCKED' : 'ACTIVE & SIGNED'}</span></div>
+                <div class="status-item">Local Memory Storage<br><span class="status-ok">● READY (${isVaultLocked ? 'ENCRYPTED' : db.length + ' BLOCKS'})</span></div>
+            </div>
+            <p>Внешний мониторинг доступности узла: <a href="https://stats.uptimerobot.com/xDl8ZDkokp" target="_blank" rel="noopener noreferrer" style="color:var(--ac);">Открыть UptimeRobot Monitor ↗</a></p>`;
+    }
+    document.getElementById('modal-title').textContent = legalData[type].t;
+    document.getElementById('modal-text').innerHTML = legalData[type].c;
+    const m = document.getElementById('modal-overlay');
+    m.style.display = 'flex';
+    setTimeout(() => { m.classList.add('open'); m.style.opacity = '1'; }, 10);
+};
+
+window.closeModal = (e) => {
+    if (e) e.stopPropagation();
+    const m = document.getElementById('modal-overlay');
+    if (!m || m.style.display === 'none') return;
+    m.classList.remove('open');
+    m.style.opacity = '0';
+    if (modalCloseTimer) clearTimeout(modalCloseTimer);
+    modalCloseTimer = setTimeout(() => {
+        m.style.display = 'none';
+        modalCloseTimer = null;
+    }, 350);
+};
+
+const initIntegrityGuard = () => {
+    const observer = new MutationObserver(() => {
+        const badge = document.getElementById('shield-status-badge');
+        if (!badge) {
+            showToast('⚠ КОНТРОЛЬ ЦЕЛОСТНОСТИ: Зафиксировано вмешательство в DOM');
+        }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+};
+
+window.addEventListener('hashchange', draw);
+window.addEventListener('aeon:languagechange', () => { if (location.hash) draw(); });
+window.addEventListener('DOMContentLoaded', async () => {
+    initIntegrityGuard();
+    await loadInitialVault();
+    drawLib();
+    draw();
+});

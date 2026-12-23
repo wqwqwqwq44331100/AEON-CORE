@@ -1,0 +1,225 @@
+
+(() => {
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const output = $('#studio-output');
+    const outputPanel = $('.studio-output-panel');
+    if (!output || !outputPanel || $('#aeon-reader-overlay')) return;
+
+    const notify = message => {
+        try { if (typeof showToast === 'function') showToast(message); } catch (error) {}
+    };
+    const countWords = value => {
+        const cleaned = String(value || '').trim();
+        return cleaned ? cleaned.split(/\s+/u).length : 0;
+    };
+    const updateStats = () => {
+        const value = output.value || '';
+        const words = countWords(value);
+        const symbols = [...value].length;
+        const paragraphs = value.trim() ? value.trim().split(/\n\s*\n/u).length : 0;
+        const wordsNode = $('#aeon-stat-words');
+        const charsNode = $('#aeon-stat-chars');
+        const paragraphsNode = $('#aeon-stat-paragraphs');
+        if (wordsNode) wordsNode.textContent = words.toLocaleString('ru-RU');
+        if (charsNode) charsNode.textContent = symbols.toLocaleString('ru-RU');
+        if (paragraphsNode) paragraphsNode.textContent = paragraphs.toLocaleString('ru-RU');
+    };
+
+    const stats = document.createElement('div');
+    stats.className = 'aeon-output-stats';
+    stats.setAttribute('aria-live', 'polite');
+    stats.innerHTML = '<span>СЛОВА <strong id="aeon-stat-words">0</strong></span><span>СИМВОЛЫ <strong id="aeon-stat-chars">0</strong></span><span>АБЗАЦЫ <strong id="aeon-stat-paragraphs">0</strong></span>';
+    output.insertAdjacentElement('afterend', stats);
+
+    const actionRow = $('.studio-export-row', outputPanel);
+    const makeButton = (id, label, title) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn';
+        button.id = id;
+        button.textContent = label;
+        button.title = title;
+        return button;
+    };
+    if (actionRow) {
+        actionRow.append(
+            makeButton('aeon-reader-open', 'РЕЖИМ ЧТЕНИЯ', 'Открыть текст в удобном режиме чтения'),
+            makeButton('aeon-text-download', 'СКАЧАТЬ TXT', 'Сохранить сгенерированный текст в TXT')
+        );
+    }
+
+    const overlay = document.createElement('div');
+    overlay.className = 'aeon-reader-overlay';
+    overlay.id = 'aeon-reader-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.innerHTML = '<section class="aeon-reader-dialog" role="dialog" aria-modal="true" aria-labelledby="aeon-reader-title"><header class="aeon-reader-head"><div class="aeon-reader-head-copy"><span class="aeon-reader-kicker">AEON CORE • READING SPACE</span><h2 class="aeon-reader-title" id="aeon-reader-title">Чтение материала</h2></div><button type="button" class="btn btn-icon" id="aeon-reader-close" aria-label="Закрыть режим чтения">×</button></header><div class="aeon-reader-toolbar"><button type="button" class="btn" id="aeon-reader-smaller">А− МЕНЬШЕ</button><button type="button" class="btn" id="aeon-reader-larger">А+ БОЛЬШЕ</button><button type="button" class="btn" id="aeon-reader-leading">ИНТЕРВАЛ</button><button type="button" class="btn" id="aeon-reader-copy">КОПИРОВАТЬ</button><button type="button" class="btn" id="aeon-reader-print">ПЕЧАТЬ</button></div><article class="aeon-reader-content" id="aeon-reader-content" tabindex="0"></article><footer class="aeon-reader-foot" id="aeon-reader-foot">Текст отображается с сохранением абзацев и переносов строк.</footer></section>';
+    document.body.appendChild(overlay);
+
+    const readerContent = $('#aeon-reader-content');
+    const readerTitle = $('#aeon-reader-title');
+    const readerFoot = $('#aeon-reader-foot');
+    const closeButton = $('#aeon-reader-close');
+    const openButton = $('#aeon-reader-open');
+    let readerFontSize = 18;
+    let readerLeading = 1.82;
+    let previousFocus = null;
+    try {
+        const saved = JSON.parse(localStorage.getItem('aeon_reader_preferences') || '{}');
+        if (Number.isFinite(saved.fontSize)) readerFontSize = Math.min(26, Math.max(15, saved.fontSize));
+        if (Number.isFinite(saved.leading)) readerLeading = Math.min(2.2, Math.max(1.5, saved.leading));
+    } catch (error) {}
+    const applyReaderSettings = () => {
+        overlay.style.setProperty('--aeon-reader-size', `${readerFontSize}px`);
+        overlay.style.setProperty('--aeon-reader-leading', String(readerLeading));
+        try {
+            localStorage.setItem('aeon_reader_preferences', JSON.stringify({fontSize: readerFontSize, leading: readerLeading}));
+        } catch (error) {}
+    };
+    const openReader = () => {
+        const value = output.value.trim();
+        if (!value) {
+            notify('Сначала создайте материал');
+            return;
+        }
+        previousFocus = document.activeElement;
+        readerContent.textContent = value;
+        const topic = $('#studio-topic')?.value.trim();
+        readerTitle.textContent = topic ? topic.slice(0, 100) : 'Чтение материала';
+        readerFoot.textContent = `${countWords(value).toLocaleString('ru-RU')} слов • ${[...value].length.toLocaleString('ru-RU')} символов • AEON CORE`;
+        applyReaderSettings();
+        overlay.classList.add('is-open');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('aeon-reader-open');
+        closeButton.focus();
+    };
+    const closeReader = () => {
+        overlay.classList.remove('is-open');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('aeon-reader-open');
+        if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+    };
+    const saveText = () => {
+        const value = output.value.trim();
+        if (!value) {
+            notify('Сначала создайте материал');
+            return;
+        }
+        const safeTopic = ($('#studio-topic')?.value || 'material').trim().replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 48) || 'material';
+        const blob = new Blob([value], {type: 'text/plain;charset=utf-8'});
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = `AEON_${safeTopic}_${new Date().toISOString().slice(0,10)}.txt`;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+        notify('Текст сохранён в TXT');
+    };
+    const copyReaderText = async () => {
+        const value = output.value;
+        if (!value.trim()) return;
+        try {
+            if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(value);
+            else {
+                const temporary = document.createElement('textarea');
+                temporary.value = value;
+                temporary.style.position = 'fixed';
+                temporary.style.opacity = '0';
+                document.body.appendChild(temporary);
+                temporary.select();
+                document.execCommand('copy');
+                temporary.remove();
+            }
+            notify('Текст скопирован');
+        } catch (error) {
+            notify('Не удалось скопировать текст');
+        }
+    };
+    const printReaderText = () => {
+        const value = output.value.trim();
+        if (!value) return;
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) {
+            notify('Разрешите открытие окна для печати');
+            return;
+        }
+        const pre = printWindow.document.createElement('pre');
+        pre.textContent = value;
+        pre.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.7 Georgia,serif;color:#111;max-width:760px;margin:40px auto;padding:0 24px;';
+        const title = printWindow.document.createElement('title');
+        title.textContent = 'AEON CORE — материал';
+        printWindow.document.head.appendChild(title);
+        const style = printWindow.document.createElement('style');
+        style.textContent = '@page{margin:18mm}body{margin:0;font-family:Georgia,serif}';
+        printWindow.document.head.appendChild(style);
+        printWindow.document.body.appendChild(pre);
+        printWindow.focus();
+        setTimeout(() => {
+            try { printWindow.print(); } catch (error) {}
+        }, 250);
+    };
+
+    openButton?.addEventListener('click', openReader);
+    $('#aeon-text-download')?.addEventListener('click', saveText);
+    closeButton.addEventListener('click', closeReader);
+    $('#aeon-reader-smaller').addEventListener('click', () => {
+        readerFontSize = Math.max(15, readerFontSize - 1);
+        applyReaderSettings();
+    });
+    $('#aeon-reader-larger').addEventListener('click', () => {
+        readerFontSize = Math.min(26, readerFontSize + 1);
+        applyReaderSettings();
+    });
+    $('#aeon-reader-leading').addEventListener('click', () => {
+        readerLeading = readerLeading >= 2.05 ? 1.58 : Number((readerLeading + .12).toFixed(2));
+        applyReaderSettings();
+    });
+    $('#aeon-reader-copy').addEventListener('click', copyReaderText);
+    $('#aeon-reader-print').addEventListener('click', printReaderText);
+    overlay.addEventListener('click', event => {
+        if (event.target === overlay) closeReader();
+    });
+    document.addEventListener('keydown', event => {
+        if (!overlay.classList.contains('is-open')) return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeReader();
+            return;
+        }
+        if (event.key === 'Tab') {
+            const controls = [...overlay.querySelectorAll('button:not([disabled]), [tabindex="0"]')];
+            const first = controls[0];
+            const last = controls[controls.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
+    });
+
+    updateStats();
+    const status = $('#studio-output-status');
+    if (status && 'MutationObserver' in window) {
+        new MutationObserver(updateStats).observe(status, {childList: true, subtree: true, characterData: true});
+    }
+    const categorySelect = $('#studio-category');
+    if (categorySelect) {
+        const topicField = $('#studio-topic');
+        if (topicField) topicField.setAttribute('aria-describedby', 'aeon-topic-help');
+        const help = document.createElement('div');
+        help.id = 'aeon-topic-help';
+        help.className = 'studio-source-hint';
+        help.textContent = 'Уточняйте тему конкретным вопросом, периодом, регионом или аудиторией. Чем яснее исходная задача, тем последовательнее получится материал.';
+        const categoryContainer = categorySelect.closest('.studio-field-grid');
+        if (categoryContainer && !$('#aeon-topic-help')) categoryContainer.insertAdjacentElement('afterend', help);
+    }
+
+    document.querySelectorAll('.quote-content, .quote-explanation, .visual-caption, .studio-lead, .studio-note, .security-card, .arch-text-wrap, #modal-text').forEach(element => {
+        element.setAttribute('data-layout-guard', 'true');
+    });
+})();
+

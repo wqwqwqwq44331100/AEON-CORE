@@ -1,111 +1,84 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const root = process.cwd();
-const errors = [];
-const read = file => fs.readFileSync(path.join(root,file),'utf8');
-const html = read('index.html');
-const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
-let checkedScripts = 0;
+const root=process.cwd();
+const errors=[];
+const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+const exists=file=>fs.existsSync(path.join(root,file));
+const jsFiles=["01-core-engine.js","02-studio-engine.js","03-copyright-data.js","04-audio-engine.js","05-core-renderer.js","06-navigation.js","07-reading-tools.js","08-launch-controller.js","09-core-depth.js","10-local-profile.js","11-interface-plus.js","12-workspace-tabs.js","13-workbench-tools.js","14-studio-presets.js","15-site-policy.js","16-profile-transfer.js","17-command-tools.js","18-command-shortcuts.js","19-toolbox.js","20-service-worker.js","21-language.js","22-text-comparison.js","23-sha256-checker.js"];
+const pages=['ru/index.html','en/index.html'];
+let checkedScripts=0;
+let checkedIds=0;
+let checkedReferences=0;
 
-for (let index = 0; index < scripts.length; index++) {
-    const attributes = scripts[index][1];
-    const source = scripts[index][2];
-    if (/type=["']application\/(?:ld\+)?json/i.test(attributes)) continue;
-    try {
-        new Function(source);
-        checkedScripts++;
-    } catch (error) {
-        errors.push('Inline script ' + index + ': ' + error.message);
+const checkReferences=(file,html)=>{
+    const refs=[...html.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)].map(match=>match[1]);
+    for(const reference of new Set(refs)){
+        if(!reference||/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(reference))continue;
+        let clean;
+        try{clean=decodeURIComponent(reference.split(/[?#]/,1)[0]);}
+        catch{errors.push('Invalid local URL in '+file+': '+reference);continue;}
+        const target=path.resolve(root,path.dirname(file),clean);
+        if(!target.startsWith(root+path.sep)&&target!==root)errors.push('Local reference escapes repository in '+file+': '+reference);
+        else if(!fs.existsSync(target))errors.push('Missing local reference in '+file+': '+reference);
+        else checkedReferences++;
     }
+};
+
+for(const page of pages){
+    const html=read(page);
+    const locale=page.startsWith('en/')?'en':'ru';
+    if(!html.startsWith('<!DOCTYPE html>'))errors.push(page+': doctype is missing.');
+    if(!html.includes('<html lang="'+locale+'">'))errors.push(page+': language declaration is incorrect.');
+    if(!html.includes('<link rel="stylesheet" href="../assets/css/site.css">'))errors.push(page+': external stylesheet is missing.');
+    if(html.includes('<style'))errors.push(page+': inline style blocks remain.');
+    if(html.split('<script').slice(1).some(tag=>!tag.slice(0,tag.indexOf('>')).includes('src=')))errors.push(page+': inline JavaScript remains.');
+    if(html.split('<script').length-1!==jsFiles.length)errors.push(page+': wrong number of external script tags.');
+    for(const name of jsFiles)if(!html.includes('src="../assets/js/'+name+'"'))errors.push(page+': missing script '+name+'.');
+    const ids=[...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match=>match[1]).filter(id=>!id.includes(String.fromCharCode(36)));
+    const duplicates=[...new Set(ids.filter((id,index)=>ids.indexOf(id)!==index))];
+    if(duplicates.length)errors.push(page+': duplicate IDs: '+duplicates.join(', '));
+    checkedIds+=ids.length;
+    checkReferences(page,html);
 }
 
-try {
-    JSON.parse(read('manifest.webmanifest'));
-} catch (error) {
-    errors.push('manifest.webmanifest: ' + error.message);
+const gateway=read('index.html');
+if(!gateway.includes('href="./ru/"')||!gateway.includes('href="./en/"'))errors.push('Language gateway must link to both language versions.');
+if(gateway.includes('<style')||gateway.includes('<script'))errors.push('Root language gateway must use external assets.');
+checkReferences('index.html',gateway);
+
+const css=read('assets/css/site.css');
+if(!css.includes('min-height: 116px')||!css.includes('flex-wrap: nowrap'))errors.push('Stable desktop header layout is missing.');
+if(!css.includes('.locale-gateway__main'))errors.push('Language gateway styles are missing.');
+
+for(const file of jsFiles){
+    try{new Function(read('assets/js/'+file));checkedScripts++;}
+    catch(error){errors.push(file+': '+error.message);}
 }
+try{new Function(read('sw.js'));}
+catch(error){errors.push('sw.js: '+error.message);}
+try{JSON.parse(read('manifest.webmanifest'));}
+catch(error){errors.push('manifest.webmanifest: '+error.message);}
 
-try {
-    new Function(read('sw.js'));
-} catch (error) {
-    errors.push('sw.js: ' + error.message);
-}
+const language=read('assets/js/21-language.js');
+if(!language.includes("document.documentElement.lang === 'en' ? 'en' : 'ru'"))errors.push('Separate fixed language pages are missing.');
+if(!language.includes("location.assign(basePath + preference + '/')"))errors.push('Language navigation is missing.');
+if(!language.includes("language === 'en' ? '../LICENSE' : '../LICENSE.ru.md'"))errors.push('Language-specific license links are missing.');
+for(const phrase of ['СРАВНЕНИЕ','ВЕРСИЯ A','ВЕРСИЯ B','ПРОВЕРКА ФАЙЛА','SHA-256'])if(!language.includes(phrase))errors.push('Missing translation: '+phrase);
+if(!read('assets/js/22-text-comparison.js').includes("getElementById('aeon-toolbox-compare-run')"))errors.push('Text comparison tool is missing.');
+if(!read('assets/js/23-sha256-checker.js').includes('crypto.subtle.digest'))errors.push('SHA-256 checker is missing.');
+if(!read('sw.js').includes("BASE_PATH + 'en/index.html'")||!read('sw.js').includes("BASE_PATH + 'assets/css/site.css'"))errors.push('Offline cache must include both languages and assets.');
+for(const file of ['README.ru.md','SECURITY.ru.md','LICENSE','LICENSE.ru.md'])if(!exists(file))errors.push(file+' is missing.');
+for(const file of ['.github/workflows/static.yml','.github/workflows/quality.yml'])if(!read(file).includes('paths:'))errors.push(file+': path filters are missing.');
+if(!read('.github/workflows/static.yml').includes('upload-pages-artifact@v5.0.1'))errors.push('Pages artifact upload action is missing.');
+if(!read('.github/workflows/static.yml').includes('deploy-pages@v5.0.1'))errors.push('Pages deployment action is missing.');
 
-const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]).filter(id => !id.includes(String.fromCharCode(36)));
-const duplicateIds = [...new Set(ids.filter((id,index) => ids.indexOf(id) !== index))];
-if (duplicateIds.length) errors.push('Duplicate HTML IDs: ' + duplicateIds.join(', '));
-
-const localReferences = [...html.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)]
-    .map(match => match[1])
-    .filter(value => value && !/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(value));
-
-for (const reference of new Set(localReferences)) {
-    const clean = decodeURIComponent(reference.split(/[?#]/,1)[0]);
-    const target = path.resolve(root,clean);
-    if (!target.startsWith(root + path.sep) && target !== root) {
-        errors.push('Local reference escapes repository: ' + reference);
-    } else if (!fs.existsSync(target)) {
-        errors.push('Missing local reference: ' + reference);
-    }
-}
-
-const languageStart = html.indexOf('<script id="aeon-language-switcher-v3">');
-const languageEnd = languageStart >= 0 ? html.indexOf('</script>',languageStart) : -1;
-if (languageStart < 0 || languageEnd < 0) {
-    errors.push('Language switcher script is missing.');
-} else {
-    const language = html.slice(languageStart,languageEnd);
-    const attributeIndex = language.indexOf("for (const name of ['placeholder'");
-    const inputIndex = language.indexOf("if (element.matches('textarea,input')) return;");
-    if (attributeIndex < 0 || inputIndex < attributeIndex) errors.push('Input attributes must be translated before input elements are skipped.');
-    if (!language.includes('aria-description') || !language.includes('data-topic')) errors.push('Extended language attribute coverage is missing.');
-    if (!language.includes('pairs.push(')) errors.push('Additional language dictionary entries are missing.');
-    if (!language.includes("language === 'en' ? 'en_US' : 'ru_RU'")) errors.push('Language metadata switching is missing.');
-}
-
-if (!html.includes('navigator.serviceWorker.register')) errors.push('Service worker registration was not found.');
-const toolboxStart = html.indexOf('<script id="aeon-toolbox-functions">');
-const toolboxEnd = toolboxStart >= 0 ? html.indexOf('</script>',toolboxStart) : -1;
-const toolbox = toolboxStart >= 0 && toolboxEnd > toolboxStart ? html.slice(toolboxStart,toolboxEnd) : '';
-const readNotesDeclaration = toolbox.indexOf('const readNotes =');
-const notesInitialization = toolbox.indexOf('let notes = readNotes();');
-if (readNotesDeclaration < 0 || notesInitialization < 0 || readNotesDeclaration > notesInitialization) {
-    errors.push('Toolbox notes must be initialized after readNotes is declared.');
-}
-
-const workbenchMarkup = html.indexOf('id="aeon-core-workbench"');
-const workbenchScript = html.indexOf('<script id="aeon-core-workbench-tools">');
-if (workbenchMarkup < 0 || workbenchScript < 0 || workbenchMarkup > workbenchScript) {
-    errors.push('Core workbench markup must exist before its controller script.');
-}
-
-const tabControllerStart = html.indexOf('<script id="aeon-workspace-tab-controller">');
-const tabControllerEnd = tabControllerStart >= 0 ? html.indexOf('</script>',tabControllerStart) : -1;
-const tabController = tabControllerStart >= 0 && tabControllerEnd > tabControllerStart ? html.slice(tabControllerStart,tabControllerEnd) : '';
-if (!tabController.includes("panel.tagName !== 'MAIN'")) errors.push('The main landmark must not be assigned the tabpanel role.');
-
-if (html.includes('<a onclick="openModal(')) errors.push('Modal actions in the footer must use buttons, not anchors without destinations.');
-
-if (!html.includes('rel="manifest"')) errors.push('Web app manifest link was not found.');
-if (!fs.existsSync(path.join(root,'README.ru.md'))) errors.push('Russian README is missing.');
-if (!fs.existsSync(path.join(root,'SECURITY.ru.md'))) errors.push('Russian security policy is missing.');
-if (!fs.existsSync(path.join(root,'LICENSE'))) errors.push('Project license is missing.');
-if (!fs.existsSync(path.join(root,'LICENSE.ru.md'))) errors.push('Russian project license is missing.');
-if (!html.includes('id="aeon-license-link"')) errors.push('Project license link is missing from the website footer.');
-if (!html.includes("licenseLink.href = language === 'en' ? 'LICENSE' : 'LICENSE.ru.md'")) errors.push('Project license link does not follow the selected language.');
-if (!html.includes('id="aeon-stable-header-layout"')) errors.push('Stable responsive header layout is missing.');
-const stableHeaderStart = html.indexOf('<style id="aeon-stable-header-layout">');
-const stableHeaderEnd = html.indexOf('</style>',stableHeaderStart);
-const stableHeader = stableHeaderStart >= 0 && stableHeaderEnd > stableHeaderStart ? html.slice(stableHeaderStart,stableHeaderEnd) : '';
-if (!stableHeader.includes('flex-wrap: nowrap') || !stableHeader.includes('min-height: 116px')) errors.push('Desktop header layout must reserve a stable single-row height.');
-
-if (errors.length) {
-    for (const error of errors) console.error('FAIL ' + error);
-    process.exitCode = 1;
-} else {
+if(errors.length){
+    for(const error of errors)console.error('FAIL '+error);
+    process.exitCode=1;
+}else{
     console.log('Quality checks passed.');
-    console.log('Inline JavaScript blocks: ' + checkedScripts);
-    console.log('HTML IDs: ' + ids.length + ' unique');
-    console.log('Local references: ' + new Set(localReferences).size + ' verified');
+    console.log('External JavaScript files: '+checkedScripts);
+    console.log('HTML IDs: '+checkedIds);
+    console.log('Local references: '+checkedReferences);
 }

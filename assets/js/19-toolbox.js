@@ -1,0 +1,483 @@
+
+(() => {
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const dialog = $('#aeon-toolbox-dialog');
+    const trigger = $('#aeon-command-trigger');
+    if (!dialog || !trigger || $('#aeon-toolbox-open')) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'aeon-toolbox-open';
+    button.className = 'site-nav-command';
+    button.textContent = 'ИНСТРУМЕНТЫ';
+    button.setAttribute('aria-haspopup', 'dialog');
+    trigger.insertAdjacentElement('afterend', button);
+    const topic = $('#aeon-toolbox-topic');
+    const format = $('#aeon-toolbox-format');
+    const result = $('#aeon-toolbox-result');
+    const editor = $('#aeon-toolbox-editor');
+    const notesList = $('#aeon-toolbox-notes-list');
+    const noteTitle = $('#aeon-toolbox-note-title');
+    const noteText = $('#aeon-toolbox-note-text');
+    const noteSearch = $('#aeon-toolbox-note-search');
+    const network = $('#aeon-toolbox-network');
+    const storageKey = 'aeon_core_tool_notes_v1';
+    const draftKey = 'aeon_core_editor_draft_v1';
+    let focusRemaining = 1500;
+    let focusTotal = 1500;
+    let focusEndsAt = 0;
+    let focusInterval = null;
+    let focusRunning = false;
+
+    let activeNote = null;
+    const readNotes = () => {
+        try {
+            const data = JSON.parse(localStorage.getItem(storageKey) || '[]');
+            return Array.isArray(data) ? data.filter(item => item && typeof item.id === 'string' && typeof item.text === 'string').slice(0, 300) : [];
+        } catch (error) {
+            return [];
+        }
+    };
+    let notes = readNotes();
+    const notify = message => {
+        message = typeof window.AEON_TRANSLATE === 'function' ? window.AEON_TRANSLATE(message) : message;
+        if (typeof window.showToast === 'function') window.showToast(message);
+        else {
+            network.textContent = message;
+            setTimeout(updateNetwork, 2200);
+        }
+    };
+    const writeNotes = () => {
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(notes.slice(0, 300)));
+            return true;
+        } catch (error) {
+            notify('Не удалось сохранить заметки: память браузера недоступна');
+            return false;
+        }
+    };
+    const updateNetwork = () => {
+        const online = navigator.onLine;
+        network.textContent = online ? 'ОНЛАЙН' : 'ОФЛАЙН';
+        network.classList.toggle('offline', !online);
+    };
+    const setPanel = name => {
+        dialog.querySelectorAll('[data-tool-tab]').forEach(tab => tab.setAttribute('aria-selected', String(tab.dataset.toolTab === name)));
+        dialog.querySelectorAll('[data-tool-panel]').forEach(panel => panel.hidden = panel.dataset.toolPanel !== name);
+    };
+    const english = () => window.AEON_LANG === 'en';
+    const cleanTopic = () => topic.value.trim() || (english() ? 'The future of human thought' : 'Исследование человеческого мышления');
+    const titleCase = value => value.charAt(0).toLocaleUpperCase(english() ? 'en-US' : 'ru-RU') + value.slice(1);
+    const formats = {
+        ru: {
+            essay: ['Введение и постановка вопроса', 'Основная идея и ключевые понятия', 'Аргументы и доказательства', 'Альтернативная точка зрения', 'Собственный анализ', 'Вывод и итоговая позиция'],
+            research: ['Актуальность темы', 'Цель и задачи исследования', 'Объект, предмет и гипотеза', 'Методы и источники', 'Анализ результатов', 'Ограничения исследования', 'Выводы и направления дальнейшей работы'],
+            project: ['Проблема и ожидаемый результат', 'Целевая аудитория', 'Требования и ограничения', 'Этапы реализации', 'Необходимые ресурсы', 'Критерии успешности', 'Риски и способы их уменьшения'],
+            article: ['Заголовок и главная мысль', 'Краткий вводный контекст', 'Основные факты и аргументы', 'Примеры и практическое значение', 'Вывод для читателя'],
+            presentation: ['Титульный слайд и цель', 'Контекст и проблема', 'Ключевые идеи', 'Примеры и иллюстрации', 'Результаты или выводы', 'Финальный тезис и вопросы']
+        },
+        en: {
+            essay: ['Introduction and central question', 'Main idea and key concepts', 'Arguments and supporting evidence', 'Alternative point of view', 'Independent analysis', 'Conclusion and final position'],
+            research: ['Why the topic matters', 'Research aim and objectives', 'Subject, scope, and hypothesis', 'Methods and sources', 'Analysis of findings', 'Research limitations', 'Conclusions and further directions'],
+            project: ['Problem and intended outcome', 'Target audience', 'Requirements and constraints', 'Implementation stages', 'Required resources', 'Success criteria', 'Risks and mitigation strategies'],
+            article: ['Headline and central idea', 'Brief background', 'Main facts and arguments', 'Examples and practical relevance', 'Takeaway for the reader'],
+            presentation: ['Title slide and objective', 'Context and problem', 'Key ideas', 'Examples and visuals', 'Results or conclusions', 'Closing point and questions']
+        }
+    };
+    const makePlan = (value, type) => {
+        const lang = english() ? 'en' : 'ru';
+        const headings = {
+            ru: {essay:'ПЛАН ЭССЕ',research:'ПЛАН ИССЛЕДОВАНИЯ',project:'ПЛАН ПРОЕКТА',article:'ПЛАН СТАТЬИ',presentation:'ПЛАН ПРЕЗЕНТАЦИИ'},
+            en: {essay:'ESSAY OUTLINE',research:'RESEARCH OUTLINE',project:'PROJECT PLAN',article:'ARTICLE OUTLINE',presentation:'PRESENTATION OUTLINE'}
+        };
+        const connection = lang === 'en' ? 'Connection to the topic: ' : 'Связь с темой: ';
+        return [headings[lang][type] || (lang === 'en' ? 'OUTLINE' : 'ПЛАН'), titleCase(value), '', ...formats[lang][type].map((item,index) => (index + 1) + '. ' + item + '\n   ' + connection + value + '.')].join('\n');
+    };
+    const makeTheses = value => {
+        if (english()) return [
+            'KEY THESIS POINTS', titleCase(value), '',
+            '1. Explain why “' + value + '” matters in the present context.',
+            '2. Define the central concepts and clarify how they relate to one another.',
+            '3. Identify the causes, mechanisms, and conditions behind the issue.',
+            '4. Compare several approaches and examine their strengths and limitations.',
+            '5. Support conclusions with concrete examples and relevant evidence.',
+            '6. State the practical significance and questions for further inquiry.'
+        ].join('\n');
+        return [
+            'КЛЮЧЕВЫЕ ТЕЗИСЫ', titleCase(value), '',
+            '1. Определить, почему тема «' + value + '» важна в современном контексте.',
+            '2. Разделить основные понятия и уточнить их значение.',
+            '3. Выделить причины, механизмы и условия рассматриваемого явления.',
+            '4. Сопоставить несколько подходов и проверить их сильные стороны.',
+            '5. Подкрепить выводы конкретными примерами и аргументами.',
+            '6. Сформулировать практическое значение и дальнейшие вопросы.'
+        ].join('\n');
+    };
+    const makeQuestions = value => {
+        if (english()) return [
+            'QUESTIONS FOR REFLECTION', titleCase(value), '',
+            '1. How can “' + value + '” be defined precisely?',
+            '2. Why does this topic matter, and to whom?',
+            '3. Which factors have contributed to the situation?',
+            '4. What has the greatest influence on the outcome?',
+            '5. Which alternative perspectives should be considered?',
+            '6. What evidence supports or challenges each position?',
+            '7. What would change if one key condition were different?',
+            '8. Which practical conclusions can be drawn?',
+            '9. Which questions remain unanswered?'
+        ].join('\n');
+        return [
+            'ВОПРОСЫ ДЛЯ РАЗМЫШЛЕНИЯ', titleCase(value), '',
+            '1. Как можно точно определить понятие «' + value + '»?',
+            '2. Почему эта тема важна и для кого?',
+            '3. Какие причины привели к возникновению рассматриваемой ситуации?',
+            '4. Какие факторы сильнее всего влияют на результат?',
+            '5. Какие существуют альтернативные точки зрения?',
+            '6. Какие факты подтверждают или опровергают каждую позицию?',
+            '7. Что изменится, если изменить одно из ключевых условий?',
+            '8. Какие практические выводы можно сделать?',
+            '9. Какие вопросы пока остаются без ответа?'
+        ].join('\n');
+    };
+    const randomTopics = {
+        ru: ['Сознание и искусственный интеллект','Свобода выбора в цифровом обществе','Будущее образования','Этика научных открытий','Творчество и технологии','Человек в эпоху автоматизации','Память и формирование личности','Устойчивое развитие городов'],
+        en: ['Consciousness and artificial intelligence','Freedom of choice in a digital society','The future of education','Ethics of scientific discovery','Creativity and technology','People in an age of automation','Memory and personal identity','Sustainable cities']
+    };
+    const countWords = value => (value.trim().match(/\S+/g) || []).length;
+    const updateStats = () => {
+        const value = editor.value;
+        const words = countWords(value);
+        const chars = value.length;
+        const minutes = words ? Math.max(1, Math.ceil(words / 180)) : 0;
+        const labels = english() ? [words + ' words', chars + ' characters', minutes + ' min read'] : [words + ' слов', chars + ' символов', minutes + ' мин. чтения'];
+        $('#aeon-toolbox-stats').innerHTML = labels.map(label => '<span class="aeon-toolbox-stat">' + label + '</span>').join('');
+    };
+    const downloadText = (value, name) => {
+        if (!value.trim()) {
+            notify('Сначала добавьте текст');
+            return;
+        }
+        const blob = new Blob([value], {type:'text/plain;charset=utf-8'});
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = name;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    const copyText = async value => {
+        if (!value.trim()) {
+            notify('Нет текста для копирования');
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(value);
+            notify('Текст скопирован');
+        } catch (error) {
+            const field = document.createElement('textarea');
+            field.value = value;
+            field.style.position = 'fixed';
+            field.style.opacity = '0';
+            document.body.append(field);
+            field.select();
+            const copied = document.execCommand('copy');
+            field.remove();
+            notify(copied ? 'Текст скопирован' : 'Не удалось скопировать текст');
+        }
+    };
+    const formatFocusTime = seconds => {
+        const minutes = Math.floor(seconds / 60);
+        const rest = seconds % 60;
+        return String(minutes).padStart(2,'0') + ':' + String(rest).padStart(2,'0');
+    };
+    const updateFocusDisplay = () => {
+        $('#aeon-toolbox-focus-display').textContent = formatFocusTime(focusRemaining);
+        $('#aeon-toolbox-focus-progress').style.width = (focusTotal ? Math.max(0,focusRemaining / focusTotal * 100) : 0) + '%';
+        $('#aeon-toolbox-focus-start').textContent = focusRunning ? (english() ? 'PAUSE' : 'ПАУЗА') : (focusRemaining < focusTotal ? (english() ? 'RESUME' : 'ПРОДОЛЖИТЬ') : (english() ? 'START' : 'НАЧАТЬ'));
+        $('#aeon-toolbox-focus-status').textContent = focusRemaining === 0
+            ? (english() ? 'SESSION COMPLETE' : 'СЕССИЯ ЗАВЕРШЕНА')
+            : focusRunning ? (english() ? 'FOCUS IN PROGRESS' : 'ФОКУС-СЕССИЯ ИДЁТ') : (english() ? 'READY TO FOCUS' : 'ГОТОВ К РАБОТЕ');
+    };
+    const pauseFocus = () => {
+        if (focusInterval) clearInterval(focusInterval);
+        focusInterval = null;
+        focusRunning = false;
+        focusRemaining = Math.max(0,Math.ceil((focusEndsAt - Date.now()) / 1000));
+        updateFocusDisplay();
+    };
+    const tickFocus = () => {
+        focusRemaining = Math.max(0,Math.ceil((focusEndsAt - Date.now()) / 1000));
+        if (focusRemaining <= 0) {
+            pauseFocus();
+            focusRemaining = 0;
+            updateFocusDisplay();
+            notify(english() ? 'Focus session complete. Take a short break.' : 'Фокус-сессия завершена. Сделайте небольшой перерыв.');
+            return;
+        }
+        updateFocusDisplay();
+    };
+    const renderNotes = () => {
+        const query = noteSearch.value.trim().toLocaleLowerCase('ru-RU');
+        const filtered = notes.filter(note => (note.title + ' ' + note.text).toLocaleLowerCase('ru-RU').includes(query)).sort((a,b) => b.updatedAt - a.updatedAt);
+        notesList.replaceChildren();
+        if (!filtered.length) {
+            const empty = document.createElement('div');
+            empty.className = 'aeon-toolbox-empty';
+            empty.textContent = notes.length ? 'По запросу ничего не найдено.' : 'Заметок пока нет. Создайте первую заметку.';
+            notesList.append(empty);
+            return;
+        }
+        filtered.forEach(note => {
+            const row = document.createElement('div');
+            row.className = 'aeon-toolbox-note-item';
+            row.setAttribute('aria-current', String(note.id === activeNote));
+            const open = document.createElement('button');
+            open.type = 'button';
+            open.className = 'aeon-toolbox-note-copy';
+            const title = document.createElement('strong');
+            title.textContent = note.title || 'Без названия';
+            const preview = document.createElement('small');
+            preview.textContent = note.text.slice(0, 110).replace(/\s+/g, ' ');
+            open.append(title, preview);
+            open.addEventListener('click', () => loadNote(note.id));
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'aeon-toolbox-note-delete';
+            remove.textContent = '×';
+            remove.setAttribute('aria-label', 'Удалить ' + (note.title || 'заметку'));
+            remove.addEventListener('click', () => deleteNote(note.id));
+            row.append(open, remove);
+            notesList.append(row);
+        });
+    };
+    const loadNote = id => {
+        const note = notes.find(item => item.id === id);
+        if (!note) return;
+        activeNote = id;
+        noteTitle.value = note.title;
+        noteText.value = note.text;
+        renderNotes();
+    };
+    const resetNote = () => {
+        activeNote = null;
+        noteTitle.value = '';
+        noteText.value = '';
+        renderNotes();
+        noteTitle.focus();
+    };
+    const saveNote = () => {
+        const text = noteText.value.trim();
+        if (!text) {
+            notify('Введите содержание заметки');
+            return;
+        }
+        const now = Date.now();
+        const title = noteTitle.value.trim() || 'Заметка ' + new Date(now).toLocaleDateString('ru-RU');
+        if (activeNote) {
+            const existing = notes.find(item => item.id === activeNote);
+            if (existing) Object.assign(existing, {title, text, updatedAt:now});
+        } else {
+            activeNote = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(now) + Math.random().toString(36).slice(2,8);
+            notes.unshift({id:activeNote,title,text,updatedAt:now});
+        }
+        if (writeNotes()) {
+            noteTitle.value = title;
+            renderNotes();
+            notify('Заметка сохранена на этом устройстве');
+        }
+    };
+    const deleteNote = id => {
+        const note = notes.find(item => item.id === id);
+        if (!note || !window.confirm('Удалить заметку «' + (note.title || 'Без названия') + '»?')) return;
+        notes = notes.filter(item => item.id !== id);
+        if (activeNote === id) resetNote();
+        writeNotes();
+        renderNotes();
+        notify('Заметка удалена');
+    };
+    const exportNotes = () => {
+        const payload = JSON.stringify({app:'AEON_CORE_NOTES',version:1,exportedAt:new Date().toISOString(),notes}, null, 2);
+        const blob = new Blob([payload], {type:'application/json;charset=utf-8'});
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'AEON_CORE_NOTES_' + new Date().toISOString().slice(0,10) + '.json';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    const importNotes = async file => {
+        if (!file) return;
+        try {
+            if (file.size > 2 * 1024 * 1024) throw new Error('Файл слишком большой');
+            const data = JSON.parse(await file.text());
+            const incoming = Array.isArray(data) ? data : data && Array.isArray(data.notes) ? data.notes : null;
+            if (!incoming) throw new Error('Неверный формат файла');
+            const seen = new Set(notes.map(note => note.id));
+            const valid = incoming.filter(note => note && typeof note.title === 'string' && typeof note.text === 'string').slice(0, 300).map(note => ({
+                id: typeof note.id === 'string' && !seen.has(note.id) ? note.id : 'import-' + Date.now() + '-' + Math.random().toString(36).slice(2,8),
+                title:note.title.slice(0,160),
+                text:note.text.slice(0,100000),
+                updatedAt:Number.isFinite(note.updatedAt) ? note.updatedAt : Date.now()
+            }));
+            notes = [...valid, ...notes].slice(0,300);
+            if (writeNotes()) {
+                renderNotes();
+                notify('Импортировано заметок: ' + valid.length);
+            }
+        } catch (error) {
+            notify('Не удалось импортировать файл: ' + error.message);
+        }
+    };
+    button.addEventListener('click', () => {
+        dialog.showModal();
+        updateNetwork();
+        renderNotes();
+    });
+    $('#aeon-toolbox-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+        if (event.target === dialog) {
+            const rect = dialog.getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+        }
+    });
+    dialog.querySelectorAll('[data-tool-tab]').forEach(tab => tab.addEventListener('click', () => setPanel(tab.dataset.toolTab)));
+    dialog.querySelectorAll('[data-tool-generate]').forEach(control => control.addEventListener('click', () => {
+        const value = cleanTopic();
+        const mode = control.dataset.toolGenerate;
+        result.value = mode === 'plan' ? makePlan(value, format.value) : mode === 'theses' ? makeTheses(value) : makeQuestions(value);
+    }));
+    $('#aeon-toolbox-random').addEventListener('click', () => {
+        const topics = randomTopics[english() ? 'en' : 'ru'];
+        topic.value = topics[Math.floor(Math.random() * topics.length)];
+        result.value = makePlan(cleanTopic(), format.value);
+    });
+    $('#aeon-toolbox-save-output').addEventListener('click', () => {
+        if (!result.value.trim()) {
+            notify('Сначала создайте результат');
+            return;
+        }
+        setPanel('notes');
+        noteTitle.value = 'Материал: ' + cleanTopic();
+        noteText.value = result.value;
+        activeNote = null;
+        renderNotes();
+    });
+    try {
+        editor.value = localStorage.getItem(draftKey) || '';
+    } catch (error) {}
+    editor.addEventListener('input', () => {
+        updateStats();
+        try { localStorage.setItem(draftKey,editor.value); } catch (error) {}
+    });
+    $('#aeon-toolbox-replace-all').addEventListener('click', () => {
+        const find = $('#aeon-toolbox-find').value;
+        if (!find) {
+            notify(english() ? 'Enter text to find' : 'Введите текст для поиска');
+            return;
+        }
+        const before = editor.value;
+        const matches = before.split(find).length - 1;
+        if (!matches) {
+            notify(english() ? 'No matches found' : 'Совпадений не найдено');
+            return;
+        }
+        editor.value = before.replaceAll(find,$('#aeon-toolbox-replace').value);
+        updateStats();
+        try { localStorage.setItem(draftKey,editor.value); } catch (error) {}
+        notify((english() ? 'Replacements made: ' : 'Замен выполнено: ') + matches);
+    });
+    $('#aeon-toolbox-frequency').addEventListener('click', () => {
+        const stop = new Set((english()
+            ? 'the and for are but not you all any can had her was one our out day get has him his how its may new now old see that this with use your from have were they will each make like time just into over such take than them then some more very what when where who why also only other about after before'
+            : 'это как что для при или если уже еще ещё такой такая такие быть было были будет можно нужно всех всем себя себя этот эта эти того также когда где почему который которая которые между после перед через может могут является являются есть нет она они оно его её их мы вы они очень только').split(' '));
+        const counts = new Map();
+        const tokens = editor.value.toLocaleLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [];
+        tokens.forEach(word => { if (!stop.has(word)) counts.set(word,(counts.get(word) || 0) + 1); });
+        const top = [...counts.entries()].sort((a,b) => b[1] - a[1]).slice(0,10);
+        const result = $('#aeon-toolbox-frequency-result');
+        result.replaceChildren();
+        if (!top.length) {
+            result.textContent = english() ? 'No meaningful words found.' : 'Значимые слова не найдены.';
+            return;
+        }
+        top.forEach(([word,count]) => {
+            const chip = document.createElement('span');
+            chip.className = 'aeon-toolbox-stat';
+            chip.textContent = word + ' · ' + count;
+            result.append(chip);
+        });
+    });
+    const chooseFocus = minutes => {
+        if (focusInterval) clearInterval(focusInterval);
+        focusInterval = null;
+        focusRunning = false;
+        focusTotal = Math.max(1,minutes) * 60;
+        focusRemaining = focusTotal;
+        updateFocusDisplay();
+    };
+    dialog.querySelectorAll('[data-focus-minutes]').forEach(control => control.addEventListener('click', () => chooseFocus(Number(control.dataset.focusMinutes))));
+    $('#aeon-toolbox-focus-start').addEventListener('click', () => {
+        if (focusRunning) {
+            pauseFocus();
+            return;
+        }
+        if (focusRemaining <= 0) focusRemaining = focusTotal;
+        focusRunning = true;
+        focusEndsAt = Date.now() + focusRemaining * 1000;
+        focusInterval = setInterval(tickFocus,250);
+        updateFocusDisplay();
+    });
+    $('#aeon-toolbox-focus-reset').addEventListener('click', () => chooseFocus(focusTotal / 60));
+    window.addEventListener('aeon:languagechange', () => {
+        updateStats();
+        updateNetwork();
+        renderNotes();
+        updateFocusDisplay();
+    });
+
+    dialog.querySelectorAll('[data-tool-edit]').forEach(control => control.addEventListener('click', () => {
+        const mode = control.dataset.toolEdit;
+        if (mode === 'trim') editor.value = editor.value.replace(/[ \t]+/g, ' ').replace(/[ \t]*\n[ \t]*/g, '\n').trim();
+        if (mode === 'paragraphs') editor.value = editor.value.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n[ \t]*\n(?:[ \t]*\n)+/g, '\n\n').trim();
+        if (mode === 'upper') editor.value = editor.value.toLocaleUpperCase('ru-RU');
+        if (mode === 'lower') editor.value = editor.value.toLocaleLowerCase('ru-RU');
+        if (mode === 'sentence') editor.value = editor.value.toLocaleLowerCase('ru-RU').replace(/(^\s*[а-яёa-z]|[.!?]\s+[а-яёa-z])/giu, value => value.toLocaleUpperCase('ru-RU'));
+        if (mode === 'clear') editor.value = '';
+        updateStats();
+    }));
+    dialog.querySelectorAll('[data-tool-copy]').forEach(control => control.addEventListener('click', () => copyText(control.dataset.toolCopy === 'result' ? result.value : editor.value)));
+    dialog.querySelectorAll('[data-tool-download]').forEach(control => control.addEventListener('click', () => downloadText(control.dataset.toolDownload === 'result' ? result.value : editor.value, control.dataset.toolDownload === 'result' ? 'AEON_CORE_RESULT.txt' : 'AEON_CORE_TEXT.txt')));
+    $('#aeon-toolbox-new-note').addEventListener('click', resetNote);
+    $('#aeon-toolbox-save-note').addEventListener('click', saveNote);
+    $('#aeon-toolbox-delete-note').addEventListener('click', () => activeNote && deleteNote(activeNote));
+    $('#aeon-toolbox-copy-note').addEventListener('click', () => copyText(noteTitle.value + '\n\n' + noteText.value));
+    $('#aeon-toolbox-export-notes').addEventListener('click', exportNotes);
+    $('#aeon-toolbox-import-notes').addEventListener('click', () => $('#aeon-toolbox-import-file').click());
+    $('#aeon-toolbox-import-file').addEventListener('change', event => {
+        importNotes(event.target.files && event.target.files[0]);
+        event.target.value = '';
+    });
+    noteSearch.addEventListener('input', renderNotes);
+    window.addEventListener('online', updateNetwork);
+    window.addEventListener('offline', updateNetwork);
+    renderNotes();
+    updateStats();
+    updateNetwork();
+    updateFocusDisplay();
+    const shortcutsDialog = $('#aeon-shortcuts-dialog');
+    if (shortcutsDialog) {
+        const list = shortcutsDialog.querySelector('ul');
+        if (list) {
+            const item = document.createElement('li');
+            const label = document.createElement('span');
+            label.textContent = 'Открыть дополнительные инструменты';
+            const key = document.createElement('kbd');
+            key.textContent = 'Кнопка ИНСТРУМЕНТЫ';
+            item.append(label, key);
+            list.append(item);
+        }
+    }
+})();

@@ -1,10 +1,38 @@
-const CACHE_NAME = 'aeon-core-shell-v1';
+const CACHE_NAME = 'aeon-core-shell-v2';
 const BASE_PATH = new URL('./', self.location.href).pathname;
 const APP_FILES = [
     BASE_PATH,
     BASE_PATH + 'index.html',
+    BASE_PATH + 'ru/',
+    BASE_PATH + 'ru/index.html',
+    BASE_PATH + 'en/',
+    BASE_PATH + 'en/index.html',
     BASE_PATH + 'manifest.webmanifest',
-    BASE_PATH + 'icon.svg'
+    BASE_PATH + 'icon.svg',
+    BASE_PATH + 'assets/css/site.css',
+    BASE_PATH + 'assets/js/01-core-engine.js',
+    BASE_PATH + 'assets/js/02-studio-engine.js',
+    BASE_PATH + 'assets/js/03-copyright-data.js',
+    BASE_PATH + 'assets/js/04-audio-engine.js',
+    BASE_PATH + 'assets/js/05-core-renderer.js',
+    BASE_PATH + 'assets/js/06-navigation.js',
+    BASE_PATH + 'assets/js/07-reading-tools.js',
+    BASE_PATH + 'assets/js/08-launch-controller.js',
+    BASE_PATH + 'assets/js/09-core-depth.js',
+    BASE_PATH + 'assets/js/10-local-profile.js',
+    BASE_PATH + 'assets/js/11-interface-plus.js',
+    BASE_PATH + 'assets/js/12-workspace-tabs.js',
+    BASE_PATH + 'assets/js/13-workbench-tools.js',
+    BASE_PATH + 'assets/js/14-studio-presets.js',
+    BASE_PATH + 'assets/js/15-site-policy.js',
+    BASE_PATH + 'assets/js/16-profile-transfer.js',
+    BASE_PATH + 'assets/js/17-command-tools.js',
+    BASE_PATH + 'assets/js/18-command-shortcuts.js',
+    BASE_PATH + 'assets/js/19-toolbox.js',
+    BASE_PATH + 'assets/js/20-service-worker.js',
+    BASE_PATH + 'assets/js/21-language.js',
+    BASE_PATH + 'assets/js/22-text-comparison.js',
+    BASE_PATH + 'assets/js/23-sha256-checker.js'
 ];
 
 self.addEventListener('install', event => {
@@ -34,7 +62,7 @@ self.addEventListener('fetch', event => {
                 .then(response => {
                     if (response && response.ok) {
                         const copy = response.clone();
-                        caches.open(CACHE_NAME).then(cache => cache.put(BASE_PATH + 'index.html', copy));
+                        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
                     }
                     return response;
                 })

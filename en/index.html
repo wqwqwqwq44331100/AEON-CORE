@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' blob:; manifest-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="AEON CORE — Автономный процедурный синтезатор философских смыслов, диалектических триад и генеративного искусства с многоуровневым шифрованием данных.">
+<meta name="keywords" content="философия, генератор смыслов, aeon core, абстракция, диалектика, ИИ, процедурная генерация, генеративное искусство, приватность, шифрование AES-256">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#050507">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AEON CORE">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="AEON | UNBREAKABLE CORE">
+<meta property="og:description" content="Автономная матрица философских смыслов и генеративного искусства. Многоуровневое шифрование памяти и защита авторства.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='black'/><text y='52%' x='50%' dominant-baseline='middle' text-anchor='middle' font-size='60' fill='white'>⟁</text></svg>">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="alternate" hreflang="ru" href="../ru/">
+<link rel="alternate" hreflang="en" href="../en/">
+<title>AEON | UNBREAKABLE CORE</title>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</head>
+<body>
+<div class="ambient-stage">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+</div>
+<div class="ambient-grid"></div>
+<div id="auto-progress"></div>
+<div class="noise-overlay"></div>
+<div id="toast-area"></div>
+<button type="button" id="zen-exit" class="btn zen-exit" onclick="toggleZen()" aria-label="Вернуть обычный режим">Выйти из Дзен</button>
+
+<div id="init-screen">
+    <div class="init-ring-wrap">
+        <div class="init-ring"></div>
+        <div class="init-ring-inner"></div>
+        <div class="init-ring-core"></div>
+        <div class="init-symbol">⟁</div>
+    </div>
+    <div class="init-title">AEON CORE • v7.0</div>
+    <div class="init-sub">АВТОНОМНАЯ СТУДИЯ ТЕКСТА · ВИЗУАЛА · ЗВУКА</div>
+    <section class="copyright-gate" aria-labelledby="copyright-gate-title">
+        <div class="copyright-gate-top"><span class="copyright-gate-mark">©</span><span class="copyright-gate-label">LEGAL NOTICE / INTELLECTUAL PROPERTY</span></div>
+        <h2 id="copyright-gate-title">Уведомление об авторских правах</h2>
+        <p>Код, структура, оригинальные элементы интерфейса, тексты, визуальные композиции, звуковые алгоритмы, обозначения и иные материалы сайта могут охраняться авторским правом, правами на товарные знаки и другими нормами об интеллектуальной собственности. Права на сторонние компоненты и материалы сохраняются за их соответствующими правообладателями.</p>
+        <p>Доступ к сайту не означает передачу исключительных прав и не предоставляет автоматического разрешения копировать, публиковать, продавать или распространять исходный код и материалы проекта. Использование допускается в пределах применимого законодательства, соответствующих лицензий и разрешений правообладателей.</p>
+        <p>Права на собственные исходные материалы пользователя сохраняются за пользователем. Правовой режим сгенерированных результатов зависит от вклада человека, характера результата и законодательства применимой юрисдикции. Сходство между генерациями возможно; эксклюзивность и отсутствие совпадений не гарантируются.</p>
+        <a class="copyright-gate-link" href="#" onclick="openModal('copyright'); return false;">Открыть полные условия авторских прав <span aria-hidden="true">↗</span></a>
+        <label class="copyright-gate-accept" for="copyright-gate-ack"><input id="copyright-gate-ack" type="checkbox"><span>Я ознакомился с уведомлением и продолжу использование сайта с соблюдением применимых прав и лицензий.</span></label>
+    </section>
+    <button class="init-btn" id="init-start" onclick="initSystem()" disabled>ПОНЯТНО — ЗАПУСТИТЬ AEON CORE</button>
+    <div class="init-sub init-sub-foot">Локальная генерация в браузере · Звук запускается после разрешённого действия пользователя</div>
+</div>
+
+<div id="modal-overlay" onclick="closeModal(event)">
+    <div id="modal-box" onclick="event.stopPropagation()">
+        <div class="modal-close" onclick="closeModal(event)">×</div>
+        <h2 id="modal-title"></h2>
+        <div id="modal-text"></div>
+    </div>
+</div>
+
+<header class="header-bar">
+    <div class="logo-wrap">
+        <div class="logo" onclick="generateNew()" title="Синтезировать новый смысловой блок">AEON<span>CORE_SYS • v7.0</span></div>
+        <div class="shield-badge" id="shield-status-badge" onclick="openModal('vault')" title="Управление шифрованием AES-256 и защитой хранилища">
+            <span class="shield-dot" id="shield-dot"></span> <span id="shield-label">VAULT: AES-256 &amp; SHA-512</span>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-icon" id="auto-toggle" onclick="toggleAuto()" title="Авто-синтез (9 сек)">⟳</button>
+        <button class="btn btn-icon" id="audio-toggle" onclick="toggleAudio()" title="Включить или приостановить генеративную музыку" aria-label="Переключить генеративную музыку" aria-pressed="false">♫</button>
+        <div class="music-track-indicator" id="music-track-indicator" aria-live="polite"><span id="music-track-name">МУЗЫКА ОЖИДАЕТ ЗАПУСКА</span></div>
+        <div class="music-volume-control" aria-label="Настройки громкости музыки">
+            <label for="music-volume">ГРОМКОСТЬ <output id="music-volume-value" for="music-volume">58%</output></label>
+            <input id="music-volume" type="range" min="0" max="100" step="1" value="58" aria-label="Громкость генеративной музыки">
+        </div>
+        <button class="btn" onclick="toggleZen()" title="Дзен-режим (Z)">Дзен</button>
+        <button class="btn" onclick="openModal('vault')" title="Сейф и многоуровневое шифрование">Сейф</button>
+        <button class="btn" onclick="document.getElementById('archive').scrollIntoView({behavior: 'smooth'})">Архив: <span id="arc-counter">0</span></button>
+    </div>
+</header>
+
+<a class="skip-link" href="#core-render">Перейти к основному содержанию</a>
+<nav class="site-nav" id="site-nav" aria-label="Основная навигация">
+    <div class="site-nav-inner">
+        <a class="site-nav-brand" href="#core-render" data-section-link="core-render">
+            <span class="site-nav-symbol" aria-hidden="true">⟁</span>
+            <span class="site-nav-brand-copy"><strong>AEON CORE</strong><small>CREATIVE KNOWLEDGE SYSTEM</small></span>
+        </a>
+        <div class="site-nav-links">
+            <a href="#core-render" data-section-link="core-render" class="is-active">Ядро</a>
+            <a href="#studio" data-section-link="studio">Студия</a>
+            <a href="#archive" data-section-link="archive">Архив</a>
+            <a href="#security-center" data-section-link="security-center">Безопасность</a>
+        </div>
+        <a class="site-nav-cta" href="#studio" data-section-link="studio">Создать материал <span aria-hidden="true">↗</span></a>
+        <button class="site-nav-command" id="aeon-command-trigger" type="button" aria-haspopup="dialog" aria-controls="aeon-command-overlay"><span class="site-nav-command-label">КОМАНДЫ</span><kbd>Ctrl K</kbd></button>
+    </div>
+</nav>
+<div class="workspace-intro" aria-label="Генеративное ядро">
+    <div class="workspace-intro-copy">
+        <span class="workspace-eyebrow"><i></i> AEON / GENERATIVE WORKSPACE</span>
+        <h2>Пространство смыслов</h2>
+        <p>Исследуйте идеи, создавайте визуальные композиции, формируйте материалы и сохраняйте результаты в личном архиве.</p>
+    </div>
+    <div class="workspace-meta"><span class="workspace-meta-dot"></span><span>ЛОКАЛЬНЫЙ РЕЖИМ</span><span class="workspace-meta-divider"></span><span>ТЕКСТ · ОБРАЗ · ЗВУК</span></div>
+</div>
+
+<main class="main-wrapper" id="core-render" aria-label="Генеративное ядро"></main>
+
+<section id="aeon-core-workbench" class="aeon-core-workbench" data-aeon-tab-panel="core-render" role="tabpanel" aria-label="Паспорт текущего смыслового блока">
+<div class="aeon-workbench-head"><div><span class="aeon-workbench-kicker">AEON / SEMANTIC INTELLIGENCE</span><h3>Паспорт смыслового блока</h3><p class="aeon-workbench-description">Краткая карта текущего синтеза: объём, время чтения, тематические опоры и вопрос, который помогает продолжить исследование.</p></div><span class="domain-pill" id="aeon-workbench-state">ОЖИДАНИЕ БЛОКА</span></div>
+<div class="aeon-workbench-metrics"><div class="aeon-workbench-metric"><span>Тематическое направление</span><strong id="aeon-workbench-domain">—</strong></div><div class="aeon-workbench-metric"><span>Слова</span><strong id="aeon-workbench-words">0</strong></div><div class="aeon-workbench-metric"><span>Чтение</span><strong id="aeon-workbench-time">—</strong></div><div class="aeon-workbench-metric"><span>ID блока</span><strong id="aeon-workbench-id">—</strong></div></div>
+<div class="aeon-workbench-tags" id="aeon-workbench-tags" aria-label="Ключевые понятия"></div>
+<div class="aeon-workbench-actions"><button type="button" class="btn" id="aeon-workbench-copy">КОПИРОВАТЬ ПАСПОРТ</button><button type="button" class="btn" id="aeon-workbench-reading">ИНСТРУМЕНТЫ ЧТЕНИЯ</button><button type="button" class="btn btn-primary" id="aeon-workbench-question">НОВЫЙ ВОПРОС</button></div>
+<div class="aeon-workbench-question" id="aeon-workbench-question-text" aria-live="polite">После генерации здесь появится вопрос для дальнейшего исследования.</div>
+</section>
+
+<section id="studio" class="studio-sec">
+    <div class="studio-heading">
+        <div>
+            <span class="studio-kicker">AEON CREATIVE LAB • LOCAL ENGINE</span>
+            <h2 class="studio-title">Студия генерации</h2>
+            <p class="studio-lead">Создавайте расширенные философские тексты и процедурные изображения прямо в браузере. Введённая тема обрабатывается локально и не отправляется во внешний ИИ-сервис.</p>
+        </div>
+        <div class="studio-engine-state"><span class="shield-dot"></span> ЛОКАЛЬНЫЙ ДВИЖОК</div>
+    </div>
+    <div class="studio-layout">
+        <div class="studio-panel studio-controls">
+            <label class="studio-label" for="studio-topic">ТЕМА ИЛИ КЛЮЧЕВАЯ ИДЕЯ</label>
+            <input id="studio-topic" class="studio-input" type="text" maxlength="120" placeholder="Например: свобода в цифровом мире" autocomplete="off">
+            <div class="studio-field-grid">
+                <div>
+                    <label class="studio-label" for="studio-tone">СТИЛЬ ТЕКСТА</label>
+                    <select id="studio-tone" class="studio-input">
+                        <option value="meditative">Созерцательный</option>
+                        <option value="dialectical">Диалектический</option>
+                        <option value="existential">Экзистенциальный</option>
+                        <option value="analytical">Аналитический</option>
+                        <option value="poetic">Поэтический</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="studio-label" for="studio-length">ОБЪЁМ ТЕКСТА</label>
+                    <select id="studio-length" class="studio-input">
+                        <option value="short">Краткий</option>
+                        <option value="medium" selected>Развёрнутый</option>
+                        <option value="long">Большой трактат</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="studio-label" for="studio-art-style">СТИЛЬ ИЗОБРАЖЕНИЯ</label>
+                    <select id="studio-art-style" class="studio-input">
+                        <option value="orbital">Орбитальная геометрия</option>
+                        <option value="fractal">Фрактальная структура</option>
+                        <option value="architecture">Кибер-архитектура</option>
+                        <option value="organic">Органическая форма</option>
+                        <option value="neural">Нейронная сеть</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="studio-label" for="studio-detail">ДЕТАЛИЗАЦИЯ: <span id="studio-detail-value">4</span></label>
+                    <input id="studio-detail" class="studio-range" type="range" min="1" max="6" value="4">
+                </div>
+            </div>
+            <div class="studio-button-row">
+                <button class="btn btn-primary" id="studio-generate">СОЗДАТЬ ТЕКСТ И ОБРАЗ</button>
+                <button class="btn" id="studio-random-topic">СЛУЧАЙНАЯ ТЕМА</button>
+                <button class="btn" id="studio-variation">НОВАЯ ВАРИАЦИЯ</button>
+                <button class="btn" id="studio-reset">ВЕРНУТЬ БАЗОВЫЙ РЕЖИМ</button>
+            </div>
+            <div class="studio-note"><span>⟁</span><p>Смысловая композиция, геометрические формы и визуальные структуры создаются генеративным движком AEON CORE. Тема, направление, параметры композиции и уровень детализации формируют индивидуальную конфигурацию каждого результата. Обработка выполняется непосредственно в браузере.</p></div>
+        </div>
+        <div class="studio-panel studio-output-panel">
+            <div class="studio-output-head"><span class="studio-label">РЕЗУЛЬТАТ ГЕНЕРАЦИИ</span><span id="studio-output-status">ОЖИДАНИЕ ЗАПРОСА</span></div>
+            <canvas id="studio-preview-canvas" width="720" height="900" aria-label="Процедурное изображение AEON CORE"></canvas>
+            <label class="studio-label" for="studio-output">СГЕНЕРИРОВАННЫЙ ТЕКСТ</label>
+            <textarea id="studio-output" class="studio-textarea" rows="8" readonly placeholder="Здесь появится созданный философский трактат..."></textarea>
+            <div class="studio-button-row studio-export-row">
+                <button class="btn" id="studio-copy">КОПИРОВАТЬ ТЕКСТ</button>
+                <button class="btn" id="studio-download-art">СОХРАНИТЬ ИЗОБРАЖЕНИЕ</button>
+                <button class="btn" id="studio-save-block">СОХРАНИТЬ В СЕЙФ</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="archive" class="archive-sec">
+    <div class="archive-header">
+        <h2 class="archive-title">Синтезированная Память</h2>
+        <div class="archive-actions" id="archive-actions-box">
+            <button class="btn" onclick="openModal('vault')">Шифрование Сейфа</button>
+            <button class="btn" onclick="exportEncryptedVault()">Экспорт Шифр-Сейфа</button>
+            <button class="btn" onclick="exportJSON()">Экспорт JSON</button>
+            <button class="btn" onclick="exportMarkdown()">Экспорт Трактата (MD)</button>
+            <label class="btn"><input type="file" style="display:none" onchange="importJSON(event)" accept=".json,.aeon">Импорт</label>
+            <button class="btn btn-danger" onclick="clearArchive()" id="clear-arc-btn">Стереть всё</button>
+        </div>
+    </div>
+    <div class="archive-toolbar" id="archive-toolbar" style="display:none;">
+        <input type="text" id="archive-search" class="archive-search" placeholder="Поиск по смыслам, школам, авторам, архетипам или ID..." oninput="drawLib()">
+    </div>
+    <div id="archive-grid" class="archive-grid"></div>
+</section>
+
+<section id="security-center" class="security-sec">
+    <div class="security-heading">
+        <div>
+            <span class="studio-kicker">AEON SECURITY ARCHITECTURE</span>
+            <h2 class="studio-title">Центр безопасности</h2>
+            <p class="studio-lead">Центр управления защитой данных: криптографическое хранилище, контроль доступа, локальная обработка, проверка импортируемых файлов и рекомендации по безопасному размещению.</p>
+        </div>
+        <button class="btn" id="security-refresh">ОБНОВИТЬ ПРОВЕРКУ</button>
+    </div>
+    <div id="security-status-grid" class="security-status-grid"></div>
+    <div class="security-content-grid">
+        <article class="security-card">
+            <span class="security-card-index">01 / КРИПТОГРАФИЯ</span>
+            <h3>Шифрование локального архива</h3>
+            <p>Для защищённого режима данные архива шифруются алгоритмом AES-256-GCM. Ключ выводится из мастер-пароля с помощью PBKDF2-SHA-512 и индивидуальной случайной соли. Для каждого зашифрованного контейнера применяется отдельный 96-битный вектор инициализации (IV). Режим GCM одновременно обеспечивает конфиденциальность и проверку целостности при расшифровке.</p>
+            <p>Используйте уникальный мастер-пароль длиной от 12 символов и храните резервную копию контейнера отдельно от основного устройства. Без исходного пароля расшифровка защищённого архива невозможна.</p>
+        </article>
+        <article class="security-card">
+            <span class="security-card-index">02 / ПРИВАТНОСТЬ</span>
+            <h3>Локальная обработка и хранение</h3>
+            <p>Генерация текстовых структур, геометрических изображений и музыкальных последовательностей выполняется в браузере. Пользовательские темы и содержимое локального архива не требуют отправки на внешний генеративный сервер. Для интерфейса используются встроенные и системные ресурсы.</p>
+            <p>Архив хранится в браузерном профиле на устройстве. Очистка данных сайта, сброс профиля или удаление браузера может привести к потере записей, поэтому рекомендуется регулярно создавать резервные копии и проверять возможность их восстановления.</p>
+        </article>
+        <article class="security-card">
+            <span class="security-card-index">03 / ДОСТУП</span>
+            <h3>Мастер-пароль и управление сессией</h3>
+            <p>Мастер-пароль отделяет доступ к архиву от обычного просмотра сайта. Автоматическая блокировка закрывает доступ к сохранённым материалам после установленного периода бездействия. Защита попыток ввода снижает риск многократного подбора пароля через интерфейс.</p>
+            <p>Для повседневной защиты блокируйте сейф перед передачей устройства другому человеку, не сохраняйте мастер-пароль в общедоступных местах и завершайте работу с доверенными устройствами.</p>
+        </article>
+        <article class="security-card">
+            <span class="security-card-index">04 / ЦЕЛОСТНОСТЬ</span>
+            <h3>Проверка контейнеров и импортируемых данных</h3>
+            <p>Аутентификационный тег AES-GCM позволяет обнаружить изменение зашифрованного содержимого до его использования. Импортируемые файлы ограничиваются по размеру и проверяются по допустимому формату и структуре данных.</p>
+            <p>Идентификаторы SIG и URI используются для маркировки и адресации смысловых блоков внутри приложения. Для независимого подтверждения авторства или времени публикации используйте внешний сервис электронной подписи или доверенную службу временных меток.</p>
+        </article>
+        <article class="security-card">
+            <span class="security-card-index">05 / СЕРВЕР И СЕТЬ</span>
+            <h3>Безопасная публикация</h3>
+            <p>При размещении сайта используйте HTTPS и настройте защитные HTTP-заголовки на стороне хостинга: Content-Security-Policy, X-Content-Type-Options: nosniff, Referrer-Policy и Permissions-Policy. Директива frame-ancestors задаётся через HTTP-заголовок CSP.</p>
+            <p>Для усиленной политики CSP следует вынести встроенные обработчики событий и скрипты в отдельные файлы либо применять nonce/hash. Регулярно обновляйте серверное окружение и проверяйте происхождение подключаемых компонентов.</p>
+        </article>
+        <article class="security-card">
+            <span class="security-card-index">06 / ЭКСПЛУАТАЦИЯ</span>
+            <h3>Практика защиты устройства</h3>
+            <p>Используйте актуальную версию браузера и операционной системы, устанавливайте расширения только из доверенных источников, включайте блокировку экрана и не открывайте архив на общедоступных устройствах. Храните резервные копии в отдельном защищённом месте.</p>
+            <p>Во время разблокированной сессии содержимое, необходимое для отображения, доступно работающей вкладке. Поэтому безопасность устройства, браузера и активной сессии является частью общей защиты данных.</p>
+        </article>
+    </div>
+    <div class="security-footer-note">AEON CORE SECURITY • AES-256-GCM • PBKDF2-SHA-512 • ЛОКАЛЬНАЯ ОБРАБОТКА • КОНТРОЛЬ ДОСТУПА И ЦЕЛОСТНОСТИ</div>
+</section>
+
+
+<footer class="app-footer">
+    <div class="legal-links">
+        <a id="aeon-license-link" href="../LICENSE" target="_blank" rel="noopener noreferrer">Лицензия проекта</a>
+        <button type="button" onclick="openModal('vault')">Сейф AES-256</button>
+        <a href="#security-center">Центр безопасности</a>
+        <a href="#studio">Студия генерации</a>
+        <button type="button" onclick="openModal('privacy')">Конфиденциальность</button>
+        <button type="button" onclick="openModal('antitheft')">Защита от воровства</button>
+        <button type="button" onclick="openModal('terms')">Условия Использования</button>
+        <button type="button" onclick="openModal('ai')">Декларация ИИ</button>
+        <button type="button" onclick="openModal('copyright')">Авторские Права</button>
+        <button type="button" onclick="openModal('disclaimer')">Отказ от ответственности</button>
+        <button type="button" onclick="openModal('ads')">SEO &amp; No-Ads</button>
+        <button type="button" onclick="openModal('stats')">Service Status</button>
+    </div>
+    <div>AEON CORE SUBSYSTEM © 2026 • ZERO-TRACKING • AES-256-GCM • PBKDF2-SHA512 • LOCAL-INTEGRITY</div>
+</footer>
+
+<button type="button" class="back-to-top" id="back-to-top" aria-label="Вернуться наверх" title="Наверх">↑</button>
+
+<script src="../assets/js/01-core-engine.js"></script>
+
+<script src="../assets/js/02-studio-engine.js"></script>
+
+<script src="../assets/js/03-copyright-data.js"></script>
+
+
+<script src="../assets/js/04-audio-engine.js"></script>
+
+<script src="../assets/js/05-core-renderer.js"></script>
+
+<script src="../assets/js/06-navigation.js"></script>
+
+<script id="aeon-reading-tools" src="../assets/js/07-reading-tools.js"></script>
+
+<script id="aeon-copyright-gate-and-launch" src="../assets/js/08-launch-controller.js"></script>
+
+
+<script id="aeon-core-pinning-and-depth" src="../assets/js/09-core-depth.js"></script>
+
+
+<script id="aeon-local-profile-persistence" src="../assets/js/10-local-profile.js"></script>
+
+<script id="aeon-interface-plus-functions" src="../assets/js/11-interface-plus.js"></script>
+
+
+<script id="aeon-workspace-tab-controller" src="../assets/js/12-workspace-tabs.js"></script>
+<script id="aeon-core-workbench-tools" src="../assets/js/13-workbench-tools.js"></script>
+<script id="aeon-studio-presets-and-archive-tools" src="../assets/js/14-studio-presets.js"></script>
+<script id="aeon-site-policy-accuracy" src="../assets/js/15-site-policy.js"></script>
+
+
+
+
+
+<div class="aeon-command-overlay" id="aeon-command-overlay" hidden>
+    <section class="aeon-command-dialog" role="dialog" aria-modal="true" aria-labelledby="aeon-command-title" aria-describedby="aeon-command-description">
+        <header class="aeon-command-head">
+            <div class="aeon-command-eyebrow"><span>AEON CORE / COMMAND SYSTEM</span><span>LOCAL ACTIONS</span></div>
+            <h2 id="aeon-command-title">Быстрые команды</h2>
+            <p id="aeon-command-description">Переходы, генерация и управление сайтом в одном компактном меню.</p>
+        </header>
+        <div class="aeon-command-search-wrap"><input class="aeon-command-search" id="aeon-command-search" type="search" placeholder="Найти команду или раздел…" autocomplete="off" spellcheck="false" aria-label="Поиск команд"></div>
+        <div class="aeon-command-list" id="aeon-command-list" role="listbox" aria-label="Список команд"></div>
+        <footer class="aeon-command-foot"><span><kbd>↑</kbd><kbd>↓</kbd> выбор <kbd>Enter</kbd> открыть</span><span><kbd>Esc</kbd> закрыть</span></footer>
+    </section>
+</div>
+<input type="file" id="aeon-profile-import-file" accept="application/json,.json" hidden>
+<script id="aeon-profile-transfer-core" src="../assets/js/16-profile-transfer.js"></script>
+<script id="aeon-command-and-profile-tools" src="../assets/js/17-command-tools.js"></script>
+
+
+<script src="../assets/js/18-command-shortcuts.js"></script>
+
+
+<dialog id="aeon-toolbox-dialog" aria-labelledby="aeon-toolbox-title">
+<div class="aeon-toolbox-head">
+<div><div class="aeon-toolbox-kicker">AEON CORE · WORKSPACE</div><h2 id="aeon-toolbox-title">Дополнительные инструменты</h2><div class="aeon-toolbox-sub">Генератор структуры · редактор · личные заметки</div></div>
+<button type="button" class="aeon-toolbox-close" id="aeon-toolbox-close" aria-label="Закрыть">×</button>
+</div>
+<div class="aeon-toolbox-tabs" role="tablist" aria-label="Инструменты">
+<button type="button" class="aeon-toolbox-tab" role="tab" aria-selected="true" data-tool-tab="generator">ГЕНЕРАТОР</button>
+<button type="button" class="aeon-toolbox-tab" role="tab" aria-selected="false" data-tool-tab="editor">РЕДАКТОР</button>
+<button type="button" class="aeon-toolbox-tab" role="tab" aria-selected="false" data-tool-tab="notes">ЗАМЕТКИ</button>
+<button type="button" class="aeon-toolbox-tab" role="tab" aria-selected="false" data-tool-tab="focus">ФОКУС</button>
+<button type="button" class="aeon-toolbox-tab" role="tab" aria-selected="false" data-tool-tab="compare">СРАВНЕНИЕ</button>
+<button type="button" class="aeon-toolbox-tab" role="tab" aria-selected="false" data-tool-tab="checksum">SHA-256</button>
+</div>
+<div class="aeon-toolbox-content">
+<section class="aeon-toolbox-panel" data-tool-panel="generator">
+<div class="aeon-toolbox-grid">
+<div>
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-topic">ТЕМА ИЛИ ИДЕЯ</label><input id="aeon-toolbox-topic" maxlength="240" placeholder="Например: будущее искусственного интеллекта"></div>
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-format">ФОРМАТ СТРУКТУРЫ</label><select id="aeon-toolbox-format"><option value="essay">Эссе</option><option value="research">Исследование</option><option value="project">Проект</option><option value="article">Статья</option><option value="presentation">Презентация</option></select></div>
+<div class="aeon-toolbox-actions">
+<button type="button" class="primary" data-tool-generate="plan">СОЗДАТЬ ПЛАН</button>
+<button type="button" data-tool-generate="theses">СФОРМИРОВАТЬ ТЕЗИСЫ</button>
+<button type="button" data-tool-generate="questions">СОЗДАТЬ ВОПРОСЫ</button>
+<button type="button" id="aeon-toolbox-random">СЛУЧАЙНАЯ ТЕМА</button>
+</div>
+<div class="aeon-toolbox-actions"><button type="button" id="aeon-toolbox-save-output" class="primary">СОХРАНИТЬ РЕЗУЛЬТАТ В ЗАМЕТКИ</button></div>
+</div>
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-result">РЕЗУЛЬТАТ — МОЖНО РЕДАКТИРОВАТЬ</label><textarea id="aeon-toolbox-result" class="aeon-toolbox-output" placeholder="Здесь появится план, тезисы или вопросы."></textarea></div>
+</div>
+<div class="aeon-toolbox-actions"><button type="button" data-tool-copy="result">КОПИРОВАТЬ РЕЗУЛЬТАТ</button><button type="button" data-tool-download="result">СКАЧАТЬ TXT</button></div>
+</section>
+<section class="aeon-toolbox-panel" data-tool-panel="editor" hidden>
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-editor">ТЕКСТ ДЛЯ ОБРАБОТКИ</label><textarea id="aeon-toolbox-editor" style="min-height:310px" placeholder="Вставьте или напишите текст для обработки..."></textarea></div>
+<div class="aeon-toolbox-grid" style="margin-top:12px">
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-find">НАЙТИ В ТЕКСТЕ</label><input id="aeon-toolbox-find" placeholder="Фраза для поиска"></div>
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-replace">ЗАМЕНИТЬ НА</label><input id="aeon-toolbox-replace" placeholder="Новый текст"></div>
+</div>
+<div class="aeon-toolbox-actions"><button type="button" id="aeon-toolbox-replace-all" class="primary">ЗАМЕНИТЬ ВСЁ</button><button type="button" id="aeon-toolbox-frequency">ЧАСТЫЕ СЛОВА</button><button type="button" data-tool-copy="editor" class="primary">КОПИРОВАТЬ</button><button type="button" data-tool-download="editor">СКАЧАТЬ TXT</button></div>
+<div id="aeon-toolbox-frequency-result" class="aeon-toolbox-stats" aria-live="polite"></div>
+<div class="aeon-toolbox-stats" id="aeon-toolbox-stats"><span class="aeon-toolbox-stat">0 слов</span><span class="aeon-toolbox-stat">0 символов</span><span class="aeon-toolbox-stat">0 мин. чтения</span></div>
+<div class="aeon-toolbox-actions">
+<button type="button" data-tool-edit="trim">УБРАТЬ ЛИШНИЕ ПРОБЕЛЫ</button>
+<button type="button" data-tool-edit="paragraphs">НОРМАЛИЗОВАТЬ АБЗАЦЫ</button>
+<button type="button" data-tool-edit="upper">ВЕРХНИЙ РЕГИСТР</button>
+<button type="button" data-tool-edit="lower">нижний регистр</button>
+<button type="button" data-tool-edit="sentence">Обычный регистр</button>
+<button type="button" data-tool-edit="clear" class="danger">ОЧИСТИТЬ</button>
+<button type="button" data-tool-copy="editor" class="primary">КОПИРОВАТЬ</button>
+<button type="button" data-tool-download="editor">СКАЧАТЬ TXT</button>
+</div>
+</section>
+<section class="aeon-toolbox-panel" data-tool-panel="notes" hidden>
+<div class="aeon-toolbox-note-layout">
+<div>
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-note-search">ПОИСК ПО ЗАМЕТКАМ</label><input id="aeon-toolbox-note-search" class="aeon-toolbox-search" placeholder="Название или текст..."></div>
+<div class="aeon-toolbox-actions"><button type="button" id="aeon-toolbox-new-note" class="primary">НОВАЯ ЗАМЕТКА</button><button type="button" id="aeon-toolbox-export-notes">ЭКСПОРТ JSON</button><button type="button" id="aeon-toolbox-import-notes">ИМПОРТ JSON</button><input type="file" id="aeon-toolbox-import-file" accept="application/json,.json" hidden></div>
+<div class="aeon-toolbox-notes-list" id="aeon-toolbox-notes-list"><div class="aeon-toolbox-empty">Заметок пока нет.</div></div>
+</div>
+<div>
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-note-title">НАЗВАНИЕ</label><input id="aeon-toolbox-note-title" maxlength="160" placeholder="Название заметки"></div>
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-note-text">СОДЕРЖАНИЕ</label><textarea id="aeon-toolbox-note-text" style="min-height:260px" placeholder="Ваши мысли, планы и идеи..."></textarea></div>
+<div class="aeon-toolbox-actions"><button type="button" id="aeon-toolbox-save-note" class="primary">СОХРАНИТЬ</button><button type="button" id="aeon-toolbox-delete-note" class="danger">УДАЛИТЬ</button><button type="button" id="aeon-toolbox-copy-note">КОПИРОВАТЬ</button></div>
+</div>
+</div>
+</section>
+<section class="aeon-toolbox-panel" data-tool-panel="focus" hidden>
+<div class="aeon-toolbox-field">
+<label>ФОКУС-СЕССИЯ</label>
+<div id="aeon-toolbox-focus-display" style="font:700 clamp(48px,11vw,92px) var(--f-mono,monospace);letter-spacing:-3px;text-align:center;padding:24px 8px;color:#9df5ff;text-shadow:0 0 26px rgba(0,230,255,.22)" role="timer" aria-live="off">25:00</div>
+<div id="aeon-toolbox-focus-status" style="text-align:center;font:11px var(--f-mono,monospace);letter-spacing:1.5px;opacity:.7">ГОТОВ К РАБОТЕ</div>
+<div style="height:7px;border-radius:10px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:18px"><div id="aeon-toolbox-focus-progress" style="height:100%;width:100%;background:linear-gradient(90deg,#00aebe,#9df5ff);transition:width .25s linear"></div></div>
+</div>
+<div class="aeon-toolbox-actions" style="justify-content:center;margin:18px 0">
+<button type="button" data-focus-minutes="5">5 МИН</button>
+<button type="button" data-focus-minutes="25" class="primary">25 МИН</button>
+<button type="button" data-focus-minutes="50">50 МИН</button>
+</div>
+<div class="aeon-toolbox-actions" style="justify-content:center">
+<button type="button" id="aeon-toolbox-focus-start" class="primary">НАЧАТЬ</button>
+<button type="button" id="aeon-toolbox-focus-reset">СБРОСИТЬ</button>
+</div>
+<p style="font:11px/1.7 var(--f-mono,monospace);opacity:.55;text-align:center;margin-top:16px">Таймер работает в этой вкладке. При закрытии страницы текущая сессия сбрасывается.</p>
+</section>
+<section class="aeon-toolbox-panel" data-tool-panel="compare" hidden>
+<div class="aeon-toolbox-grid">
+<div class="aeon-toolbox-field">
+<label for="aeon-toolbox-compare-a">ВЕРСИЯ A</label>
+<textarea id="aeon-toolbox-compare-a" rows="10" maxlength="100000" placeholder="Вставьте исходный вариант текста"></textarea>
+</div>
+<div class="aeon-toolbox-field">
+<label for="aeon-toolbox-compare-b">ВЕРСИЯ B</label>
+<textarea id="aeon-toolbox-compare-b" rows="10" maxlength="100000" placeholder="Вставьте новый вариант текста"></textarea>
+</div>
+</div>
+<div class="aeon-toolbox-actions">
+<button type="button" class="primary" id="aeon-toolbox-compare-run">СРАВНИТЬ ВЕРСИИ</button>
+<button type="button" id="aeon-toolbox-compare-download">СКАЧАТЬ ОТЧЁТ</button>
+</div>
+<div class="aeon-toolbox-stats" id="aeon-toolbox-compare-result" role="status" aria-live="polite"></div>
+</section>
+<section class="aeon-toolbox-panel" data-tool-panel="checksum" hidden>
+<div class="aeon-toolbox-field">
+<label for="aeon-toolbox-hash-file">ФАЙЛ ДЛЯ ПРОВЕРКИ</label>
+<input type="file" id="aeon-toolbox-hash-file">
+</div>
+<div class="aeon-toolbox-field">
+<label for="aeon-toolbox-hash-expected">ЭТАЛОННЫЙ SHA-256 (НЕОБЯЗАТЕЛЬНО)</label>
+<input type="text" id="aeon-toolbox-hash-expected" maxlength="80" spellcheck="false" autocomplete="off" placeholder="Введите ожидаемый SHA-256">
+</div>
+<div class="aeon-toolbox-actions">
+<button type="button" class="primary" id="aeon-toolbox-hash-run">РАССЧИТАТЬ SHA-256</button>
+<button type="button" id="aeon-toolbox-hash-copy">КОПИРОВАТЬ ХЕШ</button>
+</div>
+<div class="aeon-toolbox-stats" id="aeon-toolbox-hash-result" role="status" aria-live="polite">ОЖИДАЕТ ПРОВЕРКИ</div>
+<p class="aeon-toolbox-label">ФАЙЛ НЕ ОТПРАВЛЯЕТСЯ НА СЕРВЕР · 100 MB MAX</p>
+</section>
+</div>
+<div class="aeon-toolbox-foot"><span>Личные заметки хранятся в браузере на этом устройстве</span><span class="aeon-toolbox-online" id="aeon-toolbox-network">ПРОВЕРКА СЕТИ</span></div>
+</dialog>
+<script id="aeon-toolbox-functions" src="../assets/js/19-toolbox.js"></script>
+<script id="aeon-pwa-registration" src="../assets/js/20-service-worker.js"></script>
+
+
+
+<script id="aeon-language-switcher-v3" src="../assets/js/21-language.js"></script>
+
+<script src="../assets/js/22-text-comparison.js"></script>
+<script src="../assets/js/23-sha256-checker.js"></script>
+</body>
+</html>
