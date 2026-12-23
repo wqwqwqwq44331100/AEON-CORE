@@ -9,7 +9,7 @@ on:
       - "en/**"
       - "assets/**"
       - "sw.js"
-      - "manifest.webmanifest"
+      - "manifest*.webmanifest"
       - "icon.svg"
       - ".github/workflows/static.yml"
   workflow_dispatch:

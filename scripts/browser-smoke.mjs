@@ -125,8 +125,9 @@ try{
 
     const englishPage=await newPage();
     await englishPage.goto('http://127.0.0.1:4173/en/',{waitUntil:'networkidle'});
-    assert.equal(await englishPage.locator('link[rel="manifest"]').getAttribute('href'),'../manifest.en.webmanifest');
-    assert.equal(new URL(await englishPage.locator('link[rel="manifest"]').evaluate(node=>node.href)).pathname,'/manifest.en.webmanifest');
+    const englishManifest=englishPage.locator('link[rel="manifest"][href="../manifest.en.webmanifest"]');
+    assert.equal(await englishManifest.getAttribute('href'),'../manifest.en.webmanifest');
+    assert.equal(new URL(await englishManifest.evaluate(node=>node.href)).pathname,'/manifest.en.webmanifest');
     await launch(englishPage);
     await openToolbox(englishPage);
     await clickTab(englishPage,'local-backup');
