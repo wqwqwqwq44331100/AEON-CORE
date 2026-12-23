@@ -150,6 +150,18 @@ const scanHtml=html=>{
 };
 const htmlRecoveryProbe=scanHtml('<!-- comment ends with bang --!><script>window.probe = true;</script data-probe><div id="after-html-recovery"></div>');
 if(htmlRecoveryProbe.issues.length||htmlRecoveryProbe.scripts.length!==1||!htmlRecoveryProbe.tags.some(tag=>tag.name==='div'&&tag.attributes.id==='after-html-recovery'))errors.push('Browser-compatible HTML comment and raw-text closing-tag parsing is missing.');
+const checkLabels=(file,html,parsed)=>{
+    const labels=[...html.matchAll(/<label\\b([^>]*)>([\\s\\S]*?)<\\/label\\s*>/gi)];
+    const labelable=new Set(['input','select','textarea','button','meter','output','progress']);
+    for(const match of labels){
+        const forMatch=match[1].match(/\\bfor\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i);
+        const targetId=forMatch?(forMatch[1]??forMatch[2]??forMatch[3]):'';
+        const target=targetId&&parsed.tags.some(tag=>tag.attributes.id===targetId&&labelable.has(tag.name));
+        const nested=/<(?:input|select|textarea|button|meter|output|progress)\\b/i.test(match[2]);
+        if(!target&&!nested)errors.push(file+': label is not associated with a labelable form control: '+match[0].slice(0,180));
+    }
+};
+
 const checkReferences=(file,parsed)=>{
     for(const tag of parsed.tags){
         for(const attribute of ['src','href']){
@@ -214,6 +226,7 @@ for(const page of pages){
     if(duplicates.length)errors.push(page+': duplicate IDs: '+duplicates.join(', '));
     checkedIds+=ids.length;
     checkReferences(page,parsed);
+    checkLabels(page,html,parsed);
 }
 
 const gateway=read('index.html');
@@ -263,7 +276,7 @@ for(const phrase of ['СРАВНЕНИЕ','ВЕРСИЯ A','ВЕРСИЯ B','П�
 if(!read('assets/js/22-text-comparison.js').includes("getElementById('aeon-toolbox-compare-run')"))errors.push('Text comparison tool is missing.');
 if(!read('assets/js/23-sha256-checker.js').includes('crypto.subtle.digest'))errors.push('SHA-256 checker is missing.');
 const serviceWorker=read('sw.js');
-if(!serviceWorker.includes("const CACHE_NAME = 'aeon-core-shell-v8'")||!serviceWorker.includes("BASE_PATH + 'en/index.html'")||!serviceWorker.includes("BASE_PATH + 'manifest.en.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'assets/js/24-local-backup.js'"))errors.push('Offline cache must include both languages, manifests, and the current cache version.');
+if(!serviceWorker.includes("const CACHE_NAME = 'aeon-core-shell-v9'")||!serviceWorker.includes("BASE_PATH + 'en/index.html'")||!serviceWorker.includes("BASE_PATH + 'manifest.en.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'assets/js/24-local-backup.js'"))errors.push('Offline cache must include both languages, manifests, and the current cache version.');
 for(const file of cssFiles)if(!serviceWorker.includes("BASE_PATH + 'assets/css/"+file+"'"))errors.push('CSS module is missing from the offline cache: '+file+'.');
 if(serviceWorker.includes('assets/css/site.css'))errors.push('The old monolithic stylesheet remains in the offline cache.');
 if(!read('assets/js/19-toolbox.js').includes("localStorage.setItem(draftKey,editor.value)"))errors.push('Editor draft persistence is missing.');
@@ -272,7 +285,7 @@ if(!read('assets/js/24-local-backup.js').includes('indexedDB.open'))errors.push(
 const backup=read('assets/js/24-local-backup.js');
 if(!backup.includes('const maxSnapshots = 8')||!backup.includes("vault.enc === true")||!backup.includes('SHA-256'))errors.push('Local backup retention, encrypted-vault filtering, or checksum validation is missing.');
 if(!exists('scripts/browser-smoke.mjs'))errors.push('Chromium browser smoke tests are missing.');
-if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v8'"))errors.push('Service worker cache version was not updated.');
+if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v9'"))errors.push('Service worker cache version was not updated.');
 if(!css.includes('.aeon-backup-panel'))errors.push('Local backup manager styles are missing.');
 if(!read('assets/js/25-generation-context.js').includes('window.AEON_BUILD_CONTEXT'))errors.push('Extended generation context is missing.');
 if(!read('assets/js/25-generation-context.js').includes('STAKEHOLDER PERSPECTIVES')||!read('assets/js/25-generation-context.js').includes('EVIDENCE VERIFICATION PLAN'))errors.push('Extended generation sections are missing.');
