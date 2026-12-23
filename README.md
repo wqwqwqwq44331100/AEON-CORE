@@ -4,6 +4,8 @@ AEON CORE is a local-first, browser-based workspace for philosophical idea gener
 
 **Live application:** https://wqwqwqwq44331100.github.io/AEON-CORE/
 
+**Security policy:** [SECURITY.md](SECURITY.md)
+
 The application is a static client-side project. Its generators use templates, seeded procedural logic, Canvas, and browser APIs. It is not a hosted AI model, chatbot, research engine, or fact-checking service.
 
 ## Product areas
