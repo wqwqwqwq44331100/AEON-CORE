@@ -607,7 +607,7 @@
         window.AEON_LANG = language;
         document.documentElement.lang = language;
         document.documentElement.dataset.language = language;
-        document.title = language === 'en' ? 'AEON | UNBREAKABLE CORE' : 'AEON | НЕРАЗРУШИМОЕ ЯДРО';
+        document.title = language === 'en' ? 'AEON CORE | Creative Knowledge Studio' : 'AEON CORE | НЕРАЗРУШИМОЕ ЯДРО';
         const description = language === 'en'
             ? 'AEON CORE — a local creative workspace for ideas, text, visual art, music, and personal archives.'
             : 'AEON CORE — автономная студия смыслов, текста, генеративного искусства и локального архива.';
@@ -631,6 +631,7 @@
         }
         if (typeof window.AEON_REFRESH_LANGUAGE === 'function') window.AEON_REFRESH_LANGUAGE(language);
         window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language,preference}}));
+        document.documentElement.classList.remove('aeon-language-pending');
     };
     const observer = new MutationObserver(records => {
         for (const record of records) {

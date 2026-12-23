@@ -274,6 +274,8 @@ if(!read('assets/css/site.css').includes('.aeon-generation-context'))errors.push
 if(!read('assets/js/21-language.js').includes('FILE IS PROCESSED LOCALLY'))errors.push('English file-processing notice translation is missing.');
 if(!read('assets/js/05-core-renderer.js').includes('INTERNAL ATTRIBUTION')||!read('assets/js/05-core-renderer.js').includes('VISUAL INTERPRETATION •')||!read('assets/js/05-core-renderer.js').includes('READY • ${result.profile.label.toUpperCase()}'))errors.push('English generated Studio output labels are missing.');
 if(!read('en/index.html').includes('AEON CORE is a local-first creative workspace'))errors.push('English page metadata is incomplete.');
+if(!read('en/index.html').includes('aeon-language-visibility-gate')||!read('assets/css/site.css').includes('html.aeon-language-pending body{visibility:hidden!important}'))errors.push('English language rendering gate is missing.');
+if(!read('assets/js/21-language.js').includes("document.documentElement.classList.remove('aeon-language-pending')"))errors.push('English language rendering gate is not released after translation.');
 if(!read('assets/js/26-local-customization.js').includes('aeonCoreActiveWorkspaceTab_v1')||!read('assets/js/26-local-customization.js').includes('aeon_reader_preferences'))errors.push('Portable profile transfer coverage is incomplete.');
 if(!read('assets/js/27-prompt-library.js').includes('const text=english()?item[3]:item[4];'))errors.push('Prompt library language-aware search is missing.');
 const legacyVersion='v7'+'.0';

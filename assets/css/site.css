@@ -3102,3 +3102,5 @@ body[data-aeon-motion="off"] *,body[data-aeon-motion="off"] *::before,body[data-
 body[data-aeon-motion="reduced"] *,body[data-aeon-motion="reduced"] *::before,body[data-aeon-motion="reduced"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 @media(max-width:720px){.aeon-custom-grid,.aeon-prompt-library-results{grid-template-columns:1fr}.aeon-prompt-library-filters{grid-template-columns:1fr}.aeon-custom-actions button{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){body[data-aeon-motion="system"] *,body[data-aeon-motion="system"] *::before,body[data-aeon-motion="system"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.aeon-prompt-card{transition:none}}
+
+html.aeon-language-pending{background:#050507}html.aeon-language-pending body{visibility:hidden!important}

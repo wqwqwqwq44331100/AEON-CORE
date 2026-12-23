@@ -149,6 +149,7 @@ try{
     assert.ok(englishOgDescription&&englishOgDescription.length>40);
     assert.ok(!/[А-Яа-яЁё]/.test(englishDescription+englishOgDescription));
     assert.equal((await englishPage.title()).includes('Creative Knowledge Studio'),true);
+    assert.equal(await englishPage.evaluate(()=>document.documentElement.classList.contains('aeon-language-pending')),false);
     const englishManifest=englishPage.locator('link[rel="manifest"][href="../manifest.en.webmanifest"]');
     assert.equal(await englishManifest.getAttribute('href'),'../manifest.en.webmanifest');
     assert.equal(new URL(await englishManifest.evaluate(node=>node.href)).pathname,'/manifest.en.webmanifest');
