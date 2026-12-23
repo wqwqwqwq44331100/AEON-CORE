@@ -248,6 +248,8 @@ for(const [file,language,startUrl] of [['manifest.webmanifest','ru','./ru/'],['m
 
 const language=read('assets/js/21-language.js');
 if(!language.includes("document.documentElement.lang === 'en' ? 'en' : 'ru'"))errors.push('Separate fixed language pages are missing.');
+if(!language.includes('["Универсальная студия знаний","Universal Knowledge Studio"]'))errors.push('Bilingual Universal Knowledge Studio heading translation is missing.');
+for(const page of pages)if(!read(page).includes('<h2 class="studio-title">Универсальная студия знаний</h2>'))errors.push(page+': Universal Knowledge Studio heading is missing.');
 if(!language.includes("location.assign(basePath + preference + '/')"))errors.push('Language navigation is missing.');
 if(!language.includes("language === 'en' ? '../LICENSE' : '../LICENSE.ru.md'"))errors.push('Language-specific license links are missing.');
 for(const phrase of ['СРАВНЕНИЕ','ВЕРСИЯ A','ВЕРСИЯ B','ПРОВЕРКА ФАЙЛА','SHA-256'])if(!language.includes(phrase))errors.push('Missing translation: '+phrase);
