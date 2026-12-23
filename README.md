@@ -181,7 +181,7 @@ A secure context such as HTTPS or localhost is required for browser features inc
 | `README.md` / `README.ru.md` | English and Russian project documentation |
 | `SECURITY.md` / `SECURITY.ru.md` | English and Russian security policies |
 | `.github/workflows/quality.yml` | Automated structure and syntax checks |
-| `.github/workflows/codeql.yml` | CodeQL static security analysis |
+| GitHub Security / Code scanning | Repository's existing default CodeQL analysis configuration |
 | `.github/workflows/lighthouse.yml` | Lighthouse audits for performance, accessibility, and SEO |
 | `.github/dependabot.yml` | Automated GitHub Actions version updates |
 | `AGENTS.md` | Repository instructions for coding assistants |
@@ -194,7 +194,7 @@ GitHub Pages deploys the static repository content from the `main` branch using 
 The repository uses GitHub Actions to run the following checks:
 
 - JavaScript syntax, web manifest validity, unique HTML IDs, and local asset references.
-- CodeQL static analysis for JavaScript security issues.
+- GitHub's existing default CodeQL configuration scans supported source code for security issues. An additional advanced workflow is not used because GitHub's default CodeQL setup is already enabled.
 - Lighthouse audits of performance, accessibility, best practices, and SEO on the published site.
 - Dependabot checks for GitHub Actions updates and opens pull requests when newer versions are available.
 
