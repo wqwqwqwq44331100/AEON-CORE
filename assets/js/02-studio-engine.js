@@ -561,24 +561,25 @@
         const tone = document.getElementById('studio-tone')?.value || 'meditative';
         const length = document.getElementById('studio-length')?.value || 'medium';
         if (!topic) {
-            showToast('Введите тему для генерации');
+            showToast(window.AEON_LANG === 'en' ? 'Enter a topic to generate content' : 'Введите тему для генерации');
             topicInput?.focus();
             return;
         }
         const result = composeText(topic, tone, length, q.id);
         Object.assign(q, result);
         q.subjectWord = topic;
-        q.domain = ({meditative:'ФИЛОСОФИЯ СОЗЕРЦАНИЯ',dialectical:'ДИАЛЕКТИКА ПРОТИВОПОЛОЖНОСТЕЙ',existential:'ЭКЗИСТЕНЦИАЛЬНЫЙ АНАЛИЗ',analytical:'СИСТЕМНЫЙ АНАЛИЗ',poetic:'ПОЭТИЧЕСКАЯ ОНТОЛОГИЯ'})[tone];
+        const english = window.AEON_LANG === 'en';
+        q.domain = (english ? {meditative:'CONTEMPLATIVE PHILOSOPHY',dialectical:'DIALECTICS OF OPPOSITES',existential:'EXISTENTIAL ANALYSIS',analytical:'SYSTEMS ANALYSIS',poetic:'POETIC ONTOLOGY'} : {meditative:'ФИЛОСОФИЯ СОЗЕРЦАНИЯ',dialectical:'ДИАЛЕКТИКА ПРОТИВОПОЛОЖНОСТЕЙ',existential:'ЭКЗИСТЕНЦИАЛЬНЫЙ АНАЛИЗ',analytical:'СИСТЕМНЫЙ АНАЛИЗ',poetic:'ПОЭТИЧЕСКАЯ ОНТОЛОГИЯ'})[tone];
         q.author = `AEON STUDIO • ${({meditative:'CONTEMPLATION',dialectical:'DIALECTICS',existential:'EXISTENCE',analytical:'ANALYSIS',poetic:'POETICS'})[tone]}`;
         q.philosophyContext = getPhilosophyContext(q.domain, topic, `${q.id}|${studio.variation}`);
-        q.archetype = ({orbital:'Орбитальная структура',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[document.getElementById('studio-art-style')?.value || 'orbital'];
+        q.archetype = (english ? {orbital:'Orbital structure',fractal:'Fractal structure',architecture:'Cyber architecture',organic:'Organic form',neural:'Neural network'} : {orbital:'Орбитальная структура',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[document.getElementById('studio-art-style')?.value || 'orbital'];
         q.sig = computeSig(`${q.id}|${q.text}|${q.author}`);
         studio.current = { topic, tone, length, artStyle: document.getElementById('studio-art-style')?.value || 'orbital' };
         studio.active = true;
         const title = document.querySelector('.quote-content');
         const author = document.querySelector('.quote-author');
         if (title) title.textContent = `«${q.text}»`;
-        if (author) author.textContent = `${q.author} • Школа: ${q.domain}`;
+        if (author) author.textContent = `${q.author} • ${english ? 'School' : 'Школа'}: ${q.domain}`;
         const exp = document.querySelector('.quote-explanation');
         if (exp) {
             const ps = exp.querySelectorAll('p');
@@ -595,7 +596,7 @@
         if (domain) domain.textContent = q.domain;
         const hud = document.querySelector('.visual-hud span:first-child');
         const sigHud = document.querySelector('.visual-hud span:last-child');
-        if (hud) hud.textContent = `АРХЕТИП: ${q.archetype}`;
+        if (hud) hud.textContent = `${english ? 'ARCHETYPE' : 'АРХЕТИП'}: ${q.archetype}`;
         if (sigHud) sigHud.textContent = `SIG: ${q.sig.slice(0, 10)}`;
         const philosophyPanel = document.getElementById('philosophy-context');
         if (philosophyPanel) philosophyPanel.innerHTML = renderPhilosophyContext(q);
@@ -608,9 +609,9 @@
         const output = document.getElementById('studio-output');
         if (output) output.value = `«${q.text}»\n\n${q.explanation}\n\n${q.dialectic}\n\n${q.phenomenology}\n\n${q.corollary}\n\n${q.axiom}\n${q.manifest}\n\n${philosophyContextPlainText(q)}\n\n— ${q.author}\nID: ${q.id}\nSIG: ${q.sig}`;
         const status = document.getElementById('studio-output-status');
-        if (status) status.textContent = `ГОТОВО • ${q.text.length} СИМВОЛОВ`;
+        if (status) status.textContent = english ? `READY • ${q.text.length} CHARACTERS` : `ГОТОВО • ${q.text.length} СИМВОЛОВ`;
         const save = document.querySelector('.btn-save');
-        if (save) save.textContent = db.some(x => x.id === q.id) ? '★ В СЕЙФЕ' : '☆ СОХРАНИТЬ';
+        if (save) save.textContent = db.some(x => x.id === q.id) ? (english ? '★ IN VAULT' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : '☆ СОХРАНИТЬ');
         updateSecurityDashboard();
     };
 
@@ -640,11 +641,11 @@
 
     const downloadStudioImage = () => {
         const canvas = document.getElementById('main-art-canvas');
-        if (!canvas || !currentBlock) return showToast('Сначала создайте изображение');
+        if (!canvas || !currentBlock) return showToast(window.AEON_LANG === 'en' ? 'Generate an image first' : 'Сначала создайте изображение');
         canvas.toBlob(blob => {
-            if (!blob) return showToast('Не удалось подготовить PNG');
+            if (!blob) return showToast(window.AEON_LANG === 'en' ? 'Could not prepare the PNG image' : 'Не удалось подготовить PNG');
             downloadBlob(blob, `AEON_STUDIO_${currentBlock.id}.png`);
-            showToast('Процедурное изображение сохранено в PNG');
+            showToast(window.AEON_LANG === 'en' ? 'Procedural image saved as PNG' : 'Процедурное изображение сохранено в PNG');
         }, 'image/png');
     };
 
@@ -660,11 +661,12 @@
         } catch (e) {}
         const subtle = Boolean(window.crypto && window.crypto.subtle);
         const secure = Boolean(window.isSecureContext);
+        const english = window.AEON_LANG === 'en';
         const rows = [
-            ['WEB CRYPTO', subtle ? 'ДОСТУПЕН' : 'НЕДОСТУПЕН', subtle],
-            ['SECURE CONTEXT', secure ? 'HTTPS / SECURE' : 'НЕ ПОДТВЕРЖДЁН', secure],
-            ['LOCAL STORAGE', storage ? 'ДОСТУПЕН' : 'ОГРАНИЧЕН', storage],
-            ['VAULT', isVaultLocked ? 'ЗАБЛОКИРОВАН' : vaultPassphrase ? 'МАСТЕР-ПАРОЛЬ АКТИВЕН' : 'БЕЗ МАСТЕР-ПАРОЛЯ', Boolean(vaultPassphrase) || isVaultLocked]
+            ['WEB CRYPTO', subtle ? (english ? 'AVAILABLE' : 'ДОСТУПЕН') : (english ? 'UNAVAILABLE' : 'НЕДОСТУПЕН'), subtle],
+            ['SECURE CONTEXT', secure ? 'HTTPS / SECURE' : (english ? 'NOT CONFIRMED' : 'НЕ ПОДТВЕРЖДЁН'), secure],
+            ['LOCAL STORAGE', storage ? (english ? 'AVAILABLE' : 'ДОСТУПЕН') : (english ? 'RESTRICTED' : 'ОГРАНИЧЕН'), storage],
+            ['VAULT', isVaultLocked ? (english ? 'LOCKED' : 'ЗАБЛОКИРОВАН') : vaultPassphrase ? (english ? 'MASTER PASSWORD ACTIVE' : 'МАСТЕР-ПАРОЛЬ АКТИВЕН') : (english ? 'NO MASTER PASSWORD' : 'БЕЗ МАСТЕР-ПАРОЛЯ'), Boolean(vaultPassphrase) || isVaultLocked]
         ];
         grid.innerHTML = rows.map(([label, value, ok]) => `<div class="security-status-item"><span>${label}</span><strong class="${ok ? 'ok' : 'warn'}">${value}</strong></div>`).join('');
     };
@@ -675,7 +677,7 @@
         const password = input?.value || '';
         const classes = [/[a-z]/.test(password), /[A-Z]/.test(password), /\d/.test(password), /[^A-Za-z0-9]/.test(password)].filter(Boolean).length;
         if (password.length < 12 || classes < 3) {
-            showToast('Используйте не менее 12 символов и минимум 3 типа: строчные, заглавные, цифры, специальные знаки');
+            showToast(window.AEON_LANG === 'en' ? 'Use at least 12 characters and 3 character groups: lowercase, uppercase, digits, or symbols' : 'Используйте не менее 12 символов и минимум 3 типа: строчные, заглавные, цифры, специальные знаки');
             input?.focus();
             return;
         }
@@ -807,7 +809,7 @@
         studio.current = null;
         studio.variation = 0;
         document.getElementById('studio-output').value = '';
-        document.getElementById('studio-output-status').textContent = 'БАЗОВЫЙ РЕЖИМ';
+        document.getElementById('studio-output-status').textContent = window.AEON_LANG === 'en' ? 'DEFAULT MODE' : 'БАЗОВЫЙ РЕЖИМ';
         window.generateNew();
         setTimeout(() => {
             if (currentBlock) {
@@ -829,8 +831,8 @@
     });
     document.getElementById('studio-copy')?.addEventListener('click', () => {
         const value = document.getElementById('studio-output')?.value || '';
-        if (!value) return showToast('Сначала создайте текст');
-        copyText(value, 'Текст студии скопирован');
+        if (!value) return showToast(window.AEON_LANG === 'en' ? 'Generate text first' : 'Сначала создайте текст');
+        copyText(value, window.AEON_LANG === 'en' ? 'Studio text copied' : 'Текст студии скопирован');
     });
     document.getElementById('studio-download-art')?.addEventListener('click', downloadStudioImage);
     document.getElementById('studio-save-block')?.addEventListener('click', () => {
@@ -844,7 +846,7 @@
     });
     document.getElementById('security-refresh')?.addEventListener('click', () => {
         updateSecurityDashboard();
-        showToast('Проверка локальной конфигурации обновлена');
+        showToast(window.AEON_LANG === 'en' ? 'Local configuration check refreshed' : 'Проверка локальной конфигурации обновлена');
     });
 
     const headerActions = document.querySelector('.header-actions');
@@ -894,7 +896,7 @@
             if (currentBlock) {
                 drawAdvancedArt(document.getElementById('studio-preview-canvas'), currentBlock, true);
                 const status = document.getElementById('studio-output-status');
-                if (status) status.textContent = 'БАЗОВЫЙ ДВИЖОК ГОТОВ';
+                if (status) status.textContent = window.AEON_LANG === 'en' ? 'BASE ENGINE READY' : 'БАЗОВЫЙ ДВИЖОК ГОТОВ';
             }
         }, 120);
     });
