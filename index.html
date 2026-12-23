@@ -4572,6 +4572,101 @@ const philosophyContextPlainText = q => {
 };
 
 const buildData = (id) => {
+    if (window.AEON_LANG === 'en') {
+        setSeed(id);
+        const dark = rInt(0,100) > 15;
+        const hue = rInt(0,360);
+        const bg = 'hsl(' + hue + ', ' + rInt(12,26) + '%, ' + (dark ? rInt(3,7) : rInt(92,97)) + '%)';
+        const tx = dark ? 'hsl(' + hue + ', 14%, 95%)' : 'hsl(' + hue + ', 22%, 10%)';
+        const txInv = dark ? '#050507' : '#ffffff';
+        const acHue = (hue + rInt(135,225)) % 360;
+        const ac = 'hsl(' + acHue + ', ' + rInt(82,98) + '%, ' + (dark ? rInt(60,76) : rInt(38,52)) + '%)';
+        const acHover = 'hsl(' + acHue + ', ' + rInt(85,100) + '%, ' + (dark ? rInt(70,86) : rInt(28,42)) + '%)';
+        const topics = [
+            {w:'Truth',domain:'Epistemology',motif:'mandala'},
+            {w:'Freedom',domain:'Existentialism',motif:'lemniscate'},
+            {w:'Reality',domain:'Ontology',motif:'hypercube'},
+            {w:'Awareness',domain:'Phenomenology',motif:'mandala'},
+            {w:'Life',domain:'Philosophy of life',motif:'lemniscate'},
+            {w:'Entropy',domain:'Complexity and chaos',motif:'prism'},
+            {w:'Memory',domain:'Temporality',motif:'astrolabe'},
+            {w:'Illusion',domain:'Cognitive philosophy',motif:'prism'},
+            {w:'Infinity',domain:'Cosmology',motif:'lemniscate'},
+            {w:'Matter',domain:'Philosophy of nature',motif:'hypercube'},
+            {w:'Harmony',domain:'Aesthetics',motif:'mandala'},
+            {w:'Identity',domain:'Personal identity',motif:'neural'},
+            {w:'Time',domain:'Philosophy of time',motif:'astrolabe'},
+            {w:'Choice',domain:'Ethics',motif:'triangle'},
+            {w:'Knowledge',domain:'Epistemology',motif:'prism'},
+            {w:'Change',domain:'Metaphysics',motif:'lemniscate'}
+        ];
+        const subject = rArr(topics);
+        const archetypesEn = [
+            {name:'SACRED GEOMETRY',desc:'Concentric resonant orbits and polygonal projections create a balanced order around a central point of meaning.'},
+            {name:'DIGITAL MONOLITH',desc:'Vertical and horizontal layers represent structural memory and stable principles within a changing environment.'},
+            {name:'QUANTUM INTERFERENCE',desc:'Overlapping wave fronts suggest how opposing impulses can create a new pattern of perception.'},
+            {name:'FRACTAL ORBITS',desc:'Self-similar spiral paths show how a small part can echo the structure of a larger whole.'},
+            {name:'BRUTALIST MATRIX',desc:'A monumental coordinate grid with strong diagonal divisions emphasizes structure and removes decorative noise.'},
+            {name:'NEURAL CONSTELLATION',desc:'A network of connected nodes visualizes the emergence of relationships between distant ideas.'},
+            {name:'HORIZON OF THE VOID',desc:'An abstract light above an infinite plane dissolves familiar measures of distance and time.'},
+            {name:'PRISM OF ENTROPY',desc:'Crystalline facets split a single beam of perception into independent perspectives.'}
+        ];
+        const archIdx = rInt(0,archetypesEn.length - 1);
+        const archetype = archetypesEn[archIdx];
+        const openings = [
+            'The question of ' + subject.w.toLowerCase() + ' begins where familiar assumptions meet the limits of experience.',
+            'To understand ' + subject.w.toLowerCase() + ', we must examine the conditions that shape what can be known and chosen.',
+            subject.w + ' is not merely an abstract concept; it influences how people interpret events and make decisions.',
+            'A careful study of ' + subject.w.toLowerCase() + ' reveals the relationship between personal experience and wider systems.'
+        ];
+        const tensions = [
+            'A stable explanation can provide clarity, yet it may overlook the changing context in which the idea is used.',
+            'The desire for certainty can conflict with the need to remain open to evidence and alternative perspectives.',
+            'Individual choices take place within conditions that both enable action and place limits on it.',
+            'A model can reveal patterns while still leaving important parts of the subject unexplained.'
+        ];
+        const turns = [
+            'A more useful approach makes its assumptions explicit and tests them against a different explanation.',
+            'Understanding improves when observation, interpretation, and judgment are kept separate.',
+            'The next step is to compare the available evidence and identify what remains uncertain.',
+            'A responsible conclusion recognizes both the value of the idea and the limits of its application.'
+        ];
+        const endings = [
+            'Meaning becomes clearer when reflection is connected with concrete experience.',
+            'The strongest conclusion remains open to revision when better evidence becomes available.',
+            'A thoughtful decision joins freedom of action with responsibility for its consequences.',
+            'The question remains productive because it invites further investigation rather than a final slogan.'
+        ];
+        const text = rArr(openings) + ' ' + rArr(tensions) + ' ' + rArr(turns) + ' ' + rArr(endings);
+        const explanation = 'This block explores ' + subject.w.toLowerCase() + ' through ' + subject.domain.toLowerCase() + '. It connects key assumptions, competing interpretations, and the practical limits of the conclusion.';
+        const dialectic = 'Thesis: a clear framework helps organize experience. Antithesis: every framework leaves out details and depends on assumptions. Synthesis: use a framework while testing its limits against evidence and alternative views.';
+        const phenomenology = 'Phenomenological focus: how ' + subject.w.toLowerCase() + ' is experienced in everyday life, which expectations shape attention, and which details may be missed by automatic judgment.';
+        const corollary = 'Practical implication: state the assumption behind your decision, test it against another explanation, and consider the consequences before acting.';
+        const axiom = 'CORE AXIOM: distinguish observation, interpretation, and choice.';
+        const manifest = 'MANIFESTO: investigate deeply, make claims carefully, and act consciously.';
+        const author = 'AEON CORE • ' + rArr(['THE OBSERVER','THE ARCHITECT','THE THINKER','THE WITNESS','THE EXPLORER','THE SYNTHESIST']);
+        const imgMix = 'hsl(' + rInt(0,360) + ', ' + rInt(55,95) + '%, ' + rInt(32,65) + '%)';
+        const entropy = (12 + rand() * 86).toFixed(3);
+        const sig = computeSig(id + '|' + text + '|' + author);
+        const philosophyContext = {
+            name:subject.domain,
+            angle:'A conceptual view of ' + subject.w.toLowerCase() + ' through the lens of ' + subject.domain.toLowerCase() + '.',
+            core:'The subject is best understood by defining its central terms, examining the assumptions behind them, and distinguishing evidence from interpretation.',
+            tension:'The central tension lies between the desire for a stable explanation and the changing conditions in which people experience and apply the idea.',
+            example:'A person may interpret the same situation differently as their information, goals, and circumstances change. The example shows why context matters when drawing conclusions.',
+            visual:'The visual structure represents relationships among concepts. Repeated forms suggest patterns, intersections suggest interaction, and open space marks what remains uncertain.',
+            question:'Which assumption would you need to test before accepting the main conclusion?',
+            limit:'A conceptual model is an aid to thought, not a complete description of every person or situation.'
+        };
+        return {
+            id,hue,bg,tx,txInv,ac,acHover,mix:rArr(blnd),imgMix,
+            text,explanation,dialectic,phenomenology,corollary,axiom,manifest,
+            author,archIdx,archetype:archetype.name,archetypeDesc:archetype.desc,
+            subjectWord:subject.w,domain:subject.domain,motif:subject.motif,
+            philosophyContext,dark,entropy,sig,
+            link:'URI-' + id.length + 'CH-' + id.slice(0,4).toUpperCase()
+        };
+    }
     setSeed(id);
     const dark = rInt(0, 100) > 15;
     const hue = rInt(0, 360);
@@ -5305,6 +5400,32 @@ const visualMotifInsights = {
 };
 
 const buildVisualCaption = q => {
+    if (window.AEON_LANG === 'en') {
+        const insights = {
+            mandala:{label:'Radial symmetry',form:'The central form gathers repeating elements around itself. Balance emerges from the relationship between the core, rhythm, and surrounding layers.',meaning:'The mandala connects separate fragments into a whole and shows how order can emerge from many independent parts.'},
+            neural:{label:'Network of relationships',form:'Nodes, lines, and intersections form a map of influence. The connection between elements matters more than any single node.',meaning:'A neural structure presents the subject as an interaction of signals, memory, experience, and decision points.'},
+            prism:{label:'Refraction of perspective',form:'Facets and intersecting contours divide one stream into several directions. Each angle reveals a different layer of observation.',meaning:'The prism represents multiple interpretations and the possibility of viewing a complex subject through different frames.'},
+            singularity:{label:'Center of attraction',form:'The composition draws attention toward a dense core, while the surrounding space emphasizes scale, distance, and the edge of visibility.',meaning:'A singularity marks the limits of familiar measurements and a point where the initial subject reaches a high concentration.'},
+            astrolabe:{label:'Coordinates of time',form:'Rings, arcs, and meridians create a reference system. Intersecting paths connect different intervals in one map.',meaning:'The astrolabe presents knowledge as navigation: an observer locates an idea in relation to time, experience, and direction.'},
+            lemniscate:{label:'Cycle and continuity',form:'Crossing paths create continuous movement between two poles without fixing a final endpoint.',meaning:'The lemniscate represents the mutual transformation of opposites and the renewal of meaning.'},
+            hypercube:{label:'Multidimensional projection',form:'Overlapping planes and geometric frames reveal several structural levels at the same time.',meaning:'The hypercube symbolizes the complexity of perception: one idea changes shape when viewed from another coordinate system.'},
+            triangle:{label:'Triad of balance',form:'Three anchor points create a stable system in which each vertex depends on the other two.',meaning:'The triangular structure expresses the relationship between thesis, contradiction, and synthesis.'}
+        };
+        const insight = insights[q.motif] || insights.mandala;
+        const subject = escapeHtml(q.subjectWord);
+        const domain = escapeHtml(q.domain);
+        const archetype = escapeHtml(q.archetype);
+        const description = escapeHtml(q.archetypeDesc);
+        const quote = escapeHtml(q.text.length > 190 ? q.text.slice(0,187).trim() + '…' : q.text);
+        return '<span class="visual-caption-tag">COMPOSITION KEY • ' + domain + ' • ' + archetype + '</span>' +
+            '<p>' + description + '</p>' +
+            '<div class="visual-context-grid">' +
+            '<div class="visual-context-item"><span>Compositional principle</span><p><strong>' + insight.label + '.</strong> ' + insight.form + '</p></div>' +
+            '<div class="visual-context-item"><span>Symbolic layer</span><p>' + insight.meaning + '</p></div>' +
+            '<div class="visual-context-item"><span>Topical connection</span><p>The image interprets “' + subject + '” within the field of “' + domain + '”. Geometry turns an abstract subject into a system of visual relationships, accents, and directions.</p></div>' +
+            '<div class="visual-context-item"><span>How to read the image</span><p>Begin with the central form, then follow repetitions, breaks, and lines connecting separate parts. This reveals the movement from the initial idea toward its internal tensions.</p></div>' +
+            '</div><div class="visual-context-quote">“' + quote + '”</div>';
+    }
     const insight = visualMotifInsights[q.motif] || visualMotifInsights.mandala;
     const subject = escapeHtml(q.subjectWord);
     const domain = escapeHtml(q.domain);
@@ -5580,6 +5701,7 @@ const initIntegrityGuard = () => {
 };
 
 window.addEventListener('hashchange', draw);
+window.addEventListener('aeon:languagechange', () => { if (location.hash) draw(); });
 window.addEventListener('DOMContentLoaded', async () => {
     initIntegrityGuard();
     await loadInitialVault();
