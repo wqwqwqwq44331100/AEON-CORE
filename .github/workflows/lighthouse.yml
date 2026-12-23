@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: lighthouse-pages
+  group: lighthouse-${{ github.event.workflow_run.head_sha || github.sha }}
   cancel-in-progress: true
 
 jobs:
