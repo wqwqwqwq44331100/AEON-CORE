@@ -150,6 +150,9 @@ try{
     assert.equal(await englishPage.evaluate(()=>window.AEON_LANG),'en');
     assert.equal(await englishPage.locator('#aeon-language-switcher').getAttribute('aria-label'),'Site language');
     assert.equal(await englishPage.locator('#aeon-generation-context-title').textContent(),'EXTENDED GENERATION CONTEXT');
+    await englishPage.locator('.site-nav-links [data-section-link="studio"]').click();
+    await englishPage.locator('#studio').waitFor({state:'visible'});
+    assert.equal((await englishPage.locator('#studio .studio-lead').textContent()).trim(),'Create articles, essays, learning materials, practical guides, and reports across 23 subject areas. Set the audience, purpose, format, and context; text and procedural visuals are generated locally in your browser.');
     await englishPage.locator('#aeon-generation-context > summary').click();
     assert.equal(await englishPage.locator('#aeon-generation-context').evaluate(node=>node.open),true);
     assert.equal((await englishPage.locator('#studio .studio-title').textContent()).trim(),'Universal Knowledge Studio');

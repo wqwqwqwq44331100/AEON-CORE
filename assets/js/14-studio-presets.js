@@ -2,7 +2,14 @@
 (() => {
     const topic = document.getElementById('studio-topic');
     const studioLead = document.querySelector('#studio .studio-lead');
-    if (studioLead) studioLead.textContent = 'Создавайте статьи, эссе, учебные материалы, практические руководства и доклады по 23 тематическим направлениям. Настройте аудиторию, цель, формат и контекст; текст и процедурное изображение формируются локальным движком в браузере.';
+    const updateStudioLead = () => {
+        if (!studioLead) return;
+        studioLead.textContent = window.AEON_LANG === 'en' || document.documentElement.lang === 'en'
+            ? 'Create articles, essays, learning materials, practical guides, and reports across 23 subject areas. Set the audience, purpose, format, and context; text and procedural visuals are generated locally in your browser.'
+            : 'Создавайте статьи, эссе, учебные материалы, практические руководства и доклады по 23 тематическим направлениям. Настройте аудиторию, цель, формат и контекст; текст и процедурное изображение формируются локальным движком в браузере.';
+    };
+    updateStudioLead();
+    window.addEventListener('aeon:languagechange', updateStudioLead);
     const controls = document.querySelector('.studio-controls');
     if (topic && controls && !document.getElementById('aeon-quick-prompts')) {
         const details = document.createElement('details');
