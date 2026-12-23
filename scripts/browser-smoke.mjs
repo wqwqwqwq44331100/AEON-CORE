@@ -165,7 +165,7 @@ try{
     await englishPage.locator('#aeon-generation-context-select').selectOption('ethics');
     await englishPage.locator('#aeon-generation-audience').selectOption('research');
     await englishPage.locator('#aeon-generation-genre').selectOption('research');
-    await englishPage.locator('#aeon-generation-depth-range').fill('5');
+    await englishPage.locator('#aeon-generation-depth-range').evaluate(element=>{element.value='5';element.dispatchEvent(new Event('input',{bubbles:true}));});
     await englishPage.locator('#aeon-generation-action').check();
     const contextPreferences=await englishPage.evaluate(()=>JSON.parse(localStorage.getItem('aeon_core_generation_options_v1')||'null'));
     assert.ok(contextPreferences&&contextPreferences.context==='ethics'&&contextPreferences.audience==='research'&&contextPreferences.genre==='research'&&contextPreferences.depth===5&&contextPreferences.action===true);
