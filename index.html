@@ -8869,6 +8869,7 @@ if (typeof legalData !== 'undefined') {
 <button type="button" class="aeon-toolbox-tab" role="tab" aria-selected="true" data-tool-tab="generator">ГЕНЕРАТОР</button>
 <button type="button" class="aeon-toolbox-tab" role="tab" aria-selected="false" data-tool-tab="editor">РЕДАКТОР</button>
 <button type="button" class="aeon-toolbox-tab" role="tab" aria-selected="false" data-tool-tab="notes">ЗАМЕТКИ</button>
+<button type="button" class="aeon-toolbox-tab" role="tab" aria-selected="false" data-tool-tab="focus">ФОКУС</button>
 </div>
 <div class="aeon-toolbox-content">
 <section class="aeon-toolbox-panel" data-tool-panel="generator">
@@ -8890,6 +8891,12 @@ if (typeof legalData !== 'undefined') {
 </section>
 <section class="aeon-toolbox-panel" data-tool-panel="editor" hidden>
 <div class="aeon-toolbox-field"><label for="aeon-toolbox-editor">ТЕКСТ ДЛЯ ОБРАБОТКИ</label><textarea id="aeon-toolbox-editor" style="min-height:310px" placeholder="Вставьте или напишите текст для обработки..."></textarea></div>
+<div class="aeon-toolbox-grid" style="margin-top:12px">
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-find">НАЙТИ В ТЕКСТЕ</label><input id="aeon-toolbox-find" placeholder="Фраза для поиска"></div>
+<div class="aeon-toolbox-field"><label for="aeon-toolbox-replace">ЗАМЕНИТЬ НА</label><input id="aeon-toolbox-replace" placeholder="Новый текст"></div>
+</div>
+<div class="aeon-toolbox-actions"><button type="button" id="aeon-toolbox-replace-all" class="primary">ЗАМЕНИТЬ ВСЁ</button><button type="button" id="aeon-toolbox-frequency">ЧАСТЫЕ СЛОВА</button><button type="button" data-tool-copy="editor" class="primary">КОПИРОВАТЬ</button><button type="button" data-tool-download="editor">СКАЧАТЬ TXT</button></div>
+<div id="aeon-toolbox-frequency-result" class="aeon-toolbox-stats" aria-live="polite"></div>
 <div class="aeon-toolbox-stats" id="aeon-toolbox-stats"><span class="aeon-toolbox-stat">0 слов</span><span class="aeon-toolbox-stat">0 символов</span><span class="aeon-toolbox-stat">0 мин. чтения</span></div>
 <div class="aeon-toolbox-actions">
 <button type="button" data-tool-edit="trim">УБРАТЬ ЛИШНИЕ ПРОБЕЛЫ</button>
@@ -8915,6 +8922,24 @@ if (typeof legalData !== 'undefined') {
 <div class="aeon-toolbox-actions"><button type="button" id="aeon-toolbox-save-note" class="primary">СОХРАНИТЬ</button><button type="button" id="aeon-toolbox-delete-note" class="danger">УДАЛИТЬ</button><button type="button" id="aeon-toolbox-copy-note">КОПИРОВАТЬ</button></div>
 </div>
 </div>
+</section>
+<section class="aeon-toolbox-panel" data-tool-panel="focus" hidden>
+<div class="aeon-toolbox-field">
+<label>ФОКУС-СЕССИЯ</label>
+<div id="aeon-toolbox-focus-display" style="font:700 clamp(48px,11vw,92px) var(--f-mono,monospace);letter-spacing:-3px;text-align:center;padding:24px 8px;color:#9df5ff;text-shadow:0 0 26px rgba(0,230,255,.22)" role="timer" aria-live="off">25:00</div>
+<div id="aeon-toolbox-focus-status" style="text-align:center;font:11px var(--f-mono,monospace);letter-spacing:1.5px;opacity:.7">ГОТОВ К РАБОТЕ</div>
+<div style="height:7px;border-radius:10px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:18px"><div id="aeon-toolbox-focus-progress" style="height:100%;width:100%;background:linear-gradient(90deg,#00aebe,#9df5ff);transition:width .25s linear"></div></div>
+</div>
+<div class="aeon-toolbox-actions" style="justify-content:center;margin:18px 0">
+<button type="button" data-focus-minutes="5">5 МИН</button>
+<button type="button" data-focus-minutes="25" class="primary">25 МИН</button>
+<button type="button" data-focus-minutes="50">50 МИН</button>
+</div>
+<div class="aeon-toolbox-actions" style="justify-content:center">
+<button type="button" id="aeon-toolbox-focus-start" class="primary">НАЧАТЬ</button>
+<button type="button" id="aeon-toolbox-focus-reset">СБРОСИТЬ</button>
+</div>
+<p style="font:11px/1.7 var(--f-mono,monospace);opacity:.55;text-align:center;margin-top:16px">Таймер работает в этой вкладке. При закрытии страницы текущая сессия сбрасывается.</p>
 </section>
 </div>
 <div class="aeon-toolbox-foot"><span>Личные заметки хранятся в браузере на этом устройстве</span><span class="aeon-toolbox-online" id="aeon-toolbox-network">ПРОВЕРКА СЕТИ</span></div>
@@ -8942,9 +8967,17 @@ if (typeof legalData !== 'undefined') {
     const noteSearch = $('#aeon-toolbox-note-search');
     const network = $('#aeon-toolbox-network');
     const storageKey = 'aeon_core_tool_notes_v1';
+    const draftKey = 'aeon_core_editor_draft_v1';
+    let focusRemaining = 1500;
+    let focusTotal = 1500;
+    let focusEndsAt = 0;
+    let focusInterval = null;
+    let focusRunning = false;
+
     let activeNote = null;
     let notes = readNotes();
     const notify = message => {
+        message = typeof window.AEON_TRANSLATE === 'function' ? window.AEON_TRANSLATE(message) : message;
         if (typeof window.showToast === 'function') window.showToast(message);
         else {
             network.textContent = message;
@@ -9099,6 +9132,37 @@ if (typeof legalData !== 'undefined') {
             notify(copied ? 'Текст скопирован' : 'Не удалось скопировать текст');
         }
     };
+    const formatFocusTime = seconds => {
+        const minutes = Math.floor(seconds / 60);
+        const rest = seconds % 60;
+        return String(minutes).padStart(2,'0') + ':' + String(rest).padStart(2,'0');
+    };
+    const updateFocusDisplay = () => {
+        $('#aeon-toolbox-focus-display').textContent = formatFocusTime(focusRemaining);
+        $('#aeon-toolbox-focus-progress').style.width = (focusTotal ? Math.max(0,focusRemaining / focusTotal * 100) : 0) + '%';
+        $('#aeon-toolbox-focus-start').textContent = focusRunning ? (english() ? 'PAUSE' : 'ПАУЗА') : (focusRemaining < focusTotal ? (english() ? 'RESUME' : 'ПРОДОЛЖИТЬ') : (english() ? 'START' : 'НАЧАТЬ'));
+        $('#aeon-toolbox-focus-status').textContent = focusRemaining === 0
+            ? (english() ? 'SESSION COMPLETE' : 'СЕССИЯ ЗАВЕРШЕНА')
+            : focusRunning ? (english() ? 'FOCUS IN PROGRESS' : 'ФОКУС-СЕССИЯ ИДЁТ') : (english() ? 'READY TO FOCUS' : 'ГОТОВ К РАБОТЕ');
+    };
+    const pauseFocus = () => {
+        if (focusInterval) clearInterval(focusInterval);
+        focusInterval = null;
+        focusRunning = false;
+        focusRemaining = Math.max(0,Math.ceil((focusEndsAt - Date.now()) / 1000));
+        updateFocusDisplay();
+    };
+    const tickFocus = () => {
+        focusRemaining = Math.max(0,Math.ceil((focusEndsAt - Date.now()) / 1000));
+        if (focusRemaining <= 0) {
+            pauseFocus();
+            focusRemaining = 0;
+            updateFocusDisplay();
+            notify(english() ? 'Focus session complete. Take a short break.' : 'Фокус-сессия завершена. Сделайте небольшой перерыв.');
+            return;
+        }
+        updateFocusDisplay();
+    };
     const renderNotes = () => {
         const query = noteSearch.value.trim().toLocaleLowerCase('ru-RU');
         const filtered = notes.filter(note => (note.title + ' ' + note.text).toLocaleLowerCase('ru-RU').includes(query)).sort((a,b) => b.updatedAt - a.updatedAt);
@@ -9246,7 +9310,79 @@ if (typeof legalData !== 'undefined') {
         activeNote = null;
         renderNotes();
     });
-    editor.addEventListener('input', updateStats);
+    try {
+        editor.value = localStorage.getItem(draftKey) || '';
+    } catch (error) {}
+    editor.addEventListener('input', () => {
+        updateStats();
+        try { localStorage.setItem(draftKey,editor.value); } catch (error) {}
+    });
+    $('#aeon-toolbox-replace-all').addEventListener('click', () => {
+        const find = $('#aeon-toolbox-find').value;
+        if (!find) {
+            notify(english() ? 'Enter text to find' : 'Введите текст для поиска');
+            return;
+        }
+        const before = editor.value;
+        const matches = before.split(find).length - 1;
+        if (!matches) {
+            notify(english() ? 'No matches found' : 'Совпадений не найдено');
+            return;
+        }
+        editor.value = before.replaceAll(find,$('#aeon-toolbox-replace').value);
+        updateStats();
+        try { localStorage.setItem(draftKey,editor.value); } catch (error) {}
+        notify((english() ? 'Replacements made: ' : 'Замен выполнено: ') + matches);
+    });
+    $('#aeon-toolbox-frequency').addEventListener('click', () => {
+        const stop = new Set((english()
+            ? 'the and for are but not you all any can had her was one our out day get has him his how its may new now old see that this with use your from have were they will each make like time just into over such take than them then some more very what when where who why also only other about after before'
+            : 'это как что для при или если уже еще ещё такой такая такие быть было были будет можно нужно всех всем себя себя этот эта эти того также когда где почему который которая которые между после перед через может могут является являются есть нет она они оно его её их мы вы они очень только').split(' '));
+        const counts = new Map();
+        const tokens = editor.value.toLocaleLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [];
+        tokens.forEach(word => { if (!stop.has(word)) counts.set(word,(counts.get(word) || 0) + 1); });
+        const top = [...counts.entries()].sort((a,b) => b[1] - a[1]).slice(0,10);
+        const result = $('#aeon-toolbox-frequency-result');
+        result.replaceChildren();
+        if (!top.length) {
+            result.textContent = english() ? 'No meaningful words found.' : 'Значимые слова не найдены.';
+            return;
+        }
+        top.forEach(([word,count]) => {
+            const chip = document.createElement('span');
+            chip.className = 'aeon-toolbox-stat';
+            chip.textContent = word + ' · ' + count;
+            result.append(chip);
+        });
+    });
+    const chooseFocus = minutes => {
+        if (focusInterval) clearInterval(focusInterval);
+        focusInterval = null;
+        focusRunning = false;
+        focusTotal = Math.max(1,minutes) * 60;
+        focusRemaining = focusTotal;
+        updateFocusDisplay();
+    };
+    dialog.querySelectorAll('[data-focus-minutes]').forEach(control => control.addEventListener('click', () => chooseFocus(Number(control.dataset.focusMinutes))));
+    $('#aeon-toolbox-focus-start').addEventListener('click', () => {
+        if (focusRunning) {
+            pauseFocus();
+            return;
+        }
+        if (focusRemaining <= 0) focusRemaining = focusTotal;
+        focusRunning = true;
+        focusEndsAt = Date.now() + focusRemaining * 1000;
+        focusInterval = setInterval(tickFocus,250);
+        updateFocusDisplay();
+    });
+    $('#aeon-toolbox-focus-reset').addEventListener('click', () => chooseFocus(focusTotal / 60));
+    window.addEventListener('aeon:languagechange', () => {
+        updateStats();
+        updateNetwork();
+        renderNotes();
+        updateFocusDisplay();
+    });
+
     dialog.querySelectorAll('[data-tool-edit]').forEach(control => control.addEventListener('click', () => {
         const mode = control.dataset.toolEdit;
         if (mode === 'trim') editor.value = editor.value.replace(/[ \t]+/g, ' ').replace(/[ \t]*\n[ \t]*/g, '\n').trim();
@@ -9275,6 +9411,7 @@ if (typeof legalData !== 'undefined') {
     renderNotes();
     updateStats();
     updateNetwork();
+    updateFocusDisplay();
     const shortcutsDialog = $('#aeon-shortcuts-dialog');
     if (shortcutsDialog) {
         const list = shortcutsDialog.querySelector('ul');
