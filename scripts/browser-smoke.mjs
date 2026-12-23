@@ -182,6 +182,8 @@ try{
     await englishPage.locator('#aeon-generation-context > summary').click();
     assert.equal(await englishPage.locator('#aeon-generation-context').evaluate(node=>node.open),true);
     assert.equal((await englishPage.locator('#studio .studio-title').textContent()).trim(),'Universal Knowledge Studio');
+    assert.equal(await englishPage.locator('script[src*="05-core-renderer.js"]').getAttribute('src'),'../assets/js/05-core-renderer.js?v=20261223-renderer-fix2');
+    assert.equal(await englishPage.evaluate(()=>typeof window.AEON_GENERATE_STUDIO),'function');
     assert.equal(await englishPage.evaluate(()=>typeof window.AEON_GENERATE_STUDIO),'function');
     assert.equal((await englishPage.locator('label[for="studio-topic"]').textContent()).trim(),'TOPIC, QUESTION OR TASK');
     assert.equal((await englishPage.locator('#studio-generate').textContent()).trim(),'CREATE CONTENT AND VISUAL');
