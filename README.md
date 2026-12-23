@@ -1,10 +1,12 @@
 # AEON CORE
 
+[Русский](README.ru.md) | **English**
+
 AEON CORE is a local-first, browser-based workspace for philosophical idea generation, structured writing, procedural visual art, synthesized ambient audio, reading, and personal archiving.
 
 **Live application:** https://wqwqwqwq44331100.github.io/AEON-CORE/
 
-**Security policy:** [SECURITY.md](SECURITY.md)
+**Security policy:** [English](SECURITY.md) | [Русский](SECURITY.ru.md)
 
 The application is a static client-side project. Its generators use templates, seeded procedural logic, Canvas, and browser APIs. It is not a hosted AI model, chatbot, research engine, or fact-checking service.
 
@@ -176,9 +178,27 @@ A secure context such as HTTPS or localhost is required for browser features inc
 | `icon.svg` | Application icon |
 | `robots.txt` | Search crawler instructions |
 | `.github/workflows/static.yml` | GitHub Pages deployment workflow |
-| `SECURITY.md` | Security policy and vulnerability reporting instructions |
+| `README.md` / `README.ru.md` | English and Russian project documentation |
+| `SECURITY.md` / `SECURITY.ru.md` | English and Russian security policies |
+| `.github/workflows/quality.yml` | Automated structure and syntax checks |
+| `.github/workflows/codeql.yml` | CodeQL static security analysis |
+| `.github/workflows/lighthouse.yml` | Lighthouse audits for performance, accessibility, and SEO |
+| `.github/dependabot.yml` | Automated GitHub Actions version updates |
+| `AGENTS.md` | Repository instructions for coding assistants |
+| `.github/copilot-instructions.md` | Instructions for GitHub Copilot |
 
 GitHub Pages deploys the static repository content from the `main` branch using `.github/workflows/static.yml`.
+
+## Automated GitHub checks
+
+The repository uses GitHub Actions to run the following checks:
+
+- JavaScript syntax, web manifest validity, unique HTML IDs, and local asset references.
+- CodeQL static analysis for JavaScript security issues.
+- Lighthouse audits of performance, accessibility, best practices, and SEO on the published site.
+- Dependabot checks for GitHub Actions updates and opens pull requests when newer versions are available.
+
+CodeQL and Lighthouse produce reports that help identify issues. They do not rewrite the application or guarantee that it is automatically faster or free of vulnerabilities.
 
 ## Limitations
 
