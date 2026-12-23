@@ -93,6 +93,8 @@ try{
     await clickTab(page,'notes');
     await page.locator('.aeon-toolbox-note-copy').filter({hasText:'Browser smoke note'}).waitFor({state:'visible',timeout:10000});
     await clickTab(page,'focus');
+    assert.equal(await page.locator('#aeon-toolbox-focus-heading').getAttribute('role'),'heading');
+    assert.equal(await page.locator('#aeon-toolbox-focus-display').getAttribute('aria-labelledby'),'aeon-toolbox-focus-heading');
     await page.locator('[data-focus-minutes="5"]').click();
     await page.locator('#aeon-toolbox-focus-start').click();
     await page.waitForTimeout(1200);
