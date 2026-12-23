@@ -9667,6 +9667,8 @@ if (typeof legalData !== 'undefined') {
         ['Личные заметки хранятся в браузере на этом устройстве','Personal notes are stored in this browser on this device']
     ];
     const dictionary = new Map(pairs);
+    const reverseDictionary = new Map();
+    for (const [ru,en] of pairs) if (!reverseDictionary.has(en)) reverseDictionary.set(en,ru);
     const fragments = [
         ['КЛЮЧ К КОМПОЗИЦИИ','COMPOSITION KEY'],
         ['ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ','VISUAL INTERPRETATION'],
@@ -9691,13 +9693,21 @@ if (typeof legalData !== 'undefined') {
         ['АУДИТОРИЯ:','AUDIENCE:']
     ];
     fragments.sort((a,b) => b[0].length - a[0].length);
-    const phrase = value => {
+    const reverseFragments = fragments.map(([ru,en]) => [en,ru]).sort((a,b) => b[0].length - a[0].length);
+    const replaceFragments = (value, list) => {
+        let next = value;
+        for (const [from,to] of list) next = next.replaceAll(from,to);
+        return next;
+    };
+    const phrase = (value,target = language) => {
         const original = String(value ?? '');
         const trimmed = original.trim();
-        if (dictionary.has(trimmed)) return original.replace(trimmed, dictionary.get(trimmed));
-        let next = original;
-        for (const [from,to] of fragments) next = next.replaceAll(from,to);
-        return next;
+        if (target === 'en') {
+            if (dictionary.has(trimmed)) return original.replace(trimmed,dictionary.get(trimmed));
+            return replaceFragments(original,fragments);
+        }
+        if (reverseDictionary.has(trimmed)) return original.replace(trimmed,reverseDictionary.get(trimmed));
+        return replaceFragments(original,reverseFragments);
     };
     const skipNode = node => {
         const parent = node.parentElement;
@@ -9764,7 +9774,6 @@ if (typeof legalData !== 'undefined') {
         window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language,preference}}));
     };
     const observer = new MutationObserver(records => {
-        if (language !== 'en') return;
         for (const record of records) {
             if (record.type === 'characterData') translateNode(record.target);
             if (record.type === 'childList') record.addedNodes.forEach(node => {
