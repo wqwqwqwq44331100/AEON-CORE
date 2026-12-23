@@ -139,6 +139,18 @@ try{
     await page.locator('#aeon-toolbox-hash-expected').fill('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
     await page.locator('#aeon-toolbox-hash-run').click();
     await page.waitForFunction(()=>document.getElementById('aeon-toolbox-hash-result')?.textContent.includes('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'),{timeout:10000});
+    assert.equal((await page.locator('#studio .studio-title').textContent()).trim(),'Универсальная студия знаний');
+    assert.equal((await page.locator('#aeon-prompt-library-title').textContent()).trim(),'БИБЛИОТЕКА ИДЕЙ И ВОПРОСОВ');
+    await clickTab(page,'customization');
+    assert.equal(await page.locator('#aeon-customization-tab').textContent(),'ОФОРМЛЕНИЕ');
+    await page.locator('#aeon-language-switcher').selectOption('en');
+    await page.waitForURL('**/en/');
+    await launch(page);
+    assert.equal(await page.evaluate(()=>window.AEON_LANG),'en');
+    assert.equal((await page.locator('#aeon-prompt-library-title').textContent()).trim(),'IDEA AND QUESTION LIBRARY');
+    await openToolbox(page);
+    await clickTab(page,'customization');
+    assert.equal(await page.locator('#aeon-customization-tab').textContent(),'APPEARANCE');
     await page.close();
 
     const englishPage=await newPage();
