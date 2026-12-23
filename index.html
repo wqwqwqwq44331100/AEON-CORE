@@ -5779,6 +5779,149 @@ window.addEventListener('DOMContentLoaded', async () => {
     const choose = (arr, random) => arr[Math.floor(random() * arr.length)];
 
     const composeText = (topic, tone, length, key) => {
+        if (window.AEON_LANG === 'en') {
+            const styles = {
+                meditative: {
+                    opening: [
+                        'When we reflect on {topic}, we begin to notice a subtle movement of thought: the observer changes along with what they seek to understand.',
+                        'A careful look at “{topic}” begins with a pause in which familiar definitions no longer seem final.',
+                        'The subject of “{topic}” is not a ready-made answer, but a quiet space between a question and lived experience.'
+                    ],
+                    tension: [
+                        'External certainty promises stability, while inner experience reminds us that every form is constantly changing.',
+                        'The more strongly the mind tries to fix a meaning, the more visible the changing nature of understanding becomes.',
+                        'A tension appears between the desire for clarity and the need to remain open to the unknown.'
+                    ],
+                    turn: [
+                        'Instead of rushing to a conclusion, we can observe our reactions without automatically agreeing with them.',
+                        'The turning point comes when attention stops searching for confirmation and begins to recognize connections.',
+                        'A conscious pause turns uncertainty from a threat into a space for free inquiry.'
+                    ],
+                    ending: [
+                        'Meaning does not close the question; it makes the question more precise and more human.',
+                        'This openness creates the calm ability to choose the next step.',
+                        'Understanding becomes not possession of truth, but a responsible relationship with it.'
+                    ]
+                },
+                dialectical: {
+                    opening: [
+                        'The problem of “{topic}” exists in the tension between opposing tendencies, each revealing the limits of the other.',
+                        'To examine “{topic}”, we must hold the conflict between stability and change instead of removing it too quickly.',
+                        'A dialectical view of “{topic}” begins by recognizing that opposites may depend on one another.'
+                    ],
+                    tension: [
+                        'A thesis seeks to establish order, an antithesis reveals its cost, and a premature synthesis may conceal unresolved contradictions.',
+                        'One position protects predictability while another demands transformation; both become incomplete when they claim to be absolute.',
+                        'Choosing one side does not make conflict disappear: it changes its form and returns within the decision itself.'
+                    ],
+                    turn: [
+                        'A productive synthesis preserves awareness of the cost of both positions and creates a new criterion for action.',
+                        'Resolution is not compromise for the sake of calm, but a transformation of the conditions that created the contradiction.',
+                        'A new position should explain not only why one side prevailed, but also what was valid in the position it rejected.'
+                    ],
+                    ending: [
+                        'Development is therefore measured by the quality of transformation, not by the volume of a final answer.',
+                        'Contradiction becomes a tool of thought when it helps us see the structure of a problem more clearly.',
+                        'Wholeness means preserving difference without turning it into hostility.'
+                    ]
+                },
+                existential: {
+                    opening: [
+                        'The question of “{topic}” concerns not only how the world works, but also who we become when we make a choice.',
+                        'The subject of “{topic}” gains real weight where abstract reasoning meets personal responsibility.',
+                        'A conversation about “{topic}” inevitably reaches the boundary between given circumstances and the choices for which we are responsible.'
+                    ],
+                    tension: [
+                        'A person does not choose every condition of existence, but still takes part in giving meaning to their actions.',
+                        'Avoiding risk may preserve a familiar order, yet it can also remove the space for independent action.',
+                        'Freedom does not eliminate limits; it makes our response to those limits meaningful.'
+                    ],
+                    turn: [
+                        'Responsibility begins when we distinguish what cannot be changed from what remains within our influence.',
+                        'A meaningful choice does not erase uncertainty; it acknowledges it and still accepts the consequences.',
+                        'The individual becomes an active participant in shaping meaning rather than a passive result of circumstances.'
+                    ],
+                    ending: [
+                        'The value of a decision is revealed not only by its outcome, but also by the honesty of the path that led to it.',
+                        'A conscious life requires both freedom of choice and readiness to answer for that choice.',
+                        'The next step becomes clearer when possibility is joined with responsibility.'
+                    ]
+                },
+                analytical: {
+                    opening: [
+                        'An analysis of “{topic}” requires separating the initial assumptions, available evidence, and conclusions drawn from them.',
+                        'The subject of “{topic}” becomes clearer when its components are examined as parts of a connected system.',
+                        'To understand “{topic}”, we must define the problem, identify its conditions, and compare competing explanations.'
+                    ],
+                    tension: [
+                        'A simple explanation may be convenient, but it often overlooks context, conflicting interests, and unintended consequences.',
+                        'The available evidence can support several interpretations, so the strength of an argument depends on how it is tested.',
+                        'A model is useful only while its assumptions remain visible and open to revision.'
+                    ],
+                    turn: [
+                        'The analysis becomes stronger when each claim is connected to evidence and alternative explanations are considered.',
+                        'A careful comparison reveals not only what the data suggest, but also what they cannot establish.',
+                        'A useful conclusion distinguishes verified information from interpretation and uncertainty.'
+                    ],
+                    ending: [
+                        'The final assessment should state both the strongest explanation and the limits of the available evidence.',
+                        'Clarity comes from a transparent method, explicit assumptions, and conclusions proportionate to the facts.',
+                        'A good analysis does not hide uncertainty; it shows where further inquiry is needed.'
+                    ]
+                },
+                poetic: {
+                    opening: [
+                        'The idea of “{topic}” unfolds like a quiet signal moving through the space between memory and possibility.',
+                        'Within “{topic}”, familiar forms begin to shift, revealing a new pattern beneath the surface.',
+                        'The question of “{topic}” opens a horizon where thought meets image and silence becomes meaningful.'
+                    ],
+                    tension: [
+                        'Light seeks a boundary, while shadow reminds it that every form depends on contrast.',
+                        'A moment wants to remain still, yet time keeps reshaping the outline of what we remember.',
+                        'The visible world offers an answer, but the unspoken part of experience keeps the question alive.'
+                    ],
+                    turn: [
+                        'A new meaning appears when separate impressions begin to form a connected pattern.',
+                        'The image changes as attention moves from its surface toward the relations that hold it together.',
+                        'What seemed like an ending becomes a threshold to another way of seeing.'
+                    ],
+                    ending: [
+                        'The composition fades, but the question remains as an invitation to continue.',
+                        'A thought becomes vivid when it finds a form without losing its freedom.',
+                        'Meaning is not a final point, but a direction that can be followed.'
+                    ]
+                }
+            };
+            const bank = styles[tone] || styles.meditative;
+            const random = makeRandom(hashStr(String(key) + '|' + topic + '|' + tone + '|' + studio.variation));
+            const opening = choose(bank.opening, random).replaceAll('{topic}', topic);
+            const tension = choose(bank.tension, random);
+            const turn = choose(bank.turn, random);
+            const ending = choose(bank.ending, random);
+            const extra = [
+                'In practical terms, this requires distinguishing intention, action, and consequences: none of them guarantees the others.',
+                'Any model remains incomplete when it ignores context, the interests of those involved, and the possibility of revising a decision.',
+                'An observer shapes an account not by creating every fact, but by choosing the language used to describe it.',
+                'The path by which a conclusion was formed and tested matters as much as the conclusion itself.',
+                'Changing the scale of a question also changes the answer: personal experience, social systems, and historical processes require different criteria.'
+            ];
+            const extraOne = choose(extra, random);
+            const extraTwo = choose(extra.filter(item => item !== extraOne), random);
+            const paragraphs = length === 'short'
+                ? [opening, tension, turn, ending]
+                : length === 'long'
+                    ? [opening, tension, extraOne, 'The first level of analysis reveals the inner logic of “' + topic + '”. The second identifies external conditions that strengthen or limit that logic. The third returns attention to the person making a decision in a concrete situation.', turn, extraTwo, ending]
+                    : [opening, tension, extraOne, turn, ending];
+            return {
+                text: paragraphs.join('\n\n'),
+                explanation: 'The subject “' + topic + '” is explored in a ' + ({meditative:'contemplative',dialectical:'dialectical',existential:'existential',analytical:'analytical',poetic:'poetic'})[tone] + ' style. The composition connects the initial question, an internal tension, a possible shift in thinking, and a practical implication. This is an original procedural formulation, not a claim of scientifically established fact.',
+                dialectic: 'Thesis: ' + opening + ' Antithesis: ' + tension + ' Synthesis: ' + turn + ' ' + ending,
+                phenomenology: 'Phenomenological focus: how “' + topic + '” is experienced from within, which expectations guide attention, and which details may be overlooked by automatic judgment.',
+                corollary: 'Practical implication: before acting, state your own assumption, test it against an alternative explanation, and identify the consequences of the path you choose.',
+                axiom: 'STUDIO AXIOM: clarity requires distinguishing fact, interpretation, and choice.',
+                manifest: 'Manifesto: investigate more deeply, make claims more carefully, and act more consciously.'
+            };
+        }
         const bank = phraseBank[tone] || phraseBank.meditative;
         const random = makeRandom(hashStr(`${key}|${topic}|${tone}|${studio.variation}`));
         const opening = choose(bank.opening, random).replaceAll('{topic}', topic);
@@ -8729,52 +8872,92 @@ if (typeof legalData !== 'undefined') {
         dialog.querySelectorAll('[data-tool-tab]').forEach(tab => tab.setAttribute('aria-selected', String(tab.dataset.toolTab === name)));
         dialog.querySelectorAll('[data-tool-panel]').forEach(panel => panel.hidden = panel.dataset.toolPanel !== name);
     };
-    const cleanTopic = () => topic.value.trim() || 'Исследование человеческого мышления';
-    const titleCase = value => value.charAt(0).toLocaleUpperCase('ru-RU') + value.slice(1);
+    const english = () => window.AEON_LANG === 'en';
+    const cleanTopic = () => topic.value.trim() || (english() ? 'The future of human thought' : 'Исследование человеческого мышления');
+    const titleCase = value => value.charAt(0).toLocaleUpperCase(english() ? 'en-US' : 'ru-RU') + value.slice(1);
     const formats = {
-        essay: ['Введение и постановка вопроса', 'Основная идея и ключевые понятия', 'Аргументы и доказательства', 'Альтернативная точка зрения', 'Собственный анализ', 'Вывод и итоговая позиция'],
-        research: ['Актуальность темы', 'Цель и задачи исследования', 'Объект, предмет и гипотеза', 'Методы и источники', 'Анализ результатов', 'Ограничения исследования', 'Выводы и направления дальнейшей работы'],
-        project: ['Проблема и ожидаемый результат', 'Целевая аудитория', 'Требования и ограничения', 'Этапы реализации', 'Необходимые ресурсы', 'Критерии успешности', 'Риски и способы их уменьшения'],
-        article: ['Заголовок и главная мысль', 'Краткий вводный контекст', 'Основные факты и аргументы', 'Примеры и практическое значение', 'Вывод для читателя'],
-        presentation: ['Титульный слайд и цель', 'Контекст и проблема', 'Ключевые идеи', 'Примеры и иллюстрации', 'Результаты или выводы', 'Финальный тезис и вопросы']
+        ru: {
+            essay: ['Введение и постановка вопроса', 'Основная идея и ключевые понятия', 'Аргументы и доказательства', 'Альтернативная точка зрения', 'Собственный анализ', 'Вывод и итоговая позиция'],
+            research: ['Актуальность темы', 'Цель и задачи исследования', 'Объект, предмет и гипотеза', 'Методы и источники', 'Анализ результатов', 'Ограничения исследования', 'Выводы и направления дальнейшей работы'],
+            project: ['Проблема и ожидаемый результат', 'Целевая аудитория', 'Требования и ограничения', 'Этапы реализации', 'Необходимые ресурсы', 'Критерии успешности', 'Риски и способы их уменьшения'],
+            article: ['Заголовок и главная мысль', 'Краткий вводный контекст', 'Основные факты и аргументы', 'Примеры и практическое значение', 'Вывод для читателя'],
+            presentation: ['Титульный слайд и цель', 'Контекст и проблема', 'Ключевые идеи', 'Примеры и иллюстрации', 'Результаты или выводы', 'Финальный тезис и вопросы']
+        },
+        en: {
+            essay: ['Introduction and central question', 'Main idea and key concepts', 'Arguments and supporting evidence', 'Alternative point of view', 'Independent analysis', 'Conclusion and final position'],
+            research: ['Why the topic matters', 'Research aim and objectives', 'Subject, scope, and hypothesis', 'Methods and sources', 'Analysis of findings', 'Research limitations', 'Conclusions and further directions'],
+            project: ['Problem and intended outcome', 'Target audience', 'Requirements and constraints', 'Implementation stages', 'Required resources', 'Success criteria', 'Risks and mitigation strategies'],
+            article: ['Headline and central idea', 'Brief background', 'Main facts and arguments', 'Examples and practical relevance', 'Takeaway for the reader'],
+            presentation: ['Title slide and objective', 'Context and problem', 'Key ideas', 'Examples and visuals', 'Results or conclusions', 'Closing point and questions']
+        }
     };
     const makePlan = (value, type) => {
-        const heading = {essay:'ПЛАН ЭССЕ',research:'ПЛАН ИССЛЕДОВАНИЯ',project:'ПЛАН ПРОЕКТА',article:'ПЛАН СТАТЬИ',presentation:'ПЛАН ПРЕЗЕНТАЦИИ'}[type] || 'ПЛАН';
-        return [heading, titleCase(value), '', ...formats[type].map((item, index) => (index + 1) + '. ' + item + '\n   Связь с темой: ' + value + '.')].join('\n');
+        const lang = english() ? 'en' : 'ru';
+        const headings = {
+            ru: {essay:'ПЛАН ЭССЕ',research:'ПЛАН ИССЛЕДОВАНИЯ',project:'ПЛАН ПРОЕКТА',article:'ПЛАН СТАТЬИ',presentation:'ПЛАН ПРЕЗЕНТАЦИИ'},
+            en: {essay:'ESSAY OUTLINE',research:'RESEARCH OUTLINE',project:'PROJECT PLAN',article:'ARTICLE OUTLINE',presentation:'PRESENTATION OUTLINE'}
+        };
+        const connection = lang === 'en' ? 'Connection to the topic: ' : 'Связь с темой: ';
+        return [headings[lang][type] || (lang === 'en' ? 'OUTLINE' : 'ПЛАН'), titleCase(value), '', ...formats[lang][type].map((item,index) => (index + 1) + '. ' + item + '\n   ' + connection + value + '.')].join('\n');
     };
-    const makeTheses = value => [
-        'КЛЮЧЕВЫЕ ТЕЗИСЫ',
-        titleCase(value),
-        '',
-        '1. Определить, почему тема «' + value + '» важна в современном контексте.',
-        '2. Разделить основные понятия и уточнить их значение.',
-        '3. Выделить причины, механизмы и условия рассматриваемого явления.',
-        '4. Сопоставить несколько подходов и проверить их сильные стороны.',
-        '5. Подкрепить выводы конкретными примерами и аргументами.',
-        '6. Сформулировать практическое значение и дальнейшие вопросы.'
-    ].join('\n');
-    const makeQuestions = value => [
-        'ВОПРОСЫ ДЛЯ РАЗМЫШЛЕНИЯ',
-        titleCase(value),
-        '',
-        '1. Как можно точно определить понятие «' + value + '»?',
-        '2. Почему эта тема важна и для кого?',
-        '3. Какие причины привели к возникновению рассматриваемой ситуации?',
-        '4. Какие факторы сильнее всего влияют на результат?',
-        '5. Какие существуют альтернативные точки зрения?',
-        '6. Какие факты подтверждают или опровергают каждую позицию?',
-        '7. Что изменится, если изменить одно из ключевых условий?',
-        '8. Какие практические выводы можно сделать?',
-        '9. Какие вопросы пока остаются без ответа?'
-    ].join('\n');
-    const randomTopics = ['Сознание и искусственный интеллект','Свобода выбора в цифровом обществе','Будущее образования','Этика научных открытий','Творчество и технологии','Человек в эпоху автоматизации','Память и формирование личности','Устойчивое развитие городов'];
+    const makeTheses = value => {
+        if (english()) return [
+            'KEY THESIS POINTS', titleCase(value), '',
+            '1. Explain why “' + value + '” matters in the present context.',
+            '2. Define the central concepts and clarify how they relate to one another.',
+            '3. Identify the causes, mechanisms, and conditions behind the issue.',
+            '4. Compare several approaches and examine their strengths and limitations.',
+            '5. Support conclusions with concrete examples and relevant evidence.',
+            '6. State the practical significance and questions for further inquiry.'
+        ].join('\n');
+        return [
+            'КЛЮЧЕВЫЕ ТЕЗИСЫ', titleCase(value), '',
+            '1. Определить, почему тема «' + value + '» важна в современном контексте.',
+            '2. Разделить основные понятия и уточнить их значение.',
+            '3. Выделить причины, механизмы и условия рассматриваемого явления.',
+            '4. Сопоставить несколько подходов и проверить их сильные стороны.',
+            '5. Подкрепить выводы конкретными примерами и аргументами.',
+            '6. Сформулировать практическое значение и дальнейшие вопросы.'
+        ].join('\n');
+    };
+    const makeQuestions = value => {
+        if (english()) return [
+            'QUESTIONS FOR REFLECTION', titleCase(value), '',
+            '1. How can “' + value + '” be defined precisely?',
+            '2. Why does this topic matter, and to whom?',
+            '3. Which factors have contributed to the situation?',
+            '4. What has the greatest influence on the outcome?',
+            '5. Which alternative perspectives should be considered?',
+            '6. What evidence supports or challenges each position?',
+            '7. What would change if one key condition were different?',
+            '8. Which practical conclusions can be drawn?',
+            '9. Which questions remain unanswered?'
+        ].join('\n');
+        return [
+            'ВОПРОСЫ ДЛЯ РАЗМЫШЛЕНИЯ', titleCase(value), '',
+            '1. Как можно точно определить понятие «' + value + '»?',
+            '2. Почему эта тема важна и для кого?',
+            '3. Какие причины привели к возникновению рассматриваемой ситуации?',
+            '4. Какие факторы сильнее всего влияют на результат?',
+            '5. Какие существуют альтернативные точки зрения?',
+            '6. Какие факты подтверждают или опровергают каждую позицию?',
+            '7. Что изменится, если изменить одно из ключевых условий?',
+            '8. Какие практические выводы можно сделать?',
+            '9. Какие вопросы пока остаются без ответа?'
+        ].join('\n');
+    };
+    const randomTopics = [
+        'Сознание и искусственный интеллект','Свобода выбора в цифровом обществе','Будущее образования','Этика научных открытий','Творчество и технологии','Человек в эпоху автоматизации','Память и формирование личности','Устойчивое развитие городов',
+        'Consciousness and artificial intelligence','Freedom of choice in a digital society','The future of education','Ethics of scientific discovery','Creativity and technology','People in an age of automation','Memory and personal identity','Sustainable cities'
+    ];
     const countWords = value => (value.trim().match(/\S+/g) || []).length;
     const updateStats = () => {
         const value = editor.value;
         const words = countWords(value);
         const chars = value.length;
         const minutes = words ? Math.max(1, Math.ceil(words / 180)) : 0;
-        $('#aeon-toolbox-stats').innerHTML = '<span class="aeon-toolbox-stat">' + words + ' слов</span><span class="aeon-toolbox-stat">' + chars + ' символов</span><span class="aeon-toolbox-stat">' + minutes + ' мин. чтения</span>';
+        const labels = english() ? [words + ' words', chars + ' characters', minutes + ' min read'] : [words + ' слов', chars + ' символов', minutes + ' мин. чтения'];
+        $('#aeon-toolbox-stats').innerHTML = labels.map(label => '<span class="aeon-toolbox-stat">' + label + '</span>').join('');
     };
     const downloadText = (value, name) => {
         if (!value.trim()) {
