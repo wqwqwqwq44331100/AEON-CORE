@@ -14,9 +14,11 @@ Do not publish an unpatched vulnerability, exploit steps, sensitive data, or pro
 
 **Preferred reporting channel:** use GitHub's private vulnerability reporting feature for this repository, when it is available, through **Security → Advisories → Report a vulnerability**.
 
-If private vulnerability reporting is not available, contact the repository maintainer privately through the GitHub profile:
+If private vulnerability reporting is not available, use a private contact method published on the maintainer's GitHub profile:
 
 https://github.com/wqwqwqwq44331100
+
+No dedicated security email address is currently documented in this repository. Do not post exploit details in a public issue when no private reporting channel is available.
 
 A report should include:
 
