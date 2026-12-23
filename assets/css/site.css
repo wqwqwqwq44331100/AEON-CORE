@@ -3051,3 +3051,54 @@ body {
 @media(prefers-reduced-motion:reduce){.aeon-generation-context>summary::after{transition:none}}
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+
+.aeon-custom-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.aeon-custom-grid>div{display:flex;flex-direction:column;gap:8px;min-width:0}
+.aeon-custom-grid label{display:flex;align-items:center;justify-content:space-between;gap:10px;color:inherit;font:700 9px var(--f-mono,monospace);letter-spacing:1px;opacity:.78}
+.aeon-custom-grid label strong{color:var(--ac);font-size:10px}
+.aeon-custom-color{width:100%;height:42px;padding:4px;border:1px solid rgba(128,128,128,.3);border-radius:9px;background:rgba(255,255,255,.04);cursor:pointer}
+.aeon-custom-grid input[type=range]{width:100%;accent-color:var(--ac)}
+.aeon-custom-check{display:flex;align-items:center;gap:10px;margin-top:18px;color:inherit;font-size:12px;cursor:pointer}
+.aeon-custom-check input{width:16px;height:16px;accent-color:var(--ac)}
+.aeon-custom-divider{height:1px;margin:18px 0;background:rgba(128,128,128,.22)}
+.aeon-custom-actions{display:flex;flex-wrap:wrap;gap:10px}
+.aeon-custom-actions button{flex:1 1 180px;min-height:42px;padding:10px 14px;border:1px solid rgba(128,128,128,.32);border-radius:9px;background:rgba(255,255,255,.035);color:inherit;font:800 9px var(--f-mono,monospace);letter-spacing:.8px;cursor:pointer}
+.aeon-custom-actions button:hover{border-color:var(--ac);color:var(--ac)}
+.aeon-custom-actions button.primary{background:var(--ac);color:#050507;border-color:var(--ac)}
+.aeon-custom-transfer{margin-top:16px;padding:13px 15px;border:1px solid rgba(128,128,128,.2);border-radius:10px;background:rgba(255,255,255,.025)}
+.aeon-custom-transfer strong{display:block;margin-bottom:6px;color:var(--ac);font:800 9px var(--f-mono,monospace);letter-spacing:1px}
+.aeon-custom-transfer p{font-size:11px;line-height:1.7;opacity:.72}
+#aeon-custom-status{min-height:20px;margin-top:12px}
+.aeon-customization-panel :focus-visible,.aeon-prompt-library :focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.aeon-prompt-library{margin:16px 0;padding:12px 14px;border:1px solid rgba(128,128,128,.22);border-radius:13px;background:rgba(255,255,255,.025)}
+.aeon-prompt-library>summary{display:flex;align-items:center;gap:10px;min-height:34px;cursor:pointer;list-style:none;color:var(--ac);font:800 10px var(--f-mono,monospace);letter-spacing:1.3px}
+.aeon-prompt-library>summary::-webkit-details-marker{display:none}
+.aeon-prompt-library>summary::after{content:'+';margin-left:auto;font-size:18px}
+.aeon-prompt-library[open]>summary::after{content:'−'}
+.aeon-prompt-library-body{padding-top:12px}
+#aeon-prompt-library-description{margin-bottom:12px;font-size:11px;line-height:1.7;opacity:.68}
+.aeon-prompt-library-filters{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(150px,1fr);gap:10px;margin-bottom:12px}
+.aeon-prompt-library-filters input,.aeon-prompt-library-filters select{width:100%;min-width:0}
+.aeon-prompt-library-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.aeon-prompt-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;min-height:100px;padding:12px;border:1px solid rgba(128,128,128,.2);border-radius:10px;background:rgba(255,255,255,.025);color:inherit;text-align:left;cursor:pointer;transition:border-color .2s ease,background .2s ease}
+.aeon-prompt-card:hover{border-color:var(--ac);background:rgba(255,255,255,.055)}
+.aeon-prompt-card span{color:var(--ac);font:700 8px var(--f-mono,monospace);letter-spacing:1px;text-transform:uppercase}
+.aeon-prompt-card strong{font-size:11px;line-height:1.55;font-weight:650}
+#aeon-prompt-library-recent{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:10px 0 14px}
+#aeon-prompt-library-recent:empty{display:none}
+#aeon-prompt-library-recent>strong{width:100%;font:700 9px var(--f-mono,monospace);letter-spacing:1px;opacity:.65}
+.aeon-prompt-recent{max-width:100%;padding:7px 9px;border:1px solid rgba(128,128,128,.22);border-radius:8px;background:transparent;color:inherit;font-size:10px;text-align:left;cursor:pointer}
+.aeon-prompt-recent:hover{border-color:var(--ac)}
+#aeon-prompt-library-status{min-height:18px;margin-top:9px;color:var(--ac);font:10px var(--f-mono,monospace)}
+:root{--aeon-layout-width:1440px;--aeon-ui-scale:1;--aeon-glow-opacity:.24;--aeon-density-gap:16px}
+.main-wrapper,.studio-layout,.workspace-intro,.aeon-core-workbench{max-width:var(--aeon-layout-width,1440px)}
+.studio-layout,.studio-field-grid,.aeon-toolbox-grid,.aeon-backup-metrics,.aeon-custom-grid{gap:var(--aeon-density-gap,16px)}
+.workspace-intro-copy p,.studio-lead,.studio-note,.studio-source-hint,.aeon-core-workbench,.philosophy-context-card p,.aeon-generation-context-intro,.aeon-prompt-library-body,.aeon-custom-transfer p{font-size:calc(1em * var(--aeon-ui-scale,1))}
+.ambient-stage .ambient-orb{opacity:var(--aeon-glow-opacity,.24)}
+.ambient-stage .orb-3{opacity:calc(var(--aeon-glow-opacity,.24) * .5)}
+body[data-aeon-grid="off"] .ambient-grid{opacity:0!important}
+body[data-aeon-motion="off"] *,body[data-aeon-motion="off"] *::before,body[data-aeon-motion="off"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+body[data-aeon-motion="reduced"] *,body[data-aeon-motion="reduced"] *::before,body[data-aeon-motion="reduced"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+@media(max-width:720px){.aeon-custom-grid,.aeon-prompt-library-results{grid-template-columns:1fr}.aeon-prompt-library-filters{grid-template-columns:1fr}.aeon-custom-actions button{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){body[data-aeon-motion="system"] *,body[data-aeon-motion="system"] *::before,body[data-aeon-motion="system"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.aeon-prompt-card{transition:none}}

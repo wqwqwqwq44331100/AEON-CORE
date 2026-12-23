@@ -143,6 +143,8 @@ try{
 
     const englishPage=await newPage();
     await englishPage.goto('http://127.0.0.1:4173/en/',{waitUntil:'networkidle'});
+    assert.match(await englishPage.locator('meta[name="description"]').getAttribute('content'),/^AEON CORE is a local-first/);
+    assert.match(await englishPage.locator('meta[property="og:description"]').getAttribute('content'),/^A local-first workspace/);
     const englishManifest=englishPage.locator('link[rel="manifest"][href="../manifest.en.webmanifest"]');
     assert.equal(await englishManifest.getAttribute('href'),'../manifest.en.webmanifest');
     assert.equal(new URL(await englishManifest.evaluate(node=>node.href)).pathname,'/manifest.en.webmanifest');
@@ -168,28 +170,97 @@ try{
     await englishPage.locator('#aeon-generation-context-select').selectOption('ethics');
     await englishPage.locator('#aeon-generation-audience').selectOption('research');
     await englishPage.locator('#aeon-generation-genre').selectOption('research');
+    await englishPage.locator('#aeon-generation-perspective').selectOption('critical');
     await englishPage.locator('#aeon-generation-depth-range').evaluate(element=>{element.value='5';element.dispatchEvent(new Event('input',{bubbles:true}));});
     await englishPage.locator('#aeon-generation-action').check();
+    await englishPage.locator('#aeon-generation-stakeholders').check();
+    await englishPage.locator('#aeon-generation-evidence').check();
     const contextPreferences=await englishPage.evaluate(()=>JSON.parse(localStorage.getItem('aeon_core_generation_options_v1')||'null'));
-    assert.ok(contextPreferences&&contextPreferences.context==='ethics'&&contextPreferences.audience==='research'&&contextPreferences.genre==='research'&&contextPreferences.depth===5&&contextPreferences.action===true);
+    assert.ok(contextPreferences&&contextPreferences.context==='ethics'&&contextPreferences.audience==='research'&&contextPreferences.genre==='research'&&contextPreferences.perspective==='critical'&&contextPreferences.depth===5&&contextPreferences.action===true&&contextPreferences.stakeholders===true&&contextPreferences.evidence===true);
     await englishPage.reload({waitUntil:'networkidle'});
     await launch(englishPage);
     assert.equal(await englishPage.locator('#aeon-generation-context-select').inputValue(),'ethics');
     assert.equal(await englishPage.locator('#aeon-generation-audience').inputValue(),'research');
     assert.equal(await englishPage.locator('#aeon-generation-depth-range').inputValue(),'5');
+    assert.equal(await englishPage.locator('#aeon-generation-perspective').inputValue(),'critical');
     assert.equal(await englishPage.locator('#aeon-generation-action').isChecked(),true);
+    assert.equal(await englishPage.locator('#aeon-generation-stakeholders').isChecked(),true);
+    assert.equal(await englishPage.locator('#aeon-generation-evidence').isChecked(),true);
     await englishPage.locator('#studio-topic').fill('Ethics of automated decision systems');
     await englishPage.locator('#studio-generate').click();
     await englishPage.waitForFunction(()=>{
         const value=document.getElementById('studio-output')?.value||'';
-        return value.includes('CONTEXT AND SCOPE')&&value.includes('ILLUSTRATIVE EXAMPLE')&&value.includes('PRACTICAL ACTION PLAN');
+        return value.includes('CONTEXT AND SCOPE')&&value.includes('EXECUTIVE SUMMARY')&&value.includes('STAKEHOLDER PERSPECTIVES')&&value.includes('EVIDENCE VERIFICATION PLAN')&&value.includes('MINI GLOSSARY')&&value.includes('ILLUSTRATIVE EXAMPLE')&&value.includes('PRACTICAL ACTION PLAN');
     },{timeout:15000});
     assert.ok((await englishPage.locator('#studio-output-status').textContent()).trim().startsWith('READY • ')&&(await englishPage.locator('#studio-output-status').textContent()).trim().endsWith(' CHARACTERS'));
     assert.ok((await englishPage.locator('.domain-pill').textContent()).trim().length>0);
     assert.ok((await englishPage.locator('.quote-author').textContent()).includes('School:'));
     const generatedEnglish=await englishPage.locator('#studio-output').inputValue();
     assert.ok(!/[А-Яа-яЁё]/.test(generatedEnglish));
+    assert.ok(generatedEnglish.includes('INTERNAL ATTRIBUTION'));
+    assert.ok((await englishPage.locator('.visual-hud span:first-child').textContent()).startsWith('ARCHETYPE:'));
+    assert.ok((await englishPage.locator('.visual-caption').innerText()).includes('VISUAL INTERPRETATION'));
     assert.ok((await englishPage.locator('#philosophy-context').innerText()).includes('CONCEPTUAL CONTEXT'));
+    assert.ok((await englishPage.locator('#philosophy-context').innerText()).includes('LIMITS OF INTERPRETATION'));
+    await englishPage.locator('#aeon-prompt-library > summary').click();
+    await englishPage.locator('#aeon-prompt-library-search').fill('decisions they make');
+    await englishPage.locator('.aeon-prompt-card').first().click();
+    assert.equal(await englishPage.locator('#studio-topic').inputValue(),'How should AI systems explain the decisions they make?');
+    const promptHistory=await englishPage.evaluate(()=>JSON.parse(localStorage.getItem('aeon_core_prompt_history_v1')||'[]'));
+    assert.ok(promptHistory.includes('How should AI systems explain the decisions they make?'));
+    await openToolbox(englishPage);
+    await clickTab(englishPage,'customization');
+    assert.equal(await englishPage.locator('#aeon-customization-tab').textContent(),'APPEARANCE');
+    await englishPage.locator('#aeon-custom-preset').selectOption('violet');
+    await englishPage.locator('#aeon-custom-width').evaluate(element=>{element.value='1520';element.dispatchEvent(new Event('input',{bubbles:true}));});
+    await englishPage.locator('#aeon-custom-scale').evaluate(element=>{element.value='110';element.dispatchEvent(new Event('input',{bubbles:true}));});
+    await englishPage.locator('#aeon-custom-motion').selectOption('reduced');
+    await englishPage.locator('#aeon-custom-grid').uncheck();
+    const appearance=await englishPage.evaluate(()=>JSON.parse(localStorage.getItem('aeon_core_customization_v1')||'null'));
+    assert.ok(appearance&&appearance.preset==='violet'&&appearance.accent==='#a78bfa'&&appearance.width===1520&&appearance.scale===110&&appearance.motion==='reduced'&&appearance.grid===false);
+    assert.equal(await englishPage.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()),'#a78bfa');
+    await englishPage.evaluate(()=>{
+        localStorage.setItem('aeonCorePreferences_v1',JSON.stringify({
+            version:1,
+            musicEnabled:false,
+            musicVolume:42,
+            autoEnabled:true,
+            zenEnabled:false,
+            studio:{'studio-topic':'Portable topic restored','studio-tone':'academic','studio-length':'long','studio-art-style':'neural','studio-category':'technology','studio-audience':'professional','studio-purpose':'research','studio-format':'report'}
+        }));
+        localStorage.setItem('aeon_reader_preferences',JSON.stringify({fontSize:21,leading:1.9}));
+        localStorage.setItem('aeonCoreActiveWorkspaceTab_v1','studio');
+        localStorage.setItem('aeon_core_prompt_history_v1',JSON.stringify(['Portable topic restored','A second saved topic']));
+    });
+    const portableDownloadPromise=englishPage.waitForEvent('download');
+    await englishPage.locator('#aeon-custom-export').click();
+    const portableDownload=await portableDownloadPromise;
+    const portablePath=path.join('/tmp',portableDownload.suggestedFilename());
+    await portableDownload.saveAs(portablePath);
+    const portableProfile=JSON.parse(fs.readFileSync(portablePath,'utf8'));
+    assert.equal(portableProfile.app,'AEON_CORE_PORTABLE_PROFILE');
+    assert.ok(portableProfile.checksum&&portableProfile.settings.appearance.preset==='violet'&&portableProfile.settings.generation);
+    assert.ok(portableProfile.settings.transferable['aeonCorePreferences_v1']);
+    assert.ok(portableProfile.settings.transferable['aeon_reader_preferences']);
+    assert.equal(portableProfile.settings.transferable['aeonCoreActiveWorkspaceTab_v1'],'studio');
+    assert.ok(portableProfile.settings.transferable['aeon_core_prompt_history_v1']);
+    fs.unlinkSync(portablePath);
+    await englishPage.locator('#aeon-custom-preset').selectOption('amber');
+    await englishPage.locator('#aeon-custom-file').setInputFiles({name:'aeon-profile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(portableProfile))});
+    await englishPage.waitForFunction(()=>JSON.parse(localStorage.getItem('aeon_core_customization_v1')||'null')?.preset==='violet',{timeout:10000});
+    assert.equal(await englishPage.locator('#aeon-custom-preset').inputValue(),'violet');
+    assert.equal(JSON.parse(await englishPage.evaluate(()=>localStorage.getItem('aeonCorePreferences_v1'))).musicVolume,42);
+    assert.equal(JSON.parse(await englishPage.evaluate(()=>localStorage.getItem('aeon_reader_preferences'))).fontSize,21);
+    assert.equal(await englishPage.evaluate(()=>localStorage.getItem('aeonCoreActiveWorkspaceTab_v1')),'studio');
+    assert.ok(JSON.parse(await englishPage.evaluate(()=>localStorage.getItem('aeon_core_prompt_history_v1'))).includes('Portable topic restored'));
+    assert.equal(await englishPage.locator('#studio-topic').inputValue(),'Portable topic restored');
+    assert.equal(await englishPage.locator('#aeon-generation-perspective').inputValue(),'critical');
+    await englishPage.reload({waitUntil:'networkidle'});
+    await launch(englishPage);
+    assert.equal(await englishPage.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()),'#a78bfa');
+    assert.equal(await englishPage.evaluate(()=>document.body.dataset.aeonMotion),'reduced');
+    assert.equal(await englishPage.locator('#aeon-generation-perspective').inputValue(),'critical');
+
     assert.ok(await englishPage.locator('#music-next-track').count());
     assert.equal(await englishPage.locator('#music-next-track').getAttribute('title'),'Create next composition');
     await englishPage.locator('#music-volume').evaluate(element=>{

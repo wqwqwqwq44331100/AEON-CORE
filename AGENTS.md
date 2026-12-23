@@ -34,6 +34,9 @@
 
 ## Documentation and validation
 
+- The ordered browser modules now extend through `27-prompt-library.js`; keep `ru/index.html`, `en/index.html`, `sw.js`, quality checks, and browser smoke tests synchronized when adding modules.
+- New customization and prompt-library UI must be bilingual and persist only approved non-secret preferences locally. Cross-device profile transfer is explicit JSON export/import with checksum validation; do not add background cloud synchronization or transfer credentials.
+
 - Keep `README.md` and `README.ru.md` aligned in meaning and feature coverage.
 - Keep `SECURITY.md` and `SECURITY.ru.md` aligned in security claims and limitations.
 - Run `node scripts/quality-check.mjs` after modifying application or validation code.

@@ -360,9 +360,10 @@
     };
 
     const renderGenerated = () => {
+        const english = window.AEON_LANG === 'en';
         const topic = clean(topicInput.value).slice(0, 120);
         if (!topic) {
-            if (typeof showToast === 'function') showToast('Введите тему для генерации');
+            if (typeof showToast === 'function') showToast(english ? 'Enter a topic to generate content' : 'Введите тему для генерации');
             topicInput.focus();
             return;
         }
@@ -387,7 +388,7 @@
         q.philosophyContext = result.context;
         q.sig = typeof computeSig === 'function' ? computeSig(`${q.id}|${result.text}|${q.author}|${variation}`) : String(q.id);
         const artStyle = $('#studio-art-style')?.value || 'orbital';
-        q.archetype = ({orbital:'Орбитальная геометрия',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[artStyle] || artLabel();
+        q.archetype = (english ? {orbital:'Orbital geometry',fractal:'Fractal structure',architecture:'Cyber architecture',organic:'Organic form',neural:'Neural network'} : {orbital:'Орбитальная геометрия',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[artStyle] || artLabel();
         q.studioMaterial = result.text;
         q.studioVariation = variation;
         lastResult = {topic, key, result, id:q.id};
@@ -412,24 +413,24 @@
         if (domain) domain.textContent = q.domain;
         const hud = $('.visual-hud span:first-child');
         const sigHud = $('.visual-hud span:last-child');
-        if (hud) hud.textContent = `АРХЕТИП: ${q.archetype}`;
+        if (hud) hud.textContent = `${english ? 'ARCHETYPE' : 'АРХЕТИП'}: ${q.archetype}`;
         if (sigHud) sigHud.textContent = `SIG: ${String(q.sig).slice(0, 10)}`;
         updateContextPanel(q);
         const caption = $('.visual-caption');
-        if (caption) caption.innerHTML = `<span class="visual-caption-tag">ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>Композиция «${escapeHtml(topic)}» использует стиль «${escapeHtml(artLabel())}». Это метафорическое изображение структуры темы, а не документальное свидетельство или точная схема.</p>`;
+        if (caption) caption.innerHTML = english ? `<span class="visual-caption-tag">VISUAL INTERPRETATION • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>The “${escapeHtml(topic)}” composition uses the “${escapeHtml(artLabel())}” style. It is a visual metaphor for the topic's structure, not documentary evidence or a precise diagram.</p>` : `<span class="visual-caption-tag">ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>Композиция «${escapeHtml(topic)}» использует стиль «${escapeHtml(artLabel())}». Это метафорическое изображение структуры темы, а не документальное свидетельство или точная схема.</p>`;
         const mainCanvas = $('#main-art-canvas');
         const previewCanvas = $('#studio-preview-canvas');
         const visualData = {...q, id:`${q.id}-${variation}`, archIdx:({orbital:0,fractal:1,architecture:2,organic:3,neural:4})[artStyle] ?? q.archIdx};
         if (mainCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(mainCanvas, visualData);
         if (previewCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(previewCanvas, visualData);
-        output.value = result.text + `\n\nВНУТРЕННЯЯ МАРКИРОВКА\nID: ${q.id}\nSIG: ${q.sig}`;
+        output.value = result.text + `\n\n${english ? 'INTERNAL ATTRIBUTION' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\nID: ${q.id}\nSIG: ${q.sig}`;
         const status = $('#studio-output-status');
-        if (status) status.textContent = `ГОТОВО • ${result.profile.label.toUpperCase()} • ${result.text.length} СИМВОЛОВ`;
+        if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${result.text.length} CHARACTERS` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${result.text.length} СИМВОЛОВ`;
         const save = $('.btn-save');
-        if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? '★ В СЕЙФЕ' : '☆ СОХРАНИТЬ';
+        if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? (english ? '★ IN VAULT' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : '☆ СОХРАНИТЬ');
         const counter = $('#studio-word-count');
-        if (counter) counter.textContent = `${result.text.trim().split(/\s+/).length} слов`;
-        if (typeof showToast === 'function') showToast(`Материал создан • ${result.profile.label}`);
+        if (counter) counter.textContent = `${result.text.trim().split(/\s+/).length} ${english ? 'words' : 'слов'}`;
+        if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);
         if (typeof updateSecurityDashboard === 'function') updateSecurityDashboard();
     };
 
@@ -462,6 +463,7 @@
     const originalBuild = buildMaterial;
     const originalRenderGenerated = renderGenerated;
     const renderWithFormat = () => {
+        const english = window.AEON_LANG === 'en';
         const topic = clean(topicInput.value).slice(0, 120);
         if (!topic) return originalRenderGenerated();
         if (!currentBlock && typeof window.generateNew === 'function') window.generateNew();
@@ -510,7 +512,7 @@
         if (domain) domain.textContent = q.domain;
         const hud = $('.visual-hud span:first-child');
         const sigHud = $('.visual-hud span:last-child');
-        if (hud) hud.textContent = `АРХЕТИП: ${q.archetype}`;
+        if (hud) hud.textContent = `${english ? 'ARCHETYPE' : 'АРХЕТИП'}: ${q.archetype}`;
         if (sigHud) sigHud.textContent = `SIG: ${String(q.sig).slice(0, 10)}`;
         updateContextPanel(q);
         const caption = $('.visual-caption');
@@ -520,12 +522,12 @@
         const visualData = {...q, id:`${q.id}-${variation}`, archIdx:({orbital:0,fractal:1,architecture:2,organic:3,neural:4})[artStyle] ?? q.archIdx};
         if (mainCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(mainCanvas, visualData);
         if (previewCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(previewCanvas, visualData);
-        output.value = result.text + `\n\nВНУТРЕННЯЯ МАРКИРОВКА\nID: ${q.id}\nSIG: ${q.sig}`;
+        output.value = result.text + `\n\n${english ? 'INTERNAL ATTRIBUTION' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\nID: ${q.id}\nSIG: ${q.sig}`;
         const status = $('#studio-output-status');
-        if (status) status.textContent = `ГОТОВО • ${result.profile.label.toUpperCase()} • ${result.text.length} СИМВОЛОВ`;
+        if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${result.text.length} CHARACTERS` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${result.text.length} СИМВОЛОВ`;
         const save = $('.btn-save');
         if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? '★ В СЕЙФЕ' : '☆ СОХРАНИТЬ';
-        if (typeof showToast === 'function') showToast(`Материал создан • ${result.profile.label}`);
+        if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);
     };
 
     const randomTopics = {
@@ -594,27 +596,27 @@
             lastResult = null;
             if (typeof window.generateNew === 'function') window.generateNew();
             const status = $('#studio-output-status');
-            if (status) status.textContent = 'БАЗОВЫЙ РЕЖИМ';
+            if (status) status.textContent = window.AEON_LANG === 'en' ? 'DEFAULT MODE' : 'БАЗОВЫЙ РЕЖИМ';
             return;
         }
         if (button.id === 'studio-copy') {
-            if (!output.value.trim()) return showToast('Сначала создайте материал');
-            if (navigator.clipboard?.writeText) navigator.clipboard.writeText(output.value).then(() => showToast('Материал скопирован')).catch(() => { output.focus(); output.select(); document.execCommand('copy'); showToast('Материал скопирован'); });
-            else { output.focus(); output.select(); document.execCommand('copy'); showToast('Материал скопирован'); }
+            if (!output.value.trim()) return showToast(window.AEON_LANG === 'en' ? 'Generate content first' : 'Сначала создайте материал');
+            if (navigator.clipboard?.writeText) navigator.clipboard.writeText(output.value).then(() => showToast(window.AEON_LANG === 'en' ? 'Content copied' : 'Материал скопирован')).catch(() => { output.focus(); output.select(); document.execCommand('copy'); showToast(window.AEON_LANG === 'en' ? 'Content copied' : 'Материал скопирован'); });
+            else { output.focus(); output.select(); document.execCommand('copy'); showToast(window.AEON_LANG === 'en' ? 'Content copied' : 'Материал скопирован'); }
             return;
         }
         if (button.id === 'studio-download-art') {
             const canvas = $('#studio-preview-canvas') || $('#main-art-canvas');
-            if (!canvas) return showToast('Изображение ещё не создано');
+            if (!canvas) return showToast(window.AEON_LANG === 'en' ? 'The image has not been created yet' : 'Изображение ещё не создано');
             canvas.toBlob(blob => {
-                if (!blob) return showToast('Не удалось подготовить изображение');
+                if (!blob) return showToast(window.AEON_LANG === 'en' ? 'Could not prepare the image' : 'Не удалось подготовить изображение');
                 saveTextFile(blob, `AEON_${lastResult?.key || 'ART'}_${Date.now()}.png`, 'image/png');
-                showToast('Изображение сохранено в PNG');
+                showToast(window.AEON_LANG === 'en' ? 'Image saved as PNG' : 'Изображение сохранено в PNG');
             }, 'image/png');
             return;
         }
         if (button.id === 'studio-save-block') {
-            if (!currentBlock) return showToast('Сначала создайте материал');
+            if (!currentBlock) return showToast(window.AEON_LANG === 'en' ? 'Generate content first' : 'Сначала создайте материал');
             if (typeof window.toggleSave === 'function') window.toggleSave(currentBlock.id);
         }
     };

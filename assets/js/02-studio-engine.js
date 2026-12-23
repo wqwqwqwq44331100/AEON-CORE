@@ -690,7 +690,7 @@
     window.unlockVaultWithPassphrase = async () => {
         const now = Date.now();
         if (now < studio.blockedUntil) {
-            showToast(`Слишком много попыток. Повторите через ${Math.ceil((studio.blockedUntil - now) / 1000)} сек.`);
+            showToast(window.AEON_LANG === 'en' ? `Too many attempts. Try again in ${Math.ceil((studio.blockedUntil - now) / 1000)} sec.` : `Слишком много попыток. Повторите через ${Math.ceil((studio.blockedUntil - now) / 1000)} сек.`);
             return;
         }
         const wasLocked = isVaultLocked;
@@ -700,7 +700,7 @@
             if (studio.failedUnlocks >= 5) {
                 studio.failedUnlocks = 0;
                 studio.blockedUntil = Date.now() + 30000;
-                showToast('Временная пауза после пяти неудачных попыток');
+                showToast(window.AEON_LANG === 'en' ? 'A temporary pause follows five failed attempts' : 'Временная пауза после пяти неудачных попыток');
             }
         } else if (!isVaultLocked) {
             studio.failedUnlocks = 0;
@@ -714,12 +714,12 @@
     window.importJSON = event => {
         const file = event?.target?.files?.[0];
         if (file && file.size > 5 * 1024 * 1024) {
-            showToast('Файл слишком большой: максимальный размер импорта 5 МБ');
+            showToast(window.AEON_LANG === 'en' ? 'File too large: the maximum import size is 5 MB' : 'Файл слишком большой: максимальный размер импорта 5 МБ');
             event.target.value = '';
             return;
         }
         if (file && !/\.(json|aeon)$/i.test(file.name)) {
-            showToast('Поддерживаются только файлы JSON и AEON');
+            showToast(window.AEON_LANG === 'en' ? 'Only JSON and AEON files are supported' : 'Поддерживаются только файлы JSON и AEON');
             event.target.value = '';
             return;
         }
@@ -730,7 +730,7 @@
     window.toggleSave = async id => {
         if (!studio.active || !currentBlock || currentBlock.id !== id) return baseToggleSave(id);
         if (isVaultLocked) {
-            showToast('Сейф заблокирован • Сначала откройте его');
+            showToast(window.AEON_LANG === 'en' ? 'The vault is locked • Unlock it first' : 'Сейф заблокирован • Сначала откройте его');
             return;
         }
         const index = db.findIndex(item => item.id === id);
@@ -746,13 +746,13 @@
             drawLib();
             draw();
             applyCurrentStudio();
-            showToast(index >= 0 ? 'Запись удалена из сейфа' : 'Студийный блок сохранён в зашифрованный сейф');
+            showToast(index >= 0 ? (window.AEON_LANG === 'en' ? 'Entry removed from the vault' : 'Запись удалена из сейфа') : (window.AEON_LANG === 'en' ? 'Studio block saved to the encrypted vault' : 'Студийный блок сохранён в зашифрованный сейф'));
         } catch (error) {
             db = previous;
             drawLib();
             draw();
             applyCurrentStudio();
-            showToast('Не удалось сохранить студийный блок');
+            showToast(window.AEON_LANG === 'en' ? 'Could not save the Studio block' : 'Не удалось сохранить студийный блок');
         }
     };
 
@@ -762,7 +762,7 @@
         studio.idleTimer = setTimeout(() => {
             if (vaultPassphrase && !isVaultLocked) {
                 window.lockVault();
-                showToast('Сейф автоматически заблокирован после 10 минут бездействия');
+                showToast(window.AEON_LANG === 'en' ? 'Vault locked automatically after 10 minutes of inactivity' : 'Сейф автоматически заблокирован после 10 минут бездействия');
                 updateSecurityDashboard();
             }
         }, 10 * 60 * 1000);
@@ -775,7 +775,7 @@
     document.getElementById('studio-generate')?.addEventListener('click', () => {
         const input = document.getElementById('studio-topic');
         if (!safeTopic(input?.value)) {
-            showToast('Введите тему или выберите случайную');
+            showToast(window.AEON_LANG === 'en' ? 'Enter a topic or choose a random one' : 'Введите тему или выберите случайную');
             input?.focus();
             return;
         }
@@ -839,7 +839,7 @@
         if (!currentBlock) return;
         if (!studio.active) {
             const input = document.getElementById('studio-topic');
-            if (!safeTopic(input?.value)) return showToast('Сначала создайте студийный блок');
+            if (!safeTopic(input?.value)) return showToast(window.AEON_LANG === 'en' ? 'Generate a Studio block first' : 'Сначала создайте студийный блок');
             renderStudioResult();
         }
         window.toggleSave(currentBlock.id);
@@ -855,13 +855,13 @@
         securityButton.type = 'button';
         securityButton.className = 'btn';
         securityButton.id = 'security-nav-btn';
-        securityButton.textContent = 'Безопасность';
+        securityButton.textContent = window.AEON_LANG === 'en' ? 'Security' : 'Безопасность';
         securityButton.addEventListener('click', () => document.getElementById('security-center')?.scrollIntoView({ behavior: 'smooth' }));
         headerActions.appendChild(securityButton);
         const studioButton = document.createElement('button');
         studioButton.type = 'button';
         studioButton.className = 'btn';
-        studioButton.textContent = 'Студия';
+        studioButton.textContent = window.AEON_LANG === 'en' ? 'Studio' : 'Студия';
         studioButton.addEventListener('click', () => document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' }));
         headerActions.appendChild(studioButton);
     }
@@ -882,7 +882,7 @@
     if (footerLinks && !footerLinks.querySelector('[data-security-link]')) {
         const link = document.createElement('a');
         link.href = '#security-center';
-        link.textContent = 'Центр безопасности';
+        link.textContent = window.AEON_LANG === 'en' ? 'Security center' : 'Центр безопасности';
         link.dataset.securityLink = 'true';
         footerLinks.appendChild(link);
     }
@@ -900,6 +900,7 @@
             }
         }, 120);
     });
+    window.addEventListener('aeon:languagechange', updateSecurityDashboard);
     window.addEventListener('pageshow', updateSecurityDashboard);
     window.addEventListener('storage', updateSecurityDashboard);
 })();

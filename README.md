@@ -35,6 +35,10 @@ The Creative Studio produces longer topic-based materials. Its settings include 
 
 An extended context panel adds academic, social, technology, ethics, culture, environment, and other perspectives; audience selection; output format; reasoning structure; analysis depth; examples; counterarguments; reflection questions; practical steps; and a verification checklist. These preferences are stored in the local browser profile and included in JSON backups for manual transfer to another device.
 
+The expanded generator also supports balanced, critical, comparative, strategic, educational, creative, ethical, and systems perspectives; working definitions; stakeholder analysis; alternative scenarios; risk and limitation maps; evaluation criteria; a mini glossary; evidence-verification plans; and implementation roadmaps. A bilingual idea library provides 40 topic prompts and records recent selections locally.
+
+The Appearance panel saves accent color, content width, text scale, background intensity, density, grid visibility, and animation preferences. Its portable profile file can transfer appearance and generator settings between browsers. This is a manual JSON transfer, not automatic cloud synchronization.
+
 Supported material formats include:
 
 - Article or explanation
@@ -82,7 +86,7 @@ Available archive exports:
 
 JSON import accepts archive data and supported encrypted containers. Imported archive items are normalized and checked against the application's accepted fields before being added.
 
-The separate profile transfer feature exports and imports interface preferences, Studio settings, reader settings, and the selected workspace tab. A profile export does not contain the Core archive.
+The portable profile transfer exports appearance and generator settings, Studio preferences, reading preferences, the active workspace tab, and recent prompt history. It uses a SHA-256 integrity checksum and can be moved manually between devices. It does not include the Core archive, encrypted vault, passwords, notes, or editor drafts; automatic cloud synchronization is not available.
 
 ### 5. Reading and accessibility tools
 
@@ -210,7 +214,7 @@ GitHub Pages deploys the static repository content from the `main` branch using 
 The repository uses GitHub Actions to run the following checks:
 
 - JavaScript syntax, both language-specific web manifests, unique HTML IDs, service-worker asset coverage, and local asset references.
-- Chromium browser smoke tests for note and editor autosave, timer restoration, generator persistence, local backup import, and SHA-256 file checks.
+- Chromium browser smoke tests for autosave and restore, extended generation, bilingual prompt search, appearance settings, cross-device profile export/import, audio playback, animation, and mobile layout.
 - GitHub's existing default CodeQL configuration scans supported source code for security issues. An additional advanced workflow is not used because GitHub's default CodeQL setup is already enabled.
 - Lighthouse audits of performance, accessibility, best practices, and SEO on the published site.
 - Dependabot checks for GitHub Actions updates and opens pull requests when newer versions are available.
