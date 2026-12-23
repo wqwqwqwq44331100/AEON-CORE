@@ -6220,7 +6220,9 @@ window.addEventListener('DOMContentLoaded', async () => {
     };
 
     const randomTopic = () => {
-        const topic = topics[Math.floor(Math.random() * topics.length)];
+        const englishTopics = ['The future of human consciousness','Ethics of artificial intelligence','Freedom and responsibility','Memory and personal identity','Technology and society','How scientific ideas are tested','Creativity in a digital world','The limits of knowledge'];
+        const pool = window.AEON_LANG === 'en' ? englishTopics : topics;
+        const topic = pool[Math.floor(Math.random() * pool.length)];
         const input = document.getElementById('studio-topic');
         if (input) input.value = topic;
     };
@@ -6837,6 +6839,98 @@ if (typeof legalData !== 'undefined') {
     const artLabel = () => $('#studio-art-style')?.selectedOptions[0]?.textContent || 'Генеративная композиция';
 
     const buildMaterial = (topic, key, version) => {
+        if (window.AEON_LANG === 'en') {
+            const labels = {
+                philosophy:'Philosophy', medicine:'Medicine and health', psychology:'Psychology', science:'Science and research',
+                technology:'Technology and IT', education:'Education', business:'Business and management', finance:'Finance and economics',
+                law:'Law and regulation', society:'Society and sociology', ecology:'Ecology and climate', art:'Art and design',
+                culture:'Culture and language', travel:'Travel and geography', sport:'Sport and movement', cooking:'Cooking and nutrition',
+                nature:'Nature and biology', engineering:'Engineering and manufacturing', agriculture:'Agriculture', religion:'Religion studies',
+                lifestyle:'Everyday life', general:'General topic'
+            };
+            const label = labels[key] || labels.general;
+            const profile = {
+                label,
+                field:'definitions, context, methods, evidence, and practical consequences',
+                frame:'Start with a clear definition, then identify the conditions that shape the subject and the concepts needed to discuss it accurately.',
+                method:'Separate observations from explanations, compare more than one interpretation, and state which assumptions support each conclusion.',
+                example:'Choose a concrete example, describe its context, and explain which part of the general idea it illustrates and which parts it cannot represent.',
+                risk:'Avoid unsupported generalizations, false precision, outdated information, and conclusions that extend beyond the available evidence.',
+                action:'Define the intended outcome, identify the next practical step, and decide how the result can be checked.',
+                evidence:'Prefer primary sources, current official publications, transparent methods, and independent confirmation of important claims.',
+                question:'Which assumption has the greatest effect on the conclusion, and what evidence could change your view?',
+                visual:'Use the visual composition as a metaphor for relationships among the concepts, not as a documentary image or proof.'
+            };
+            const audienceNames = {general:'a broad audience',beginner:'beginners',student:'students',specialist:'specialist readers',professional:'a professional audience'};
+            const purposeNames = {understand:'clear explanation',study:'learning and study',research:'research analysis',practice:'practical application',compare:'comparison of approaches',present:'presentation preparation',plan:'action planning'};
+            const audience = $('#studio-audience')?.value || 'general';
+            const purpose = $('#studio-purpose')?.value || 'understand';
+            const length = $('#studio-length')?.value || 'medium';
+            const detail = Number($('#studio-detail')?.value || 4);
+            const sourceNotes = clean($('#studio-source-notes')?.value || '').slice(0, 4000);
+            const paragraphs = [
+                ['1. Subject and context', 'The topic “' + topic + '” can be explored through ' + label.toLowerCase() + '. Begin by defining the subject and identifying the setting in which it matters.'],
+                ['2. Key concepts', profile.frame],
+                ['3. Method of analysis', profile.method],
+                ['4. Example and explanation', profile.example],
+                ['5. Risks and common mistakes', profile.risk],
+                ['6. Practical application', profile.action],
+                ['7. Evidence and verification', profile.evidence],
+                ['8. Question for independent analysis', profile.question],
+                ['9. Reading the visual composition', profile.visual]
+            ];
+            const selected = length === 'short' ? [0,1,3,4,6,7] : [0,1,2,3,4,5,6,7,8];
+            let sections = selected.map(index => paragraphs[index][0] + '\n' + paragraphs[index][1]);
+            if (length === 'long') {
+                sections.splice(3, 0, 'Additional analysis\nSeparate stable observations from conclusions that depend on location, time, method, or individual circumstances. A term may have different meanings across disciplines, so establish the context before comparing approaches.');
+                sections.splice(6, 0, 'Comparing approaches\nDescription, causal explanation, and evaluation are different tasks. A strong analysis keeps them distinct, makes assumptions visible, tests alternative explanations, and states a conclusion only after examining the evidence.');
+                sections.push('10. Summary\nThe topic “' + topic + '” should be assessed in its specific context, with attention to available evidence and the limits of the chosen method. The conclusion should be proportionate to the quality of the information.');
+            }
+            const disclaimer = key === 'medicine'
+                ? 'Health information notice: this is general educational material, not a diagnosis or treatment plan. Do not start, stop, or change medication based on this generated text. Seek qualified medical help for urgent or worsening symptoms.'
+                : key === 'law'
+                    ? 'Legal information notice: this is general information, not legal advice. Check the current law in the relevant jurisdiction and consult a qualified professional about a specific case.'
+                    : key === 'finance'
+                        ? 'Financial information notice: this is general educational material, not an individual investment, tax, or credit recommendation. Verify figures, terms, and risks independently.'
+                        : key === 'psychology'
+                            ? 'Psychology information notice: this material is not a diagnosis or a substitute for individual professional support. A person’s condition cannot be inferred from one sign or example.'
+                            : 'Limitations: this material is generated locally from built-in patterns. It does not search the web or independently verify facts. Check dates, figures, quotations, and specialist requirements against primary sources.';
+            const sourceSection = sourceNotes ? '\n\nUser-provided material\n' + sourceNotes + '\nStatus: this context was included as supplied; its accuracy, currency, and usage rights were not independently verified.' : '';
+            const quality = [
+                'Audience: ' + (audienceNames[audience] || audienceNames.general) + '.',
+                'Purpose: ' + (purposeNames[purpose] || purposeNames.understand) + '.',
+                'Detail level: ' + detail + ' of 6. The visual element is an explanatory metaphor, not independent evidence.'
+            ];
+            const text = 'AEON CORE • UNIVERSAL CONTENT STUDIO\n' + label.toUpperCase() + ' • ' + topic + '\n\n' + quality.join('\n\n') + '\n\n' + sections.join('\n\n') + '\n\n' + disclaimer + sourceSection;
+            return {
+                profile,
+                category:key,
+                audience,
+                purpose,
+                tone,
+                length,
+                sourceNotes,
+                text,
+                lead:topic + ': understanding depends on context, clear methods, and the quality of the available information.',
+                explanation:profile.frame + ' Intended audience: ' + (audienceNames[audience] || audienceNames.general) + '.',
+                dialectic:'Key analytical question: ' + profile.method + ' Compare explanations instead of choosing the most convenient one without testing it.',
+                phenomenology:'Example for understanding: ' + profile.example,
+                corollary:'Practical implication: ' + profile.action,
+                axiom:'SOURCE CHECK: ' + profile.evidence,
+                manifest:'LIMITATIONS: ' + profile.risk + ' ' + disclaimer,
+                context:{
+                    name:label,
+                    angle:'A subject-focused examination of “' + topic + '” through ' + label.toLowerCase() + '.',
+                    core:profile.frame,
+                    tension:profile.method,
+                    example:profile.example,
+                    visual:profile.visual,
+                    question:profile.question,
+                    limit:profile.risk
+                },
+                disclaimer
+            };
+        }
         const p = profiles[key] || profiles.general;
         const audience = $('#studio-audience')?.value || 'general';
         const purpose = $('#studio-purpose')?.value || 'understand';
@@ -7011,6 +7105,17 @@ if (typeof legalData !== 'undefined') {
     if (fieldGrid) fieldGrid.append(formatField);
     const formatText = (baseText, key, topic, profile) => {
         const format = $('#studio-format')?.value || 'article';
+        if (window.AEON_LANG === 'en') {
+            const summary = 'TOPIC: ' + topic + '\nAREA: ' + profile.label + '\nPURPOSE: ' + ($('#studio-purpose')?.selectedOptions?.[0]?.textContent || 'Explanation') + '\nAUDIENCE: ' + ($('#studio-audience')?.selectedOptions?.[0]?.textContent || 'General audience');
+            if (format === 'essay') return 'ESSAY\n' + summary + '\n\n' + baseText.replace('AEON CORE • UNIVERSAL CONTENT STUDIO\n','');
+            if (format === 'report') return 'ANALYTICAL REPORT\n' + summary + '\n\nSUMMARY\nThis material organizes the key concepts, methods, examples, limitations, and ways to verify information about “' + topic + '”.\n\nMAIN CONTENT\n' + baseText + '\n\nCONCLUSION\nConclusions apply only within the stated conditions and should be checked against primary sources.';
+            if (format === 'lesson') return 'LEARNING MATERIAL\n' + summary + '\n\nLEARNING OBJECTIVES\n1. Define the topic “' + topic + '”.\n2. Understand its key mechanisms and relationships.\n3. Provide an example and identify limitations.\n\nEXPLANATION\n' + baseText + '\n\nSELF-CHECK QUESTIONS\n1. How can the main concept be defined?\n2. Which factors influence the subject?\n3. Which example illustrates the principle?\n4. Which limitations should be considered?';
+            if (format === 'guide') return 'PRACTICAL GUIDE\n' + summary + '\n\nBEFORE YOU BEGIN\nClarify the initial conditions, available information, constraints, and success criteria.\n\nMAIN MATERIAL\n' + baseText + '\n\nREVIEW THE RESULT\nCompare the result with the original task, check edge cases, and record questions that require a specialist or a current source.';
+            if (format === 'faq') return 'QUESTIONS AND ANSWERS\n' + summary + '\n\nQUESTION: What does “' + topic + '” mean?\nANSWER: ' + profile.frame + '\n\nQUESTION: How should the topic be studied?\nANSWER: ' + profile.method + '\n\nQUESTION: How does it appear in practice?\nANSWER: ' + profile.example + '\n\nQUESTION: Which mistakes should be avoided?\nANSWER: ' + profile.risk + '\n\nQUESTION: Where should information be checked?\nANSWER: ' + profile.evidence + '\n\nDETAILED CONTEXT\n' + baseText;
+            if (format === 'checklist') return 'TOPIC CHECKLIST: ' + topic + '\n' + summary + '\n\n□ Define the subject and context.\n□ Clarify the key terms.\n□ Identify the main factors and mechanisms.\n□ Provide a relevant example.\n□ Compare alternative explanations.\n□ Check important claims against primary sources.\n□ State limitations and remaining questions.\n\n' + baseText;
+            if (format === 'presentation') return 'PRESENTATION OUTLINE\n' + summary + '\n\nSLIDE 1 • TITLE AND OBJECTIVE\n' + topic + '\n\nSLIDE 2 • CONTEXT\n' + profile.frame + '\n\nSLIDE 3 • MAIN IDEAS\n' + profile.method + '\n\nSLIDE 4 • EXAMPLE\n' + profile.example + '\n\nSLIDE 5 • LIMITATIONS\n' + profile.risk + '\n\nSLIDE 6 • CONCLUSION AND QUESTIONS\n' + profile.question + '\n\nSPEAKER NOTES\n' + baseText;
+            return baseText;
+        }
         const summary = `ТЕМА: ${topic}\nОБЛАСТЬ: ${profile.label}\nЦЕЛЬ: ${purposeLabel()}\nАУДИТОРИЯ: ${audienceLabel()}`;
         if (format === 'essay') return `ЭССЕ\n${summary}\n\n${baseText.replace('AEON CORE • УНИВЕРСАЛЬНАЯ СТУДИЯ ГЕНЕРАЦИИ\n','')}`;
         if (format === 'report') return `ДОКЛАД / АНАЛИТИЧЕСКИЙ ОТЧЁТ\n${summary}\n\nРЕЗЮМЕ\nМатериал систематизирует основные понятия, методы рассмотрения, пример, ограничения и способы проверки темы «${topic}».\n\nОСНОВНАЯ ЧАСТЬ\n${baseText}\n\nИТОГ\nВыводы действительны в пределах описанных условий и требуют проверки актуальных данных по первичным источникам.`;
