@@ -178,7 +178,7 @@ python -m http.server 8000
 | `manifest.webmanifest` | Метаданные устанавливаемого веб-приложения |
 | `sw.js` | Кэширование оболочки и ресурсов того же источника |
 | `icon.svg` | Значок приложения |
-| `robots.txt` | Правила для поисковых роботов |
+
 | `.github/workflows/static.yml` | Публикация на GitHub Pages |
 | `README.md` / `README.ru.md` | Документация на английском и русском |
 | `SECURITY.md` / `SECURITY.ru.md` | Политика безопасности на английском и русском |

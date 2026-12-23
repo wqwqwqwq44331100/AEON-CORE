@@ -178,7 +178,7 @@ A secure context such as HTTPS or localhost is required for browser features inc
 | `manifest.webmanifest` | Installable web application metadata |
 | `sw.js` | Application-shell and same-origin resource caching |
 | `icon.svg` | Application icon |
-| `robots.txt` | Search crawler instructions |
+
 | `.github/workflows/static.yml` | GitHub Pages deployment workflow |
 | `README.md` / `README.ru.md` | English and Russian project documentation |
 | `SECURITY.md` / `SECURITY.ru.md` | English and Russian security policies |
