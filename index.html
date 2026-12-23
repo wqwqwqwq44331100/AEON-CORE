@@ -499,11 +499,13 @@ body {
     display: flex; flex-direction: column; gap: 18px; align-items: center; font-family: var(--f-mono);
 }
 .legal-links { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
-.legal-links a {
+.legal-links a,.legal-links button {
     color: #fff; text-decoration: none; transition: 0.25s; cursor: pointer;
-    border-bottom: 1px solid transparent; padding-bottom: 2px;
+    border: 0; border-bottom: 1px solid transparent; padding: 0 0 2px;
+    background: transparent; font: inherit; letter-spacing: inherit; text-transform: inherit;
 }
-.legal-links a:hover { color: var(--ac); border-bottom-color: var(--ac); }
+.legal-links a:hover,.legal-links button:hover { color: var(--ac); border-bottom-color: var(--ac); }
+.legal-links button:focus-visible { outline: 2px solid var(--ac); outline-offset: 4px; }
 
 #modal-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,0.86);
@@ -2828,8 +2830,8 @@ body {
 <a class="skip-link" href="#core-render">Перейти к основному содержанию</a>
 <nav class="site-nav" id="site-nav" aria-label="Основная навигация">
     <div class="site-nav-inner">
-        <a class="site-nav-brand" href="#core-render" data-section-link="core-render" aria-label="AEON CORE — к началу">
-            <span class="site-nav-symbol">⟁</span>
+        <a class="site-nav-brand" href="#core-render" data-section-link="core-render">
+            <span class="site-nav-symbol" aria-hidden="true">⟁</span>
             <span class="site-nav-brand-copy"><strong>AEON CORE</strong><small>CREATIVE KNOWLEDGE SYSTEM</small></span>
         </a>
         <div class="site-nav-links">
@@ -3002,17 +3004,17 @@ body {
 
 <footer class="app-footer">
     <div class="legal-links">
-        <a onclick="openModal('vault')">Сейф AES-256</a>
+        <button type="button" onclick="openModal('vault')">Сейф AES-256</button>
         <a href="#security-center">Центр безопасности</a>
         <a href="#studio">Студия генерации</a>
-        <a onclick="openModal('privacy')">Конфиденциальность</a>
-        <a onclick="openModal('antitheft')">Защита от воровства</a>
-        <a onclick="openModal('terms')">Условия Использования</a>
-        <a onclick="openModal('ai')">Декларация ИИ</a>
-        <a onclick="openModal('copyright')">Авторские Права</a>
-        <a onclick="openModal('disclaimer')">Отказ от ответственности</a>
-        <a onclick="openModal('ads')">SEO &amp; No-Ads</a>
-        <a onclick="openModal('stats')">Service Status</a>
+        <button type="button" onclick="openModal('privacy')">Конфиденциальность</button>
+        <button type="button" onclick="openModal('antitheft')">Защита от воровства</button>
+        <button type="button" onclick="openModal('terms')">Условия Использования</button>
+        <button type="button" onclick="openModal('ai')">Декларация ИИ</button>
+        <button type="button" onclick="openModal('copyright')">Авторские Права</button>
+        <button type="button" onclick="openModal('disclaimer')">Отказ от ответственности</button>
+        <button type="button" onclick="openModal('ads')">SEO &amp; No-Ads</button>
+        <button type="button" onclick="openModal('stats')">Service Status</button>
     </div>
     <div>AEON CORE SUBSYSTEM © 2026 • ZERO-TRACKING • AES-256-GCM • PBKDF2-SHA512 • LOCAL-INTEGRITY</div>
 </footer>
