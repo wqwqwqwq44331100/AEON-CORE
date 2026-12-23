@@ -434,8 +434,6 @@
         if (typeof updateSecurityDashboard === 'function') updateSecurityDashboard();
     };
 
-    window.AEON_GENERATE_STUDIO = renderWithFormat;
-
     const formatField = createSelect('studio-format', 'ФОРМАТ МАТЕРИАЛА', [['article','Статья / объяснение'],['essay','Эссе'],['report','Доклад / отчёт'],['lesson','Учебный материал'],['guide','Практическое руководство'],['faq','Вопросы и ответы'],['checklist','Чек-лист'],['presentation','План презентации']], 'article');
     if (fieldGrid) fieldGrid.append(formatField);
     const formatText = (baseText, key, topic, profile) => {
@@ -531,6 +529,8 @@
         if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? '★ В СЕЙФЕ' : '☆ СОХРАНИТЬ';
         if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);
     };
+
+    window.AEON_GENERATE_STUDIO = renderWithFormat;
 
     const randomTopics = {
         ru: [
