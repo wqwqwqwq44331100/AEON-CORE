@@ -9,6 +9,7 @@ const jsFiles=["01-core-engine.js","02-studio-engine.js","03-copyright-data.js",
 const cssFiles=["01-foundation.css","02-core-visuals.css","03-archive-dialogs.css","04-audio-workbench.css","05-studio-security.css","06-navigation-workspace.css","07-controls-reading.css","08-launch-visual-effects.css","09-generated-content.css","10-toolbox-local-features.css"];
 const pages=['ru/index.html','en/index.html'];
 const rawTextTags=new Set(['script','style','textarea','title','xmp','iframe','noembed','noframes','noscript']);
+const excludedLocalizationTextTags=new Set(['script','style','textarea','code','pre','svg']);
 let checkedScripts=0;
 let checkedIds=0;
 let checkedReferences=0;
@@ -87,10 +88,15 @@ const scanHtml=html=>{
     const tags=[];
     const scripts=[];
     const issues=[];
+    const visibleText=[];
     let cursor=0;
     while(cursor<html.length){
         const opening=html.indexOf('<',cursor);
-        if(opening<0)break;
+        if(opening<0){
+            if(cursor<html.length)visibleText.push(html.slice(cursor));
+            break;
+        }
+        if(opening>cursor)visibleText.push(html.slice(cursor,opening));
         if(html.startsWith('<!--',opening)){
             const commentEnd=html.indexOf('-->',opening+4);
             const bangCommentEnd=html.indexOf('--!>',opening+4);
@@ -140,15 +146,19 @@ const scanHtml=html=>{
                 issues.push('Unclosed raw-text element: '+name+'.');
                 break;
             }
-            if(name==='script')scripts.push({attributes,source:html.slice(contentStart,close.start)});
+            const rawContent=html.slice(contentStart,close.start);
+            if(!excludedLocalizationTextTags.has(name))visibleText.push(rawContent);
+            if(name==='script')scripts.push({attributes,source:rawContent});
             cursor=close.end+1;
         }else{
             cursor=tagEnd+1;
         }
     }
-    return {tags,scripts,issues};
+    return {tags,scripts,issues,visibleText};
 };
 const htmlRecoveryProbe=scanHtml('<!-- comment ends with bang --!><script>window.probe = true;</script data-probe><div id="after-html-recovery"></div>');
+const localizationTextProbe=scanHtml('<title>English title</title><script>const hidden = \'РУССКИЙ\';</script><div>Visible English text</div>');
+if(localizationTextProbe.visibleText.join(' ').includes('РУССКИЙ')||!localizationTextProbe.visibleText.join(' ').includes('English title')||!localizationTextProbe.visibleText.join(' ').includes('Visible English text'))errors.push('HTML parser localization text extraction is incorrect.');
 if(htmlRecoveryProbe.issues.length||htmlRecoveryProbe.scripts.length!==1||!htmlRecoveryProbe.tags.some(tag=>tag.name==='div'&&tag.attributes.id==='after-html-recovery'))errors.push('Browser-compatible HTML comment and raw-text closing-tag parsing is missing.');
 const checkLabels=(file,html,parsed)=>{
     const labels=[...html.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label\s*>/gi)];
@@ -228,7 +238,7 @@ for(const page of pages){
     checkReferences(page,parsed);
     checkLabels(page,html,parsed);
     if(locale==='en'){
-        const visibleSource=html.replace(/<(script|style|textarea|code|pre|svg)\b[\s\S]*?<\/\1\s*>/gi,'').replace(/<!--[\s\S]*?-->/g,'').replace(/<[^>]*>/g,'');
+        const visibleSource=parsed.visibleText.join(' ');
         if(/[А-Яа-яЁёІіЇїЄєҐґ]/.test(visibleSource))errors.push('en/index.html: Russian text remains in the static English interface.');
         for(const tag of parsed.tags)for(const attribute of ['placeholder','title','aria-label','aria-description','aria-valuetext','alt','data-topic']){
             const value=tag.attributes[attribute];
