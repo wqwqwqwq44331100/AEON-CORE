@@ -312,7 +312,7 @@ if(!read('assets/js/22-text-comparison.js').includes("getElementById('aeon-toolb
 if(!read('assets/js/23-sha256-checker.js').includes('crypto.subtle.digest'))errors.push('SHA-256 checker is missing.');
 const serviceWorker=read('sw.js');
 if(!serviceWorker.includes("BASE_PATH + 'assets/js/28-ambient-engine.js'"))errors.push('Visual motion engine is missing from the offline cache.');
-if(!serviceWorker.includes("const CACHE_NAME = 'aeon-core-shell-v23'")||!serviceWorker.includes("BASE_PATH + 'en/index.html'")||!serviceWorker.includes("BASE_PATH + 'manifest.en.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'assets/js/24-local-backup.js'"))errors.push('Offline cache must include both languages, manifests, and the current cache version.');
+if(!serviceWorker.includes("const CACHE_NAME = 'aeon-core-shell-v24'")||!serviceWorker.includes("BASE_PATH + 'en/index.html'")||!serviceWorker.includes("BASE_PATH + 'manifest.en.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'assets/js/24-local-backup.js'"))errors.push('Offline cache must include both languages, manifests, and the current cache version.');
 for(const file of cssFiles)if(!serviceWorker.includes("BASE_PATH + 'assets/css/"+file+"'"))errors.push('CSS module is missing from the offline cache: '+file+'.');
 if(serviceWorker.includes('assets/css/site.css'))errors.push('The old monolithic stylesheet remains in the offline cache.');
 if(!read('assets/js/19-toolbox.js').includes("localStorage.setItem(draftKey,editor.value)"))errors.push('Editor draft persistence is missing.');
@@ -326,7 +326,7 @@ if(!read('assets/js/24-local-backup.js').includes('indexedDB.open'))errors.push(
 const backup=read('assets/js/24-local-backup.js');
 if(!backup.includes('const maxSnapshots = 8')||!backup.includes("vault.enc === true")||!backup.includes('SHA-256'))errors.push('Local backup retention, encrypted-vault filtering, or checksum validation is missing.');
 if(!exists('scripts/browser-smoke.mjs'))errors.push('Chromium browser smoke tests are missing.');
-if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v23'"))errors.push('Service worker cache version was not updated.');
+if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v24'"))errors.push('Service worker cache version was not updated.');
 if(!css.includes('.aeon-backup-panel'))errors.push('Local backup manager styles are missing.');
 if(!read('assets/js/25-generation-context.js').includes('window.AEON_BUILD_CONTEXT'))errors.push('Extended generation context is missing.');
 if(!read('assets/js/25-generation-context.js').includes('STAKEHOLDER PERSPECTIVES')||!read('assets/js/25-generation-context.js').includes('EVIDENCE VERIFICATION PLAN'))errors.push('Extended generation sections are missing.');
