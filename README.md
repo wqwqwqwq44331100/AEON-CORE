@@ -63,7 +63,7 @@ The Tools workspace includes:
 - **Outline generator:** outlines for essays, research, projects, articles, and presentations.
 - **Thesis generator:** structured key points based on a supplied topic.
 - **Question generator:** prompts for reflection and analysis.
-- **Text editor:** word, character, and reading-time statistics; whitespace cleanup; paragraph normalization; case conversion; search and replace.
+- **Text editor:** live word, character, paragraph, and sentence counts, plus a reading-time estimate; whitespace cleanup; paragraph normalization; case conversion; search and replace.
 - **Word frequency:** counts and displays frequently used words in the current text.
 - **Draft autosave:** stores the editor draft in the current browser profile.
 - **Personal notes:** create, edit, search, copy, delete, import, and export notes as JSON.
