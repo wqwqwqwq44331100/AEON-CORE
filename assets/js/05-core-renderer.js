@@ -355,7 +355,9 @@
         if (!panel || !q.philosophyContext || typeof window.renderPhilosophyContext !== 'function') return;
         panel.innerHTML = window.renderPhilosophyContext(q);
         const labels = panel.querySelectorAll('.philosophy-context-heading > span,.philosophy-context-card > span,.philosophy-context-footer span');
-        const replacements = ['ПРЕДМЕТНЫЙ КОНТЕКСТ','ПОНЯТИЙНАЯ РАМКА','МЕТОД И АНАЛИЗ','ПРИМЕР ИЗ ПРАКТИКИ','СМЫСЛ ВИЗУАЛЬНОГО ОБРАЗА','ВОПРОС ДЛЯ ПРОВЕРКИ ПОНИМАНИЯ','ГРАНИЦЫ И ОГРАНИЧЕНИЯ'];
+        const replacements = window.AEON_LANG === 'en'
+            ? ['SUBJECT CONTEXT','CONCEPTUAL CONTEXT','METHOD AND ANALYSIS','PRACTICAL EXAMPLE','VISUAL MEANING','COMPREHENSION CHECK','LIMITS OF INTERPRETATION']
+            : ['ПРЕДМЕТНЫЙ КОНТЕКСТ','ПОНЯТИЙНАЯ РАМКА','МЕТОД И АНАЛИЗ','ПРИМЕР ИЗ ПРАКТИКИ','СМЫСЛ ВИЗУАЛЬНОГО ОБРАЗА','ВОПРОС ДЛЯ ПРОВЕРКИ ПОНИМАНИЯ','ГРАНИЦЫ И ОГРАНИЧЕНИЯ'];
         labels.forEach((label, index) => { if (replacements[index]) label.textContent = replacements[index]; });
     };
 
@@ -488,7 +490,7 @@
         q.philosophyContext = result.context;
         q.sig = typeof computeSig === 'function' ? computeSig(`${q.id}|${result.text}|${q.author}|${variation}`) : String(q.id);
         const artStyle = $('#studio-art-style')?.value || 'orbital';
-        q.archetype = ({orbital:'Орбитальная геометрия',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[artStyle] || artLabel();
+        q.archetype = (english ? {orbital:'Orbital geometry',fractal:'Fractal structure',architecture:'Cyber architecture',organic:'Organic form',neural:'Neural network'} : {orbital:'Орбитальная геометрия',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[artStyle] || artLabel();
         q.studioMaterial = result.text;
         q.studioVariation = variation;
         lastResult = {topic, key, result, id:q.id};
@@ -516,7 +518,9 @@
         if (sigHud) sigHud.textContent = `SIG: ${String(q.sig).slice(0, 10)}`;
         updateContextPanel(q);
         const caption = $('.visual-caption');
-        if (caption) caption.innerHTML = `<span class="visual-caption-tag">ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>Композиция «${escapeHtml(topic)}» использует стиль «${escapeHtml(artLabel())}». Это метафорическое изображение структуры темы, а не документальное свидетельство или точная схема.</p>`;
+        if (caption) caption.innerHTML = english
+            ? `<span class="visual-caption-tag">VISUAL INTERPRETATION • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>The “${escapeHtml(topic)}” composition uses the “${escapeHtml(artLabel())}” style. It is a visual metaphor for the topic's structure, not documentary evidence or a precise diagram.</p>`
+            : `<span class="visual-caption-tag">ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>Композиция «${escapeHtml(topic)}» использует стиль «${escapeHtml(artLabel())}». Это метафорическое изображение структуры темы, а не документальное свидетельство или точная схема.</p>`;
         const mainCanvas = $('#main-art-canvas');
         const previewCanvas = $('#studio-preview-canvas');
         const visualData = {...q, id:`${q.id}-${variation}`, archIdx:({orbital:0,fractal:1,architecture:2,organic:3,neural:4})[artStyle] ?? q.archIdx};
@@ -526,7 +530,7 @@
         const status = $('#studio-output-status');
         if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${result.text.length} CHARACTERS` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${result.text.length} СИМВОЛОВ`;
         const save = $('.btn-save');
-        if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? '★ В СЕЙФЕ' : '☆ СОХРАНИТЬ';
+        if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? (english ? '★ IN VAULT' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : '☆ СОХРАНИТЬ');
         if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);
     }
 
