@@ -350,7 +350,7 @@ if(rendererDeclaration<0||rendererExport<rendererDeclaration||rendererSource.inc
 if(!serviceWorker.includes("BASE_PATH + 'assets/js/05-core-renderer.js?v=20261224-renderer-localization-fix'") )errors.push('Offline cache must precache the versioned Studio renderer.');
 if(!read('en/index.html').includes('AEON CORE is a local-first creative workspace'))errors.push('English page metadata is incomplete.');
 if(!read('en/index.html').includes('aeon-language-visibility-gate')||!css.includes('html.aeon-language-pending body{visibility:hidden!important}'))errors.push('English language rendering gate is missing.');
-if(!read('assets/js/21-language.js').includes("document.documentElement.classList.remove('aeon-language-pending')"))errors.push('English language rendering gate is not released after translation.');
+if(!language.includes('const revealPage = () => {')||!language.includes('core.childElementCount > 0')||!language.includes("root.classList.remove('aeon-language-pending')"))errors.push('English language rendering gate must be released after the first translated core render.');
 if(!read('assets/js/26-local-customization.js').includes('aeonCoreActiveWorkspaceTab_v1')||!read('assets/js/26-local-customization.js').includes('aeon_reader_preferences'))errors.push('Portable profile transfer coverage is incomplete.');
 if(!read('assets/js/27-prompt-library.js').includes('const text=english()?item[3]:item[4];'))errors.push('Prompt library language-aware search is missing.');
 const legacyVersion='v7'+'.0';
