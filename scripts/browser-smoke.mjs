@@ -34,6 +34,25 @@ await new Promise(resolve=>server.listen(4173,'127.0.0.1',resolve));
 const browser=await chromium.launch({headless:true});
 const failures=[];
 const stylesheetFiles=["01-foundation.css","02-core-visuals.css","03-archive-dialogs.css","04-audio-workbench.css","05-studio-security.css","06-navigation-workspace.css","07-controls-reading.css","08-launch-visual-effects.css","09-generated-content.css","10-toolbox-local-features.css"];
+const untranslatedEnglish=async page=>page.evaluate(()=>{
+    const pattern=/[А-Яа-яЁёІіЇїЄєҐґ]/;
+    const excluded='script,style,textarea,input,code,pre,svg,[contenteditable="true"]';
+    const findings=[];
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    let node;
+    while((node=walker.nextNode())){
+        const parent=node.parentElement;
+        const value=node.nodeValue.trim();
+        if(!parent||!value||parent.closest(excluded))continue;
+        if(pattern.test(value))findings.push({tag:parent.tagName,text:value.slice(0,120)});
+    }
+    const attributes=['placeholder','title','aria-label','aria-description','aria-valuetext','alt','data-topic'];
+    for(const element of document.querySelectorAll('*'))for(const name of attributes){
+        const value=element.getAttribute(name);
+        if(value&&pattern.test(value))findings.push({tag:element.tagName,attribute:name,text:value.slice(0,120)});
+    }
+    return findings.slice(0,80);
+});
 const assertStylesheets=async page=>{
     const loaded=await page.evaluate(()=>Array.from(document.styleSheets).map(sheet=>sheet.href).filter(Boolean).map(href=>new URL(href).pathname).filter(path=>path.startsWith('/assets/css/')));
     assert.deepEqual(loaded,stylesheetFiles.map(file=>'/assets/css/'+file));
@@ -175,6 +194,8 @@ try{
     assert.equal(await englishManifest.getAttribute('href'),'../manifest.en.webmanifest');
     assert.equal(new URL(await englishManifest.evaluate(node=>node.href)).pathname,'/manifest.en.webmanifest');
     await launch(englishPage);
+    const untranslatedOnLoad=await untranslatedEnglish(englishPage);
+    assert.deepEqual(untranslatedOnLoad,[],'English page contains untranslated Russian UI text: '+JSON.stringify(untranslatedOnLoad));
     assert.equal(await englishPage.evaluate(()=>window.AEON_LANG),'en');
     assert.equal(await englishPage.locator('#aeon-language-switcher').getAttribute('aria-label'),'Site language');
     assert.equal(await englishPage.locator('#aeon-generation-context-title').textContent(),'EXTENDED GENERATION CONTEXT');
@@ -291,6 +312,8 @@ try{
     assert.equal(await englishPage.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()),'#a78bfa');
     assert.equal(await englishPage.evaluate(()=>document.body.dataset.aeonMotion),'reduced');
     assert.equal(await englishPage.locator('#aeon-generation-perspective').inputValue(),'critical');
+    const untranslatedAfterUse=await untranslatedEnglish(englishPage);
+    assert.deepEqual(untranslatedAfterUse,[],'English interface exposed untranslated Russian UI text after interaction: '+JSON.stringify(untranslatedAfterUse));
 
     assert.ok(await englishPage.locator('#music-next-track').count());
     assert.equal(await englishPage.locator('#music-next-track').getAttribute('title'),'Create next composition');
