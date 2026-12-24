@@ -350,6 +350,7 @@
         apply();
     });
     window.addEventListener('aeon:languagechange',render);
+    window.addEventListener('aeon:core-rendered',apply);
     settings=normalize(settings);
     render();
     apply();
