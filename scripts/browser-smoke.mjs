@@ -206,7 +206,7 @@ try{
     await englishPage.locator('#aeon-generation-context > summary').click();
     assert.equal(await englishPage.locator('#aeon-generation-context').evaluate(node=>node.open),true);
     assert.equal((await englishPage.locator('#studio .studio-title').textContent()).trim(),'Universal Knowledge Studio');
-    assert.equal(await englishPage.locator('script[src*="05-core-renderer.js"]').getAttribute('src'),'../assets/js/05-core-renderer.js?v=20261224-renderer-tone-fix');
+    assert.equal(await englishPage.locator('script[src*="05-core-renderer.js"]').getAttribute('src'),'../assets/js/05-core-renderer.js?v=20261224-renderer-localization-fix');
     assert.equal(await englishPage.evaluate(()=>typeof window.AEON_GENERATE_STUDIO),'function');
     assert.equal(await englishPage.evaluate(()=>typeof window.AEON_GENERATE_STUDIO),'function');
     assert.equal((await englishPage.locator('label[for="studio-topic"]').textContent()).trim(),'TOPIC, QUESTION OR TASK');
@@ -264,10 +264,15 @@ try{
     assert.ok((await englishPage.locator('.quote-author').textContent()).includes('School:'));
     const generatedEnglish=await englishPage.locator('#studio-output').inputValue();
     assert.ok(!/[А-Яа-яЁё]/.test(generatedEnglish));
+    const untranslatedAfterGeneration=await untranslatedEnglish(englishPage);
+    assert.deepEqual(untranslatedAfterGeneration,[],'English interface contains untranslated text after Studio generation: '+JSON.stringify(untranslatedAfterGeneration));
     assert.ok(generatedEnglish.includes('INTERNAL ATTRIBUTION'));
     assert.ok((await englishPage.locator('.visual-hud span:first-child').textContent()).startsWith('ARCHETYPE:'));
     assert.ok((await englishPage.locator('.visual-caption').innerText()).includes('VISUAL INTERPRETATION'));
+    assert.ok(!/[А-Яа-яЁёІіЇїЄєҐґ]/.test(await englishPage.locator('.visual-caption').innerText()));
+    assert.ok((await englishPage.locator('.btn-save').textContent()).includes('SAVE')||(await englishPage.locator('.btn-save').textContent()).includes('IN VAULT'));
     assert.ok((await englishPage.locator('#philosophy-context').innerText()).includes('CONCEPTUAL CONTEXT'));
+    assert.ok(!/[А-Яа-яЁёІіЇїЄєҐґ]/.test(await englishPage.locator('#philosophy-context').innerText()));
     assert.ok((await englishPage.locator('#philosophy-context').innerText()).includes('LIMITS OF INTERPRETATION'));
     await englishPage.locator('#aeon-prompt-library > summary').click();
     await englishPage.locator('#aeon-prompt-library-search').fill('decisions they make');
