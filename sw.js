@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aeon-core-shell-v20';
+const CACHE_NAME = 'aeon-core-shell-v21';
 const BASE_PATH = new URL('./', self.location.href).pathname;
 const APP_FILES = [
     BASE_PATH,
