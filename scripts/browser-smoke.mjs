@@ -197,6 +197,7 @@ try{
     const untranslatedOnLoad=await untranslatedEnglish(englishPage);
     assert.deepEqual(untranslatedOnLoad,[],'English page contains untranslated Russian UI text: '+JSON.stringify(untranslatedOnLoad));
     assert.equal(await englishPage.evaluate(()=>window.AEON_LANG),'en');
+    assert.deepEqual(await englishPage.locator('#aeon-language-switcher option').allTextContents(),['RUSSIAN','ENGLISH']);
     assert.equal(await englishPage.locator('#aeon-language-switcher').getAttribute('aria-label'),'Site language');
     assert.equal(await englishPage.locator('#aeon-generation-context-title').textContent(),'EXTENDED GENERATION CONTEXT');
     await englishPage.locator('.site-nav-links [data-section-link="studio"]').click();
