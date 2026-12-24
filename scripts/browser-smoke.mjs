@@ -261,7 +261,7 @@ try{
     const generatedPreview=await englishPage.locator('#studio-output').inputValue();
     for(const heading of ['CONTEXT AND SCOPE','EXECUTIVE SUMMARY','STAKEHOLDER PERSPECTIVES','EVIDENCE VERIFICATION PLAN','MINI GLOSSARY','ILLUSTRATIVE EXAMPLE','PRACTICAL ACTION PLAN'])assert.ok(generatedPreview.includes(heading),'Missing generated section: '+heading+'; output: '+generatedPreview.slice(0,1200));
     assert.ok((await englishPage.locator('#studio-output-status').textContent()).trim().startsWith('READY • ')&&(await englishPage.locator('#studio-output-status').textContent()).trim().endsWith(' CHARACTERS'));
-    assert.ok((await englishPage.locator('.domain-pill').textContent()).trim().length>0);
+    assert.ok((await englishPage.locator('#core-render .domain-pill').textContent()).trim().length>0);
     assert.ok((await englishPage.locator('.quote-author').textContent()).includes('School:'));
     const generatedEnglish=await englishPage.locator('#studio-output').inputValue();
     assert.ok(!/[А-Яа-яЁё]/.test(generatedEnglish));
