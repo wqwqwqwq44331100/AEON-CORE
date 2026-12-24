@@ -666,7 +666,35 @@
         }
         if (typeof window.AEON_REFRESH_LANGUAGE === 'function') window.AEON_REFRESH_LANGUAGE(language);
         window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language,preference}}));
-        document.documentElement.classList.remove('aeon-language-pending');
+        revealPage();
+    };
+    const revealPage = () => {
+        const root = document.documentElement;
+        if (!root.classList.contains('aeon-language-pending')) return;
+        const core = document.getElementById('core-render');
+        if (!core) {
+            requestAnimationFrame(() => root.classList.remove('aeon-language-pending'));
+            return;
+        }
+        let observer = null;
+        let fallback = null;
+        let finished = false;
+        const finish = () => {
+            if (finished) return;
+            finished = true;
+            observer?.disconnect();
+            if (fallback !== null) clearTimeout(fallback);
+            requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('aeon-language-pending')));
+        };
+        if (core.childElementCount > 0) {
+            finish();
+            return;
+        }
+        observer = new MutationObserver(() => {
+            if (core.childElementCount > 0) finish();
+        });
+        observer.observe(core,{childList:true});
+        fallback = window.setTimeout(finish,5000);
     };
     const observer = new MutationObserver(records => {
         const addedElements = new Set();
