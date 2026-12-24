@@ -523,6 +523,15 @@
         ['Кнопка ИНСТРУМЕНТЫ','TOOLS button'],
         ['→ / Пробел','→ / Space']
     ]);
+    pairs.push(...[
+        ['СЛОВА','WORDS'],
+        ['СИМВОЛЫ','CHARACTERS'],
+        ['АБЗАЦЫ','PARAGRAPHS'],
+        ['символов','characters'],
+        ['Чтение материала','Reading material'],
+        ['AEON CORE — материал','AEON CORE — material'],
+        ['Уточняйте тему конкретным вопросом, периодом, регионом или аудиторией. Чем яснее исходная задача, тем последовательнее получится материал.','Make the topic more specific with a question, time period, region, or audience. The clearer the initial task, the more coherent the result.']
+    ]);
     const dictionary = new Map(pairs);
     const reverseDictionary = new Map();
     for (const [ru,en] of pairs) if (!reverseDictionary.has(en)) reverseDictionary.set(en,ru);
