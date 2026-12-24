@@ -243,7 +243,17 @@
         link.remove();
         setTimeout(()=>URL.revokeObjectURL(url),1200);
     };
-    const transferKeys=['aeonCorePreferences_v1','aeon_reader_preferences','aeonCoreActiveWorkspaceTab_v1','aeon_core_prompt_history_v1'];
+    const transferKeys=['aeonCorePreferences_v1','aeon_reader_preferences','aeonCoreActiveWorkspaceTab_v1','aeon_core_prompt_history_v1','aeon_core_motion_engine_v1'];
+    const normalizeMotionTransfer=value=>{
+        if(!value||typeof value!=='object'||Array.isArray(value))return null;
+        const clean={version:1};
+        if(['aurora','orbit','tide','pulse','nebula'].includes(value.scene))clean.scene=value.scene;
+        if(Number.isFinite(value.intensity))clean.intensity=Math.round(Math.max(0,Math.min(100,value.intensity)));
+        if(Number.isFinite(value.speed))clean.speed=Math.round(Math.max(50,Math.min(200,value.speed))/5)*5;
+        if(Number.isFinite(value.particles))clean.particles=Math.round(Math.max(12,Math.min(140,value.particles))/4)*4;
+        for(const key of ['pointer','enabled','collapsed'])if(typeof value[key]==='boolean')clean[key]=value[key];
+        return clean;
+    };
     const readTransferable=()=>{
         const values={};
         for(const key of transferKeys){
@@ -255,6 +265,10 @@
             }
             try{
                 const parsed=JSON.parse(value);
+                if(key==='aeon_core_motion_engine_v1'){
+                    const clean=normalizeMotionTransfer(parsed);
+                    if(clean)values[key]=JSON.stringify(clean);
+                }
                 if(key==='aeonCorePreferences_v1'&&parsed&&typeof parsed==='object'&&!Array.isArray(parsed)){
                     const clean={version:1,studio:{}};
                     for(const name of ['musicEnabled','autoEnabled','zenEnabled'])if(typeof parsed[name]==='boolean')clean[name]=parsed[name];
@@ -281,6 +295,12 @@
             const value=raw[key];
             if(typeof value!=='string'||value.length>100000)continue;
             if(key==='aeonCoreActiveWorkspaceTab_v1'&&['core-render','studio','archive','security-center'].includes(value))values[key]=value==='archive'?'core-render':value;
+            if(key==='aeon_core_motion_engine_v1'){
+                try{
+                    const clean=normalizeMotionTransfer(JSON.parse(value));
+                    if(clean)values[key]=JSON.stringify(clean);
+                }catch(error){}
+            }
             if(key==='aeonCorePreferences_v1'||key==='aeon_reader_preferences'||key==='aeon_core_prompt_history_v1'){
                 try{
                     const parsed=JSON.parse(value);

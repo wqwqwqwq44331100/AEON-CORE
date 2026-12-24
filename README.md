@@ -39,6 +39,8 @@ The expanded generator also supports balanced, critical, comparative, strategic,
 
 The Appearance panel saves accent color, content width, text scale, background intensity, density, grid visibility, and animation preferences. Its portable profile file can transfer appearance and generator settings between browsers. This is a manual JSON transfer, not automatic cloud synchronization.
 
+The visual motion engine adds five procedural scenes (aurora, orbit, tide, pulse, and nebula), interactive particles, adjustable speed and intensity, pointer response, scroll-based section reveals, random scene generation, pause, and reset. Settings are saved in the browser and included in the portable profile. The system reduced-motion preference and the Reduced or Off appearance settings are respected.
+
 Supported material formats include:
 
 - Article or explanation

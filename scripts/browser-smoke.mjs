@@ -33,7 +33,7 @@ const server=http.createServer((request,response)=>{
 await new Promise(resolve=>server.listen(4173,'127.0.0.1',resolve));
 const browser=await chromium.launch({headless:true});
 const failures=[];
-const stylesheetFiles=["01-foundation.css","02-core-visuals.css","03-archive-dialogs.css","04-audio-workbench.css","05-studio-security.css","06-navigation-workspace.css","07-controls-reading.css","08-launch-visual-effects.css","09-generated-content.css","10-toolbox-local-features.css"];
+const stylesheetFiles=["01-foundation.css","02-core-visuals.css","03-archive-dialogs.css","04-audio-workbench.css","05-studio-security.css","06-navigation-workspace.css","07-controls-reading.css","08-launch-visual-effects.css","09-generated-content.css","10-toolbox-local-features.css","11-ambient-engine.css"];
 const untranslatedEnglish=async page=>page.evaluate(()=>{
     const pattern=/[А-Яа-яЁёІіЇїЄєҐґ]/;
     const excluded='script,style,textarea,input,code,pre,svg,[contenteditable="true"]';
@@ -93,6 +93,31 @@ try{
     await page.goto('http://127.0.0.1:4173/ru/',{waitUntil:'networkidle'});
     await assertStylesheets(page);
     await launch(page);
+    await page.locator('#aeon-motion-deck').waitFor({state:'visible'});
+    assert.equal(await page.locator('#aeon-motion-title').textContent(),'ДВИЖОК ВИЗУАЛЬНОГО ДВИЖЕНИЯ');
+    assert.equal(await page.locator('#aeon-motion-canvas').count(),1);
+    await page.locator('#aeon-motion-scene').selectOption('orbit');
+    await page.locator('#aeon-motion-intensity').evaluate(element=>{element.value='73';element.dispatchEvent(new Event('input',{bubbles:true}));});
+    await page.locator('#aeon-motion-speed').evaluate(element=>{element.value='145';element.dispatchEvent(new Event('input',{bubbles:true}));});
+    await page.locator('#aeon-motion-particles').evaluate(element=>{element.value='88';element.dispatchEvent(new Event('input',{bubbles:true}));});
+    await page.locator('#aeon-motion-pointer').uncheck();
+    const motionBeforeReload=await page.evaluate(()=>JSON.parse(localStorage.getItem('aeon_core_motion_engine_v1')||'null'));
+    assert.ok(motionBeforeReload&&motionBeforeReload.scene==='orbit'&&motionBeforeReload.intensity===73&&motionBeforeReload.speed===145&&motionBeforeReload.particles===88&&motionBeforeReload.pointer===false);
+    await page.locator('#aeon-motion-pause').click();
+    assert.equal(await page.locator('#aeon-motion-pause').getAttribute('aria-pressed'),'true');
+    await page.locator('#aeon-motion-pause').click();
+    assert.equal(await page.locator('#aeon-motion-pause').getAttribute('aria-pressed'),'false');
+    await page.locator('#aeon-motion-collapse').click();
+    assert.equal(await page.locator('#aeon-motion-controls').isVisible(),false);
+    await page.locator('#aeon-motion-collapse').click();
+    await page.reload({waitUntil:'networkidle'});
+    await launch(page);
+    assert.equal(await page.locator('#aeon-motion-scene').inputValue(),'orbit');
+    assert.equal(await page.locator('#aeon-motion-speed').inputValue(),'145');
+    assert.equal(await page.locator('#aeon-motion-particles').inputValue(),'88');
+    assert.equal(await page.locator('#aeon-motion-pointer').isChecked(),false);
+    await page.locator('#aeon-motion-reset').click();
+    assert.equal(JSON.parse(await page.evaluate(()=>localStorage.getItem('aeon_core_motion_engine_v1'))).scene,'aurora');
     await openToolbox(page);
     await clickTab(page,'editor');
     await page.locator('#aeon-toolbox-editor').fill('persistence test');
@@ -171,6 +196,7 @@ try{
     assert.equal((await page.locator('#aeon-prompt-library-title').textContent()).trim(),'БИБЛИОТЕКА ИДЕЙ И ВОПРОСОВ');
     await clickTab(page,'customization');
     assert.equal(await page.locator('#aeon-customization-tab').textContent(),'ОФОРМЛЕНИЕ');
+    assert.equal(await page.locator('#aeon-motion-title').textContent(),'ДВИЖОК ВИЗУАЛЬНОГО ДВИЖЕНИЯ');
     await page.locator('#aeon-language-switcher').selectOption('en');
     await page.waitForURL('**/en/');
     await launch(page);
@@ -196,6 +222,8 @@ try{
     assert.equal(await englishManifest.getAttribute('href'),'../manifest.en.webmanifest');
     assert.equal(new URL(await englishManifest.evaluate(node=>node.href)).pathname,'/manifest.en.webmanifest');
     await launch(englishPage);
+    assert.equal(await englishPage.locator('#aeon-motion-title').textContent(),'VISUAL MOTION ENGINE');
+    assert.equal(await englishPage.locator('#aeon-motion-scene-label').textContent(),'SCENE');
     const untranslatedOnLoad=await untranslatedEnglish(englishPage);
     assert.deepEqual(untranslatedOnLoad,[],'English page contains untranslated Russian UI text: '+JSON.stringify(untranslatedOnLoad));
     assert.equal(await englishPage.evaluate(()=>window.AEON_LANG),'en');
@@ -287,6 +315,8 @@ try{
     await openToolbox(englishPage);
     await clickTab(englishPage,'customization');
     assert.equal(await englishPage.locator('#aeon-customization-tab').textContent(),'APPEARANCE');
+    await englishPage.locator('#aeon-motion-scene').selectOption('nebula');
+    await englishPage.locator('#aeon-motion-intensity').evaluate(element=>{element.value='81';element.dispatchEvent(new Event('input',{bubbles:true}));});
     await englishPage.locator('#aeon-custom-preset').selectOption('violet');
     await englishPage.locator('#aeon-custom-width').evaluate(element=>{element.value='1520';element.dispatchEvent(new Event('input',{bubbles:true}));});
     await englishPage.locator('#aeon-custom-scale').evaluate(element=>{element.value='110';element.dispatchEvent(new Event('input',{bubbles:true}));});
@@ -320,6 +350,9 @@ try{
     assert.ok(portableProfile.settings.transferable['aeon_reader_preferences']);
     assert.equal(portableProfile.settings.transferable['aeonCoreActiveWorkspaceTab_v1'],'studio');
     assert.ok(portableProfile.settings.transferable['aeon_core_prompt_history_v1']);
+    const portableMotion=JSON.parse(portableProfile.settings.transferable['aeon_core_motion_engine_v1']);
+    assert.equal(portableMotion.scene,'nebula');
+    assert.equal(portableMotion.intensity,81);
     fs.unlinkSync(portablePath);
     await englishPage.locator('#aeon-custom-preset').selectOption('amber');
     await englishPage.locator('#aeon-custom-file').setInputFiles({name:'aeon-profile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(portableProfile))});
@@ -329,6 +362,9 @@ try{
     assert.equal(JSON.parse(await englishPage.evaluate(()=>localStorage.getItem('aeon_reader_preferences'))).fontSize,21);
     assert.equal(await englishPage.evaluate(()=>localStorage.getItem('aeonCoreActiveWorkspaceTab_v1')),'studio');
     assert.ok(JSON.parse(await englishPage.evaluate(()=>localStorage.getItem('aeon_core_prompt_history_v1'))).includes('Portable topic restored'));
+    const restoredMotion=JSON.parse(await englishPage.evaluate(()=>localStorage.getItem('aeon_core_motion_engine_v1')));
+    assert.equal(restoredMotion.scene,'nebula');
+    assert.equal(restoredMotion.intensity,81);
     assert.equal(await englishPage.locator('#studio-topic').inputValue(),'Portable topic restored');
     assert.equal(await englishPage.locator('#aeon-generation-perspective').inputValue(),'critical');
     await englishPage.reload({waitUntil:'networkidle'});
