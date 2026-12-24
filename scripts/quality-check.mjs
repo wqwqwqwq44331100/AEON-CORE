@@ -346,7 +346,7 @@ const rendererSource=read('assets/js/05-core-renderer.js');
 const rendererDeclaration=rendererSource.indexOf('function renderWithFormat()');
 const rendererExport=rendererSource.indexOf('window.AEON_GENERATE_STUDIO = renderWithFormat;');
 if(rendererDeclaration<0||rendererExport<rendererDeclaration||rendererSource.includes('const renderWithFormat ='))errors.push('Studio renderer must use a hoisted function declaration before it is exposed on window.');
-if(!serviceWorker.includes("BASE_PATH + 'assets/js/05-core-renderer.js?v=20261224-renderer-tone-fix'") )errors.push('Offline cache must precache the versioned Studio renderer.');
+if(!serviceWorker.includes("BASE_PATH + 'assets/js/05-core-renderer.js?v=20261224-renderer-localization-fix'") )errors.push('Offline cache must precache the versioned Studio renderer.');
 if(!read('en/index.html').includes('AEON CORE is a local-first creative workspace'))errors.push('English page metadata is incomplete.');
 if(!read('en/index.html').includes('aeon-language-visibility-gate')||!css.includes('html.aeon-language-pending body{visibility:hidden!important}'))errors.push('English language rendering gate is missing.');
 if(!read('assets/js/21-language.js').includes("document.documentElement.classList.remove('aeon-language-pending')"))errors.push('English language rendering gate is not released after translation.');
