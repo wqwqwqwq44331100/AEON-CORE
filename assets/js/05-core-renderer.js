@@ -171,6 +171,7 @@
     const artLabel = () => $('#studio-art-style')?.selectedOptions[0]?.textContent || 'Генеративная композиция';
 
     const buildMaterial = (topic, key, version) => {
+        const tone = toneSelect.value || (window.AEON_LANG === 'en' ? 'meditative' : 'explainer');
         if (window.AEON_LANG === 'en') {
             const labels = {
                 philosophy:'Philosophy', medicine:'Medicine and health', psychology:'Psychology', science:'Science and research',
@@ -266,7 +267,6 @@
         const p = profiles[key] || profiles.general;
         const audience = $('#studio-audience')?.value || 'general';
         const purpose = $('#studio-purpose')?.value || 'understand';
-        const tone = toneSelect.value || 'explainer';
         const length = $('#studio-length')?.value || 'medium';
         const sourceNotes = clean($('#studio-source-notes')?.value || '').slice(0, 4000);
         const detail = Number($('#studio-detail')?.value || 4);
