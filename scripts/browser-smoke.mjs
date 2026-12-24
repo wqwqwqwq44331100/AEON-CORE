@@ -240,7 +240,7 @@ try{
     await englishPage.locator('#studio-topic').fill('Ethics of automated decision systems');
     const contextPreview=await englishPage.evaluate(()=>window.AEON_BUILD_CONTEXT('Ethics of automated decision systems','ethics',1));
     assert.ok(contextPreview.includes('CONTEXT AND SCOPE')&&contextPreview.includes('EXECUTIVE SUMMARY')&&contextPreview.includes('STAKEHOLDER PERSPECTIVES')&&contextPreview.includes('EVIDENCE VERIFICATION PLAN')&&contextPreview.includes('MINI GLOSSARY')&&contextPreview.includes('ILLUSTRATIVE EXAMPLE')&&contextPreview.includes('PRACTICAL ACTION PLAN'));
-    await englishPage.evaluate(()=>{currentBlock=null;});
+    assert.equal(await englishPage.evaluate(()=>Boolean(currentBlock)),true);
     await englishPage.locator('#studio-generate').click();
     try{
         await englishPage.waitForFunction(()=>Boolean(document.getElementById('studio-output')?.value.trim()),{timeout:10000});
