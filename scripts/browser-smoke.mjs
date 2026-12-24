@@ -75,6 +75,7 @@ const newPage=async()=>{
     return page;
 };
 const launch=async page=>{
+    await page.waitForFunction(()=>Boolean(document.querySelector('#core-render .text-box'))&&!document.documentElement.classList.contains('aeon-language-pending'),null,{timeout:15000});
     await page.locator('#init-start').waitFor({state:'visible',timeout:10000});
     await page.locator('#init-start').click();
     await page.locator('#core-render .text-box').waitFor({state:'attached',timeout:15000});
@@ -189,6 +190,7 @@ try{
     assert.ok(englishOgDescription&&englishOgDescription.length>40);
     assert.ok(!/[А-Яа-яЁё]/.test(englishDescription+englishOgDescription));
     assert.equal((await englishPage.title()).includes('Creative Knowledge Studio'),true);
+    await englishPage.waitForFunction(()=>Boolean(document.querySelector('#core-render .text-box'))&&!document.documentElement.classList.contains('aeon-language-pending'),null,{timeout:15000});
     assert.equal(await englishPage.evaluate(()=>document.documentElement.classList.contains('aeon-language-pending')),false);
     const englishManifest=englishPage.locator('link[rel="manifest"][href="../manifest.en.webmanifest"]');
     assert.equal(await englishManifest.getAttribute('href'),'../manifest.en.webmanifest');
