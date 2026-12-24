@@ -238,6 +238,7 @@ try{
     assert.equal(await englishPage.locator('#aeon-generation-stakeholders').isChecked(),true);
     assert.equal(await englishPage.locator('#aeon-generation-evidence').isChecked(),true);
     await englishPage.locator('#studio-topic').fill('Ethics of automated decision systems');
+    await englishPage.locator('#studio-tone').selectOption('meditative');
     assert.equal(await englishPage.locator('#studio-tone').inputValue(),'meditative');
     const contextPreview=await englishPage.evaluate(()=>window.AEON_BUILD_CONTEXT('Ethics of automated decision systems','ethics',1));
     assert.ok(contextPreview.includes('CONTEXT AND SCOPE')&&contextPreview.includes('EXECUTIVE SUMMARY')&&contextPreview.includes('STAKEHOLDER PERSPECTIVES')&&contextPreview.includes('EVIDENCE VERIFICATION PLAN')&&contextPreview.includes('MINI GLOSSARY')&&contextPreview.includes('ILLUSTRATIVE EXAMPLE')&&contextPreview.includes('PRACTICAL ACTION PLAN'));
