@@ -532,6 +532,12 @@
         ['AEON CORE — материал','AEON CORE — material'],
         ['Уточняйте тему конкретным вопросом, периодом, регионом или аудиторией. Чем яснее исходная задача, тем последовательнее получится материал.','Make the topic more specific with a question, time period, region, or audience. The clearer the initial task, the more coherent the result.']
     ]);
+    pairs.push(...[
+        ['ИНСТРУМЕНТЫ','TOOLS'],
+        ['ФОРМАТ МАТЕРИАЛА','CONTENT FORMAT'],
+        ['До 4000 символов. Ссылки и сведения из этого поля включаются как предоставленный контекст, а не как проверенные источники.','Up to 4,000 characters. Links and details entered here are treated as supplied context, not as verified sources.'],
+        ['AEON CORE собирает материалы из встроенных предметных шаблонов, терминологических рамок и процедурных вариаций. Текст помогает организовать тему, но не выполняет поиск в интернете, не проверяет свежесть сведений и не создаёт библиографию автоматически. Для медицины, права, финансов и других ответственных областей предусмотрены отдельные ограничения и напоминания о проверке.','AEON CORE assembles material from built-in subject templates, terminology frameworks, and procedural variations. The text helps organize a topic, but it does not search the internet, verify whether information is current, or create a bibliography automatically. Additional limitations and verification reminders apply to medicine, law, finance, and other high-impact fields.']
+    ]);
     const dictionary = new Map(pairs);
     const reverseDictionary = new Map();
     for (const [ru,en] of pairs) if (!reverseDictionary.has(en)) reverseDictionary.set(en,ru);
@@ -562,6 +568,7 @@
         ['Образ интерпретирует понятие «','The image interprets “'],
         ['» в смысловом поле «','” within the semantic field “'],
         ['». Геометрия переводит абстрактную тему в систему визуальных отношений, акцентов и направлений.','”. Geometry translates the abstract topic into a system of visual relationships, accents, and directions.'],
+        ['симв.','chars'],
         ['Следующая итерация','Next iteration']
     ];
     fragments.sort((a,b) => b[0].length - a[0].length);
