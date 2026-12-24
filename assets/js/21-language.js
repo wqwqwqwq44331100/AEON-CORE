@@ -597,26 +597,28 @@
         const next = phrase(node.nodeValue);
         if (next !== node.nodeValue) node.nodeValue = next;
     };
+    const translateAttributes = element => {
+        if (!(element instanceof Element)) return;
+        if (element.matches('script,style,code,pre,[contenteditable="true"]')) return;
+        for (const name of ['placeholder','title','aria-label','aria-description','aria-valuetext','alt','data-topic']) {
+            if (element.hasAttribute(name)) {
+                const value = element.getAttribute(name);
+                const next = phrase(value);
+                if (next !== value) element.setAttribute(name,next);
+            }
+        }
+        if (element.tagName === 'INPUT' && ['button','submit','reset'].includes(element.type) && element.hasAttribute('value')) {
+            const value = element.getAttribute('value');
+            const next = phrase(value);
+            if (next !== value) element.setAttribute('value',next);
+        }
+        if (element.tagName === 'OPTION' && element.textContent) element.textContent = phrase(element.textContent);
+    };
     const translateElement = element => {
         if (!(element instanceof Element)) return;
         if (element.matches('script,style,code,pre,[contenteditable="true"]')) return;
-        const elements = [element,...element.querySelectorAll('*')];
-        for (const target of elements) {
-            if (target.matches('script,style,code,pre,[contenteditable="true"]')) continue;
-            for (const name of ['placeholder','title','aria-label','aria-description','aria-valuetext','alt','data-topic']) {
-                if (target.hasAttribute(name)) {
-                    const value = target.getAttribute(name);
-                    const next = phrase(value);
-                    if (next !== value) target.setAttribute(name,next);
-                }
-            }
-            if (target.tagName === 'INPUT' && ['button','submit','reset'].includes(target.type) && target.hasAttribute('value')) {
-                const value = target.getAttribute('value');
-                const next = phrase(value);
-                if (next !== value) target.setAttribute('value',next);
-            }
-            if (target.tagName === 'OPTION' && target.textContent) target.textContent = phrase(target.textContent);
-        }
+        translateAttributes(element);
+        element.querySelectorAll('*').forEach(translateAttributes);
         const walker = document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
         let node;
         while ((node = walker.nextNode())) translateNode(node);
@@ -667,14 +669,31 @@
         document.documentElement.classList.remove('aeon-language-pending');
     };
     const observer = new MutationObserver(records => {
+        const addedElements = new Set();
+        const addedTextNodes = new Set();
+        const changedAttributes = new Set();
         for (const record of records) {
             if (record.type === 'characterData') translateNode(record.target);
-            if (record.type === 'childList') record.addedNodes.forEach(node => {
-                if (node.nodeType === Node.TEXT_NODE) translateNode(node);
-                else if (node.nodeType === Node.ELEMENT_NODE) translateElement(node);
-            });
-            if (record.type === 'attributes') translateElement(record.target);
+            if (record.type === 'childList') for (const node of record.addedNodes) {
+                if (node.nodeType === Node.TEXT_NODE) addedTextNodes.add(node);
+                else if (node.nodeType === Node.ELEMENT_NODE) addedElements.add(node);
+            }
+            if (record.type === 'attributes') changedAttributes.add(record.target);
         }
+        for (const element of addedElements) {
+            let parent = element.parentElement;
+            let nested = false;
+            while (parent) {
+                if (addedElements.has(parent)) {
+                    nested = true;
+                    break;
+                }
+                parent = parent.parentElement;
+            }
+            if (!nested) translateElement(element);
+        }
+        addedTextNodes.forEach(translateNode);
+        changedAttributes.forEach(translateAttributes);
     });
     observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label','aria-description','aria-valuetext','alt','data-topic']});
     const openLanguage = value => {
