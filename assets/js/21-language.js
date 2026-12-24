@@ -629,6 +629,10 @@
         window.AEON_LANG = language;
         document.documentElement.lang = language;
         document.documentElement.dataset.language = language;
+        const russianOption = select.querySelector('option[value="ru"]');
+        const englishOption = select.querySelector('option[value="en"]');
+        if (russianOption) russianOption.textContent = language === 'en' ? 'RUSSIAN' : 'РУССКИЙ';
+        if (englishOption) englishOption.textContent = 'ENGLISH';
         document.title = language === 'en' ? 'AEON CORE | Creative Knowledge Studio' : 'AEON CORE | НЕРАЗРУШИМОЕ ЯДРО';
         const description = language === 'en'
             ? 'AEON CORE — a local creative workspace for ideas, text, visual art, music, and personal archives.'
