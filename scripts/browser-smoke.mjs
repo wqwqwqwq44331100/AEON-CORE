@@ -298,6 +298,9 @@ try{
     assert.equal(await englishPage.locator('[data-tool-tab="editor"]').getAttribute('aria-selected'),'true');
     await clickTab(englishPage,'local-backup');
     assert.equal(await englishPage.locator('#aeon-local-backup-tab').textContent(),'BACKUPS');
+    assert.equal(await englishPage.locator('[data-tool-panel="local-backup"]').getAttribute('aria-labelledby'),'aeon-local-backup-tab');
+    await clickTab(englishPage,'customization');
+    assert.equal(await englishPage.locator('[data-tool-panel="customization"]').getAttribute('aria-labelledby'),'aeon-customization-tab');
     await englishPage.locator('#aeon-toolbox-dialog').evaluate(dialog=>dialog.close());
     await englishPage.locator('#aeon-generation-context-select').selectOption('ethics');
     await englishPage.locator('#aeon-generation-audience').selectOption('research');

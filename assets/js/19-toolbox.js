@@ -83,8 +83,9 @@
         panels.forEach(panel => {
             if (!panel.id) panel.id = 'aeon-tool-panel-' + panel.dataset.toolPanel;
             panel.hidden = panel !== selectedPanel;
+            const label = tabs.find(tab => tab.dataset.toolTab === panel.dataset.toolPanel);
             panel.setAttribute('role','tabpanel');
-            panel.setAttribute('aria-labelledby','aeon-tool-tab-' + panel.dataset.toolPanel);
+            panel.setAttribute('aria-labelledby',label ? label.id : '');
             panel.setAttribute('aria-hidden',String(panel !== selectedPanel));
         });
         if (persist) {
@@ -99,10 +100,11 @@
         try {
             saved = localStorage.getItem(activeTabKey) || '';
         } catch (error) {}
-        if (!setPanel(saved,false)) {
-            const initial = dialog.querySelector('[data-tool-tab][aria-selected="true"]') || dialog.querySelector('[data-tool-tab]');
-            if (initial) setPanel(initial.dataset.toolTab,false);
-        }
+        const tabs = Array.from(dialog.querySelectorAll('[data-tool-tab]'));
+        const target = tabs.find(tab => tab.dataset.toolTab === saved);
+        const initial = dialog.querySelector('[data-tool-tab][aria-selected="true"]') || dialog.querySelector('[data-tool-tab]');
+        if (target) target.click();
+        else if (initial) setPanel(initial.dataset.toolTab,false);
     };
     const english = () => window.AEON_LANG === 'en';
     const cleanTopic = () => topic.value.trim() || (english() ? 'The future of human thought' : 'Исследование человеческого мышления');
@@ -514,7 +516,7 @@
         else return;
         event.preventDefault();
         const next = tabs[nextIndex];
-        setPanel(next.dataset.toolTab);
+        next.click();
         next.focus();
     });
     dialog.addEventListener('click', event => {

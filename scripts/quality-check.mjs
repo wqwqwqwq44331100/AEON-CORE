@@ -318,7 +318,7 @@ if(serviceWorker.includes('assets/css/site.css'))errors.push('The old monolithic
 if(!read('assets/js/19-toolbox.js').includes("localStorage.setItem(draftKey,editor.value)"))errors.push('Editor draft persistence is missing.');
 if(!read('assets/js/19-toolbox.js').includes('restoreFocusState'))errors.push('Focus timer restoration is missing.');
 const toolboxSource=read('assets/js/19-toolbox.js');
-if(!toolboxSource.includes('aeon_core_toolbox_active_tab_v1')||!toolboxSource.includes("event.key === 'ArrowRight'")||!toolboxSource.includes("event.key === 'Home'")||!toolboxSource.includes("aria-controls"))errors.push('Toolbox tab persistence and accessible keyboard navigation are missing.');
+if(!toolboxSource.includes('aeon_core_toolbox_active_tab_v1')||!toolboxSource.includes("event.key === 'ArrowRight'")||!toolboxSource.includes("event.key === 'Home'")||!toolboxSource.includes("next.click()")||!toolboxSource.includes("label ? label.id : ''"))errors.push('Toolbox tab persistence and accessible keyboard navigation are missing.');
 if(!toolboxSource.includes("'ONLINE'")||!toolboxSource.includes("'OFFLINE'")||!toolboxSource.includes('No notes yet. Create your first note.')||!toolboxSource.includes('Could not import file: '))errors.push('Toolbox dynamic English localization is incomplete.');
 if(!toolboxSource.includes('paragraphs +')||!toolboxSource.includes('sentences +')||!toolboxSource.includes('Array.from(value).length'))errors.push('Expanded editor statistics are missing.');
 if(!css.includes('#aeon-toolbox-dialog{position:fixed;inset:0;margin:auto')||!css.includes('aeon-toolbox-arrive')||!css.includes('aeon-toolbox-panel-enter'))errors.push('Centered and animated toolbox dialog styling is missing.');
