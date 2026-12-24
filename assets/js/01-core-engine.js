@@ -2632,6 +2632,7 @@ const draw = () => {
     const mainCanvas = document.getElementById('main-art-canvas');
     renderProceduralArt(mainCanvas, q);
     bindVisualInteractions();
+    window.dispatchEvent(new CustomEvent('aeon:core-rendered',{detail:{id:q.id}}));
 };
 
 const legalData = {
