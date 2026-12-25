@@ -202,6 +202,7 @@
             ];
         }
         output.value=[documentTitle,subject,'',...sections,'',l.note].join('\n\n');
+        if(window.AEON_LANG==='uk'&&typeof window.AEON_TRANSLATE==='function')output.value=window.AEON_TRANSLATE(output.value,'uk');
         status.textContent=l.generated;
         save();
     };
