@@ -1,30 +1,42 @@
 name: Bug report
-description: Report a reproducible problem in AEON CORE
+description: Report a reproducible defect in the AEON CORE browser application
 title: "[Bug]: "
 labels: []
 body:
   - type: markdown
     attributes:
-      value: "Do not include passwords, personal information, private archives, API keys, or security exploit details. Read the Ukrainian, Russian, or English SECURITY.md instructions and report vulnerabilities privately."
-  - type: input
-    id: page
+      value: |
+        Report a reproducible issue in AEON CORE. Use synthetic test content only.
+        Do not include passwords, private archives, vault backups, personal data, access tokens, confidential text, or security exploit details.
+        Security vulnerabilities must be reported privately through SECURITY.md.
+        / Використовуйте лише синтетичні дані. Не додавайте паролі, приватні архіви чи персональні відомості.
+        / Используйте только синтетические данные. Не добавляйте пароли, приватные архивы и личные сведения.
+  - type: dropdown
+    id: area
     attributes:
-      label: Affected page or feature
-      placeholder: "For example: Creative Studio, Zen reader, archive"
+      label: Affected project area
+      options:
+        - Core generator and visual composition
+        - Creative Studio
+        - Research laboratory
+        - Storyboard studio
+        - Archive and encrypted vault
+        - Zen reading mode
+        - Appearance and personalization
+        - Audio and speech
+        - Local profile and backup transfer
+        - Toolbox and personal utilities
+        - PWA, offline mode, or service worker
+        - Navigation, language, or page layout
+        - Other
     validations:
       required: true
   - type: input
-    id: browser
+    id: route
     attributes:
-      label: Browser and version
-      placeholder: "For example: Chrome 159"
-    validations:
-      required: true
-  - type: input
-    id: operating-system
-    attributes:
-      label: Operating system
-      placeholder: "For example: Windows 11"
+      label: Affected route
+      description: Provide the exact path, such as /uk/, /ru/, /en/, or a page section.
+      placeholder: /uk/
     validations:
       required: true
   - type: dropdown
@@ -38,30 +50,96 @@ body:
         - All three languages
     validations:
       required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 159, Firefox, Safari, or Edge with version
+    validations:
+      required: true
+  - type: input
+    id: operating-system
+    attributes:
+      label: Operating system and device
+      placeholder: Windows 11 desktop, Android phone, macOS laptop
+    validations:
+      required: true
+  - type: input
+    id: viewport
+    attributes:
+      label: Viewport, zoom, and display settings
+      placeholder: 1440x900, 100% zoom, light or high-contrast setting
+    validations:
+      required: false
+  - type: input
+    id: commit
+    attributes:
+      label: Commit SHA or workflow run
+      description: Optional. Include the commit or CI run if the issue is tied to a recent change.
+    validations:
+      required: false
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Reproducibility
+      options:
+        - Every time
+        - Sometimes
+        - Happened once
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: User impact
+      options:
+        - Blocks a core task
+        - Breaks part of a feature
+        - Visual or wording defect
+        - Performance or offline issue
+        - Minor inconvenience
+    validations:
+      required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
-      description: Provide a short, numbered sequence using synthetic data.
-      placeholder: "1. Open ...\n2. Select ...\n3. Observe ..."
+      label: Reproduction steps
+      description: Use a short numbered sequence and synthetic input values.
+      placeholder: |
+        1. Open /uk/
+        2. Open Creative Studio
+        3. Enter a synthetic topic
+        4. Select a format and generate
+        5. Observe the result
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
       label: Expected behavior
+      description: State what should happen from the user's perspective.
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
       label: Actual behavior
+      description: State what happened and what did not work.
     validations:
       required: true
   - type: textarea
-    id: context
+    id: diagnostics
+    attributes:
+      label: Sanitized console or network diagnostics
+      description: Remove tokens, cookies, personal data, private query values, and file contents before sharing.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: additional-context
     attributes:
       label: Additional context
-      description: Add non-sensitive screenshots or console messages when useful.
+      description: Add non-sensitive screenshots or notes. Mention whether the same steps work in the other language routes.
     validations:
       required: false

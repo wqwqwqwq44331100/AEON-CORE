@@ -1,11 +1,23 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Security reporting / Повідомлення про вразливість / Сообщение об уязвимости
+  - name: Private security reporting
     url: https://github.com/wqwqwqwq44331100/AEON-CORE/blob/main/SECURITY.md
-    about: Report security vulnerabilities privately. Do not publish exploit details in an issue.
-  - name: Accessibility statement / Доступність / Доступность
+    about: Report security vulnerabilities privately. Do not publish exploit details.
+  - name: Accessibility statement — Ukrainian
     url: https://github.com/wqwqwqwq44331100/AEON-CORE/blob/main/docs/uk/quality/ACCESSIBILITY.md
-    about: Read the accessibility guidance and reporting requirements.
-  - name: General support / Підтримка / Поддержка
-    url: https://github.com/wqwqwqwq44331100/AEON-CORE/blob/main/SUPPORT.md
-    about: Read support guidance before opening a request.
+    about: Read the Ukrainian accessibility guidance and reporting requirements.
+  - name: Accessibility statement — Russian
+    url: https://github.com/wqwqwqwq44331100/AEON-CORE/blob/main/docs/ru/quality/ACCESSIBILITY.md
+    about: Прочитайте руководство по доступности и правила сообщения о проблемах.
+  - name: Accessibility statement — English
+    url: https://github.com/wqwqwqwq44331100/AEON-CORE/blob/main/docs/en/quality/ACCESSIBILITY.md
+    about: Read the project accessibility guidance and manual testing matrix.
+  - name: Support — Ukrainian
+    url: https://github.com/wqwqwqwq44331100/AEON-CORE/blob/main/docs/uk/community/SUPPORT.md
+    about: Підтримка, документація та способи звернення.
+  - name: Support — Russian
+    url: https://github.com/wqwqwqwq44331100/AEON-CORE/blob/main/docs/ru/community/SUPPORT.md
+    about: Поддержка, документация и способы обращения.
+  - name: Support — English
+    url: https://github.com/wqwqwqwq44331100/AEON-CORE/blob/main/docs/en/community/SUPPORT.md
+    about: Project support, documentation, and contact options.

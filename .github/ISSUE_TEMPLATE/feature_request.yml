@@ -1,20 +1,59 @@
 name: Feature request
-description: Propose a focused improvement to AEON CORE
+description: Propose a focused, privacy-aware improvement to AEON CORE
 title: "[Feature]: "
 labels: []
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe a user need and a testable result. AEON CORE is a static, local-first browser application; proposals should respect its current licensing, privacy, offline, and architecture boundaries.
+        / Опишіть потребу й результат, який можна перевірити. Враховуйте локальну архітектуру та приватність.
+        / Опишите потребность и проверяемый результат. Учитывайте локальную архитектуру и приватность.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Project area
+      options:
+        - Core generator
+        - Creative Studio
+        - Research laboratory
+        - Storyboard studio
+        - Archive and vault
+        - Zen reader
+        - Appearance and personalization
+        - Audio and visual motion
+        - Toolbox and utilities
+        - Localization and documentation
+        - PWA and offline support
+        - Other
+    validations:
+      required: true
   - type: textarea
     id: problem
     attributes:
-      label: Problem or need
-      description: Describe the user need this proposal addresses.
+      label: Problem or user need
+      description: Explain what is difficult, missing, or unnecessarily costly today.
+    validations:
+      required: true
+  - type: textarea
+    id: user-scenario
+    attributes:
+      label: User scenario
+      description: Describe the task, starting state, and intended outcome. Do not provide personal or medical information.
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed solution
-      description: Explain the expected behavior and user flow.
+      label: Proposed behavior
+      description: Explain the user flow, controls, states, and error behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List observable conditions that would make the proposal complete.
     validations:
       required: true
   - type: textarea
@@ -24,9 +63,9 @@ body:
     validations:
       required: false
   - type: dropdown
-    id: language
+    id: language-impact
     attributes:
-      label: Language impact
+      label: Localization impact
       options:
         - Ukrainian, Russian, and English
         - Ukrainian only
@@ -35,12 +74,41 @@ body:
         - No interface text
     validations:
       required: true
+  - type: dropdown
+    id: accessibility-impact
+    attributes:
+      label: Accessibility impact
+      options:
+        - Improves keyboard or assistive-technology support
+        - Changes focus, dialogs, forms, or status announcements
+        - Changes contrast, text size, layout, or motion
+        - No expected accessibility impact
+        - Needs accessibility review
+    validations:
+      required: true
+  - type: dropdown
+    id: data-impact
+    attributes:
+      label: Privacy and data impact
+      options:
+        - Uses existing local browser storage only
+        - Adds a local import or export format
+        - Changes encryption or vault behavior
+        - Would require remote service or account features
+        - No user data involved
+        - Not sure
+    validations:
+      required: true
   - type: checkboxes
-    id: boundaries
+    id: project-boundaries
     attributes:
       label: Project boundaries
       options:
-        - label: The proposal can work without a remote backend or third-party analytics.
-          required: false
-        - label: I have considered all three interface languages, privacy, accessibility, and the current project license.
+        - label: I considered all three interface languages and dynamic messages.
+          required: true
+        - label: I considered keyboard use, screen readers, contrast, zoom, and reduced motion.
+          required: true
+        - label: I considered local-first processing, offline behavior, data minimization, and safe import/export.
+          required: true
+        - label: I have considered the current project license and third-party component licenses.
           required: true

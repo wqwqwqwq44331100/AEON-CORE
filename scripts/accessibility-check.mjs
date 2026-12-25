@@ -11,7 +11,9 @@ const attributes=source=>{
     for(const match of source.matchAll(/([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g))result[match[1].toLowerCase()]=match[2]??match[3]??match[4]??true;
     return result;
 };
-const plainText=value=>value.replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&#39;|&apos;/gi,"'").replace(/&quot;/gi,'"').replace(/\s+/g,' ').trim();
+const plainText=value=>value.replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;|&#x0*a0;/gi,' ').replace(/\s+/g,' ').trim();
+const entitySafetySample=plainText('&amp;lt; &nbsp; <strong>AEON</strong>');
+if(entitySafetySample!=='&amp;lt; AEON')errors.push('HTML text normalization must not recursively decode nested entities.');
 const hasLabel=(html,id)=>{
     for(const match of html.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label\s*>/gi)){
         const labelAttrs=attributes(match[1]);

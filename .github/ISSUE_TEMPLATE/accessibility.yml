@@ -1,16 +1,44 @@
 name: Accessibility issue
-description: Report a barrier involving keyboard, screen reader, contrast, motion, zoom, or another access need
+description: Report a keyboard, screen reader, contrast, zoom, motion, audio, or other accessibility barrier
 title: "[Accessibility]: "
 labels: []
 body:
   - type: markdown
     attributes:
-      value: "Please avoid personal or medical details. Do not include passwords, private archives, confidential text, or security exploit details. Security vulnerabilities must be reported privately through SECURITY.md. / Не додавайте особисті чи медичні дані. / Не добавляйте личные или медицинские сведения."
-  - type: input
-    id: page
+      value: |
+        Please describe the barrier, not a person's diagnosis. Use synthetic content. Do not include medical information, passwords, personal data, private archives, or security exploit details.
+        / Опишіть перешкоду, а не діагноз людини. Використовуйте синтетичні дані й не додавайте медичну або приватну інформацію.
+        / Опишите барьер, а не диагноз человека. Используйте синтетические данные и не добавляйте медицинскую или личную информацию.
+  - type: dropdown
+    id: route
     attributes:
-      label: Affected page or feature
-      placeholder: "For example: Creative Studio, Toolbox, Zen reader"
+      label: Affected route
+      options:
+        - Ukrainian route /uk/
+        - Russian route /ru/
+        - English route /en/
+        - Root language gateway
+        - Not-found page
+        - More than one route
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected feature
+      options:
+        - Main navigation and page structure
+        - Core generator and Canvas composition
+        - Creative Studio
+        - Research and storyboard tools
+        - Archive and encrypted vault
+        - Zen reading view
+        - Appearance and personalization
+        - Toolbox and dialogs
+        - Audio or speech synthesis
+        - File import and export
+        - PWA or offline behavior
+        - Other
     validations:
       required: true
   - type: dropdown
@@ -21,45 +49,108 @@ body:
         - Ukrainian
         - Russian
         - English
-        - All three languages
+        - Mixed or incorrect language
     validations:
       required: true
   - type: input
-    id: environment
+    id: browser
     attributes:
-      label: Browser, version, and operating system
-      placeholder: "For example: Chrome 159 on Windows 11"
+      label: Browser and version
+      placeholder: Browser name and exact version
     validations:
       required: true
   - type: input
-    id: assistive-technology
+    id: system
     attributes:
-      label: Assistive technology or access setting
-      description: "Optional. For example: NVDA, VoiceOver, keyboard only, 200% zoom, reduced motion."
+      label: Operating system and device
+      placeholder: Operating system, device type, and relevant version
+    validations:
+      required: true
+  - type: input
+    id: viewport
+    attributes:
+      label: Viewport and zoom
+      placeholder: 390x844 at 200% zoom, or desktop viewport
+    validations:
+      required: false
+  - type: checkboxes
+    id: access-method
+    attributes:
+      label: Access method or setting
+      options:
+        - label: Keyboard only
+        - label: Screen reader (include product and version if known)
+        - label: Screen magnification or browser zoom
+        - label: High contrast or forced colors
+        - label: Reduced motion
+        - label: Voice control or switch device
+        - label: Touch-only interaction
+        - label: Browser speech synthesis
+        - label: Other
+  - type: dropdown
+    id: barrier-type
+    attributes:
+      label: Barrier category
+      options:
+        - Keyboard navigation or focus order
+        - Missing or incorrect accessible name
+        - Screen-reader semantics or announcements
+        - Text or non-text contrast
+        - Text resizing, zoom, or reflow
+        - Motion, flashing, or animation
+        - Audio or speech
+        - Form labels, validation, or errors
+        - Dialog or focus restoration
+        - Language declaration or localization
+        - Canvas or generated visual content
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: wcag-reference
+    attributes:
+      label: WCAG criterion or accessibility guideline
+      description: Optional. Add a criterion only if you know it; no conformance conclusion is required.
+      placeholder: For example, WCAG 2.2 SC 2.4.7
     validations:
       required: false
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
-      description: Provide a short sequence using synthetic content.
+      label: Reproduction steps
+      description: Include the starting page, exact controls, keys or gestures, and synthetic content.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
       label: Expected accessible behavior
+      description: Describe the result that would make the task perceivable and operable.
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
       label: Actual barrier
+      description: Describe what was missing, obscured, announced incorrectly, or impossible to operate.
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Task impact
+      options:
+        - Blocks task completion
+        - Requires an alternative input method
+        - Causes repeated errors or loss of context
+        - Makes content difficult to perceive
+        - Minor inconvenience
     validations:
       required: true
   - type: textarea
-    id: context
+    id: evidence
     attributes:
-      label: Additional non-sensitive context
+      label: Non-sensitive evidence
+      description: Optional. Add a sanitized screenshot description, accessibility-tree excerpt, contrast values, or console message. Remove all personal data.
     validations:
       required: false
