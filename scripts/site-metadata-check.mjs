@@ -12,6 +12,23 @@ const required = [
     'SUPPORT.ru.md',
     'PRIVACY.md',
     'PRIVACY.ru.md',
+    'PRIVACY.uk.md',
+    'TERMS_OF_USE.md',
+    'TERMS_OF_USE.ru.md',
+    'TERMS_OF_USE.uk.md',
+    'LEGAL_NOTICE.md',
+    'LEGAL_NOTICE.ru.md',
+    'LEGAL_NOTICE.uk.md',
+    'COPYRIGHT.md',
+    'COPYRIGHT.ru.md',
+    'COPYRIGHT.uk.md',
+    'docs/legal/README.md',
+    'docs/legal/README.ru.md',
+    'docs/legal/README.uk.md',
+    'docs/legal/UA_COMPLIANCE_CHECKLIST.md',
+    'docs/legal/UA_COMPLIANCE_CHECKLIST.ru.md',
+    'docs/legal/UA_COMPLIANCE_CHECKLIST.uk.md',
+    '.well-known/security.txt',
     'CITATION.cff',
     'docs/README.md',
     'docs/README.ru.md',
@@ -44,7 +61,12 @@ for (const pair of [
     ['CONTRIBUTING.md', 'CONTRIBUTING.ru.md'],
     ['CODE_OF_CONDUCT.md', 'CODE_OF_CONDUCT.ru.md'],
     ['SUPPORT.md', 'SUPPORT.ru.md'],
-    ['PRIVACY.md', 'PRIVACY.ru.md'],
+    ['PRIVACY.md', 'PRIVACY.ru.md', 'PRIVACY.uk.md'],
+    ['TERMS_OF_USE.md', 'TERMS_OF_USE.ru.md', 'TERMS_OF_USE.uk.md'],
+    ['LEGAL_NOTICE.md', 'LEGAL_NOTICE.ru.md', 'LEGAL_NOTICE.uk.md'],
+    ['COPYRIGHT.md', 'COPYRIGHT.ru.md', 'COPYRIGHT.uk.md'],
+    ['docs/legal/README.md', 'docs/legal/README.ru.md', 'docs/legal/README.uk.md'],
+    ['docs/legal/UA_COMPLIANCE_CHECKLIST.md', 'docs/legal/UA_COMPLIANCE_CHECKLIST.ru.md', 'docs/legal/UA_COMPLIANCE_CHECKLIST.uk.md'],
     ['docs/README.md', 'docs/README.ru.md'],
     ['docs/product/PRODUCT_BRIEF.md', 'docs/product/PRODUCT_BRIEF.ru.md'],
     ['docs/operations/HOSTING_AND_DEPLOYMENT.md', 'docs/operations/HOSTING_AND_DEPLOYMENT.ru.md'],
@@ -78,8 +100,16 @@ if (required.every(file => fs.existsSync(root + '/' + file))) {
             errors.push('Invalid sitemap URL: ' + url);
         }
     }
-    if (!citation.includes('cff-version: 1.2.0') || !citation.includes('repository-code:')) errors.push('CITATION.cff metadata is incomplete.');
-    if (!read('humans.txt').includes('AEON CORE')) errors.push('humans.txt is missing the project identity.');
+    if (!citation.includes('cff-version: 1.2.0') || !citation.includes('repository-code:') || !citation.includes('family-names: "Rozumnyi"') || !citation.includes('given-names: "Ivan"')) errors.push('CITATION.cff metadata is incomplete or has the wrong public maintainer.');
+    const humans = read('humans.txt');
+    if (!humans.includes('AEON CORE') || !humans.includes('Project owner: Ivan Rozumnyi') || !humans.includes('Public contact: exmoril.one@gmail.com')) errors.push('humans.txt is missing the project owner or contact.');
+    const securityTxt = read('.well-known/security.txt');
+    if (!securityTxt.includes('Contact: mailto:exmoril.one@gmail.com') || !securityTxt.includes('Policy: ' + base + 'SECURITY.md')) errors.push('security.txt contact or policy URL is incorrect.');
+    for (const legalFile of ['PRIVACY.md', 'PRIVACY.ru.md', 'PRIVACY.uk.md', 'TERMS_OF_USE.md', 'TERMS_OF_USE.ru.md', 'TERMS_OF_USE.uk.md', 'LEGAL_NOTICE.md', 'LEGAL_NOTICE.ru.md', 'LEGAL_NOTICE.uk.md', 'COPYRIGHT.md', 'COPYRIGHT.ru.md', 'COPYRIGHT.uk.md']) {
+        const content = read(legalFile);
+        const hasCountry = content.includes('Ukraine') || content.includes('Україна') || content.includes('Украина');
+        if (!content.includes('Ivan Rozumnyi') || !content.includes('exmoril.one@gmail.com') || !hasCountry) errors.push(legalFile + ' is missing owner, contact, or country data.');
+    }
 
     for (const [file, url] of [
         ['index.html', base],
@@ -97,9 +127,10 @@ if (required.every(file => fs.existsSync(root + '/' + file))) {
     for (const marker of ['CONTRIBUTING.md', 'PRIVACY.md', 'docs/README.md']) {
         if (!englishReadme.includes(marker)) errors.push('README.md does not link to ' + marker + '.');
     }
-    for (const marker of ['CONTRIBUTING.ru.md', 'PRIVACY.ru.md', 'docs/README.ru.md']) {
+    for (const marker of ['CONTRIBUTING.ru.md', 'PRIVACY.ru.md', 'docs/README.ru.md', 'TERMS_OF_USE.ru.md', 'COPYRIGHT.ru.md', 'LEGAL_NOTICE.ru.md']) {
         if (!russianReadme.includes(marker)) errors.push('README.ru.md does not link to ' + marker + '.');
     }
+    if (!read('docs/legal/README.uk.md').includes('UA_COMPLIANCE_CHECKLIST.uk.md')) errors.push('Ukrainian legal index is missing the Ukraine compliance checklist.');
 }
 
 if (errors.length) {
