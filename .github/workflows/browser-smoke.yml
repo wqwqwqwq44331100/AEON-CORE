@@ -16,6 +16,7 @@ on:
     paths:
       - "ru/**"
       - "en/**"
+      - "uk/**"
       - "assets/**"
       - "scripts/**"
       - "sw.js"
