@@ -29,8 +29,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: browser-smoke
-  cancel-in-progress: true
+  group: browser-smoke-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   chromium:
