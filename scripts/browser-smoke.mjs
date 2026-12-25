@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import {chromium} from 'playwright';
+import axe from 'axe-core';
 
 const root=process.cwd();
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8','.md':'text/markdown; charset=utf-8'};
@@ -82,6 +83,16 @@ const assertStylesheets=async page=>{
     const loaded=await page.evaluate(()=>Array.from(document.styleSheets).map(sheet=>sheet.href).filter(Boolean).map(href=>new URL(href).pathname).filter(path=>path.startsWith('/assets/css/')));
     assert.deepEqual(loaded,stylesheetFiles.map(file=>'/assets/css/'+file));
 };
+const runAccessibilityAudit=async(page,route)=>{
+    await page.addScriptTag({content:axe.source});
+    const violations=await page.evaluate(async()=>{
+        const report=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});
+        return report.violations.map(item=>({id:item.id,impact:item.impact,description:item.help,nodes:item.nodes.map(node=>({target:node.target,summary:node.failureSummary}))}));
+    });
+    const blockers=violations.filter(item=>['critical','serious'].includes(item.impact));
+    assert.deepEqual(blockers,[],route+' has serious or critical accessibility violations: '+JSON.stringify(blockers));
+    if(violations.length)process.stdout.write('Accessibility observations for '+route+': '+JSON.stringify(violations)+'\\n');
+};
 const newPage=async()=>{
     const page=await browser.newPage();
     await page.addInitScript(()=>{
@@ -135,6 +146,7 @@ try{
     await page.goto('http://127.0.0.1:4173/ru/',{waitUntil:'networkidle'});
     await assertStylesheets(page);
     await launch(page);
+    await runAccessibilityAudit(page,'Russian route');
     await page.locator('#zen-toggle').click();
     await page.waitForFunction(()=>document.body.classList.contains('zen-mode'));
     assert.equal(await page.locator('#zen-toggle').getAttribute('aria-pressed'),'true');
@@ -276,6 +288,7 @@ try{
     assert.equal((await page.locator('#aeon-prompt-library-title').textContent()).trim(),'БИБЛИОТЕКА ИДЕЙ И ВОПРОСОВ');
     await clickTab(page,'customization');
     assert.equal(await page.locator('#aeon-customization-tab').textContent(),'ОФОРМЛЕНИЕ');
+    await runAccessibilityAudit(page,'Russian route with toolbox customization');
     assert.equal(await page.locator('#aeon-motion-title').textContent(),'ДВИЖОК ВИЗУАЛЬНОГО ДВИЖЕНИЯ');
     await page.locator('#aeon-language-switcher').selectOption('en');
     await page.waitForURL('**/en/');
@@ -327,6 +340,7 @@ try{
     assert.equal(await englishManifest.getAttribute('href'),'../manifest.en.webmanifest');
     assert.equal(new URL(await englishManifest.evaluate(node=>node.href)).pathname,'/manifest.en.webmanifest');
     await launch(englishPage);
+    await runAccessibilityAudit(englishPage,'English route');
     assert.equal(await englishPage.locator('#aeon-motion-title').textContent(),'VISUAL MOTION ENGINE');
     assert.equal(await englishPage.locator('#aeon-motion-scene-label').textContent(),'SCENE');
     const untranslatedOnLoad=await untranslatedEnglish(englishPage);
@@ -341,7 +355,7 @@ try{
     await englishPage.locator('#aeon-generation-context > summary').click();
     assert.equal(await englishPage.locator('#aeon-generation-context').evaluate(node=>node.open),true);
     assert.equal((await englishPage.locator('#studio .studio-title').textContent()).trim(),'Universal Knowledge Studio');
-    assert.equal(await englishPage.locator('script[src*="05-core-renderer.js"]').getAttribute('src'),'../assets/js/05-core-renderer.js?v=20261225-uk-localization');
+    assert.equal(await englishPage.locator('script[src*="05-core-renderer.js"]').getAttribute('src'),'../assets/js/05-core-renderer.js?v=20261225-uk-studio-v7');
     assert.equal(await englishPage.evaluate(()=>typeof window.AEON_GENERATE_STUDIO),'function');
     assert.equal(await englishPage.evaluate(()=>typeof window.AEON_GENERATE_STUDIO),'function');
     assert.equal((await englishPage.locator('label[for="studio-topic"]').textContent()).trim(),'TOPIC, QUESTION OR TASK');
@@ -595,6 +609,7 @@ try{
     assert.equal(await ukrainianPage.locator('meta[property="og:locale"]').getAttribute('content'),'uk_UA');
     await ukrainianPage.waitForFunction(()=>Boolean(document.querySelector('#core-render .text-box'))&&!document.documentElement.classList.contains('aeon-language-pending'),null,{timeout:15000});
     await launch(ukrainianPage);
+    await runAccessibilityAudit(ukrainianPage,'Ukrainian route');
     assert.equal(await ukrainianPage.evaluate(()=>window.AEON_LANG),'uk');
     assert.deepEqual(await ukrainianPage.locator('#aeon-language-switcher option').allTextContents(),['УКРАЇНСЬКА','РОСІЙСЬКА','АНГЛІЙСЬКА']);
     assert.equal(await ukrainianPage.locator('#aeon-language-switcher').getAttribute('aria-label'),'Мова сайту');
