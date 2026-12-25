@@ -93,6 +93,13 @@ jobs:
       - name: Run source checks
         run: node scripts/quality-check.mjs
 
+      - name: Check Node.js script syntax
+        shell: bash
+        run: |
+          for file in scripts/*.mjs; do
+            node --check "$file"
+          done
+
       - name: Check public metadata and project documents
         run: node scripts/site-metadata-check.mjs
 
