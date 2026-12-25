@@ -591,7 +591,7 @@ try{
     assert.deepEqual(await untranslatedUkrainian(ukrainianPage),[],'Ukrainian interface contains untranslated Russian-only text: '+JSON.stringify(await untranslatedUkrainian(ukrainianPage)));
     await ukrainianPage.locator('.site-nav-links [data-section-link="studio"]').click();
     await ukrainianPage.locator('#studio').waitFor({state:'visible'});
-    assert.equal((await ukrainianPage.locator('#studio .studio-title').textContent()).trim(),'УНІВЕРСАЛЬНА СТУДІЯ ЗНАНЬ');
+    assert.equal((await ukrainianPage.locator('#studio .studio-title').textContent()).trim(),'Універсальна студія знань');
     await ukrainianPage.locator('#studio-topic').fill('Етика систем автоматизованого ухвалення рішень');
     await ukrainianPage.locator('#studio-tone').selectOption('meditative');
     await ukrainianPage.locator('#studio-generate').click();
