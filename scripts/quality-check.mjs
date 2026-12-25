@@ -7,7 +7,7 @@ const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const exists=file=>fs.existsSync(path.join(root,file));
 const jsFiles=["01-core-engine.js","02-studio-engine.js","03-copyright-data.js","04-audio-engine.js","05-core-renderer.js","06-navigation.js","07-reading-tools.js","08-launch-controller.js","09-core-depth.js","10-local-profile.js","11-interface-plus.js","12-workspace-tabs.js","13-workbench-tools.js","14-studio-presets.js","15-site-policy.js","16-profile-transfer.js","17-command-tools.js","18-command-shortcuts.js","19-toolbox.js","20-service-worker.js","21-language.js","22-text-comparison.js","23-sha256-checker.js","24-local-backup.js","25-generation-context.js","26-local-customization.js","27-prompt-library.js","28-ambient-engine.js","29-research-lab.js","30-storyboard-studio.js"];
 const cssFiles=["01-foundation.css","02-core-visuals.css","03-archive-dialogs.css","04-audio-workbench.css","05-studio-security.css","06-navigation-workspace.css","07-controls-reading.css","08-launch-visual-effects.css","09-generated-content.css","10-toolbox-local-features.css","11-ambient-engine.css","12-research-storyboard.css"];
-const pages=['ru/index.html','en/index.html'];
+const pages=['ru/index.html','en/index.html','uk/index.html'];
 const rawTextTags=new Set(['script','style','textarea','title','xmp','iframe','noembed','noframes','noscript']);
 const excludedLocalizationTextTags=new Set(['script','style','textarea','code','pre','svg']);
 let checkedScripts=0;
@@ -202,14 +202,14 @@ const checkReferences=(file,parsed)=>{
 for(const page of pages){
     const html=read(page);
     const parsed=scanHtml(html);
-    const locale=page.startsWith('en/')?'en':'ru';
+    const locale=page.startsWith('en/')?'en':page.startsWith('uk/')?'uk':'ru';
     if(!html.startsWith('<!DOCTYPE html>'))errors.push(page+': doctype is missing.');
     const rootTag=parsed.tags.find(tag=>tag.name==='html');
     if(!rootTag||rootTag.attributes.lang!==locale)errors.push(page+': language declaration is incorrect.');
     const actualStylesheets=parsed.tags.filter(tag=>tag.name==='link'&&tag.attributes.rel==='stylesheet').map(tag=>tag.attributes.href);
     const expectedStylesheets=cssFiles.map(file=>'../assets/css/'+file);
     if(JSON.stringify(actualStylesheets)!==JSON.stringify(expectedStylesheets))errors.push(page+': ordered CSS modules are missing or out of sequence.');
-    const expectedManifest=locale==='en'?'../manifest.en.webmanifest':'../manifest.webmanifest';
+    const expectedManifest=locale==='en'?'../manifest.en.webmanifest':locale==='uk'?'../manifest.uk.webmanifest':'../manifest.webmanifest';
     if(!parsed.tags.some(tag=>tag.name==='link'&&tag.attributes.rel==='manifest'&&tag.attributes.href===expectedManifest))errors.push(page+': language-specific web manifest is missing.');
     if(parsed.tags.some(tag=>tag.name==='style'))errors.push(page+': inline style blocks remain.');
     if(parsed.issues.length)for(const issue of parsed.issues)errors.push(page+': '+issue);
@@ -249,6 +249,7 @@ for(const page of pages){
 
 const gateway=read('index.html');
 const gatewayParsed=scanHtml(gateway);
+if(!gatewayParsed.tags.some(tag=>tag.name==='a'&&tag.attributes.href==='./uk/'))errors.push('Language gateway must link to the Ukrainian page.');
 if(!gatewayParsed.tags.some(tag=>tag.name==='a'&&tag.attributes.href==='./ru/'))errors.push('Language gateway must link to the Russian page.');
 if(!gatewayParsed.tags.some(tag=>tag.name==='a'&&tag.attributes.href==='./en/'))errors.push('Language gateway must link to the English page.');
 if(gatewayParsed.tags.some(tag=>tag.name==='style'||tag.name==='script'))errors.push('Root language gateway must use external assets.');
@@ -275,7 +276,7 @@ try{
 }catch(error){
     errors.push('sw.js: '+error.message);
 }
-for(const [file,language,startUrl] of [['manifest.webmanifest','ru','./ru/'],['manifest.en.webmanifest','en','./en/']]){
+for(const [file,language,startUrl] of [['manifest.webmanifest','ru','./ru/'],['manifest.en.webmanifest','en','./en/'],['manifest.uk.webmanifest','uk','./uk/']]){
     try{
         const manifest=JSON.parse(read(file));
         if(manifest.lang!==language||manifest.start_url!==startUrl||manifest.scope!=='./')errors.push(file+': language, start URL, or scope is incorrect.');
@@ -285,7 +286,7 @@ for(const [file,language,startUrl] of [['manifest.webmanifest','ru','./ru/'],['m
 }
 
 const language=read('assets/js/21-language.js');
-if(!language.includes("document.documentElement.lang === 'en' ? 'en' : 'ru'"))errors.push('Separate fixed language pages are missing.');
+if(!language.includes("['en','uk'].includes(document.documentElement.lang) ? document.documentElement.lang : 'ru'"))errors.push('Separate fixed language pages are missing.');
 if(!language.includes('["Универсальная студия знаний","Universal Knowledge Studio"]'))errors.push('Bilingual Universal Knowledge Studio heading translation is missing.');
 for(const page of pages){
     const expectedHeading=page==='en/index.html'?'<h2 class="studio-title">Universal Knowledge Studio</h2>':'<h2 class="studio-title">Универсальная студия знаний</h2>';
@@ -302,11 +303,12 @@ const studioRussianBranch=studioRenderer.indexOf('const p = profiles[key] || pro
 if(studioBuildStart<0||studioEnglishBranch<0||studioToneDeclaration<studioBuildStart||studioToneDeclaration>studioEnglishBranch||studioRussianBranch<studioToneDeclaration)errors.push('Studio tone must be initialized before either language branch.');
 if(!studioRenderer.includes("VISUAL INTERPRETATION • ${escapeHtml(result.profile.label)}")||!studioRenderer.includes("'SUBJECT CONTEXT','CONCEPTUAL CONTEXT'")||!studioRenderer.includes("english ? '★ IN VAULT' : '★ В СЕЙФЕ'")||!studioRenderer.includes("english ? {orbital:'Orbital geometry'"))errors.push('Studio-generated labels must use the active interface language.');
 if(!language.includes("['РЕЖИМ ЧТЕНИЯ','READING MODE']"))errors.push('English reading-mode translations are incomplete.');
-if(!language.includes("language === 'en' ? 'RUSSIAN' : 'РУССКИЙ'"))errors.push('English language selector option is not localized.');
+if(!language.includes("language === 'en' ? 'RUSSIAN' : language === 'uk' ? 'РОСІЙСЬКА' : 'РУССКИЙ'"))errors.push('Language selector options are not localized.');
+if(!language.includes("language === 'en' ? 'UKRAINIAN' : language === 'ru' ? 'УКРАИНСКИЙ' : 'УКРАЇНСЬКА'"))errors.push('Ukrainian language selector option is not localized.');
 if(!language.includes('const revealPage = () => {')||!language.includes('core.childElementCount > 0')||!language.includes("requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('aeon-language-pending')))"))errors.push('English language gate must wait until the core block is rendered and translated.');
 for(const pair of ["['ИНСТРУМЕНТЫ','TOOLS']","['ФОРМАТ МАТЕРИАЛА','CONTENT FORMAT']","['симв.','chars']","Up to 4,000 characters.","AEON CORE assembles material from built-in subject templates"])if(!language.includes(pair))errors.push('English dynamic interface translations are incomplete: '+pair+'.');
 for(const pair of ["['СЛОВА','WORDS']","['СИМВОЛЫ','CHARACTERS']","['АБЗАЦЫ','PARAGRAPHS']","['символов','characters']"])if(!language.includes(pair))errors.push('English reading statistics translations are incomplete: '+pair+'.');
-if(!language.includes("language === 'en' ? '../LICENSE' : '../LICENSE.ru.md'"))errors.push('Language-specific license links are missing.');
+if(!language.includes("language === 'en' ? '../LICENSE' : language === 'uk' ? '../LICENSE.uk.md' : '../LICENSE.ru.md'"))errors.push('Language-specific license links are missing.');
 for(const phrase of ['СРАВНЕНИЕ','ВЕРСИЯ A','ВЕРСИЯ B','ПРОВЕРКА ФАЙЛА','SHA-256'])if(!language.includes(phrase))errors.push('Missing translation: '+phrase);
 if(!read('assets/js/22-text-comparison.js').includes("getElementById('aeon-toolbox-compare-run')"))errors.push('Text comparison tool is missing.');
 if(!read('assets/js/23-sha256-checker.js').includes('crypto.subtle.digest'))errors.push('SHA-256 checker is missing.');
@@ -314,7 +316,7 @@ const serviceWorker=read('sw.js');
 if(!serviceWorker.includes("BASE_PATH + 'assets/js/28-ambient-engine.js'"))errors.push('Visual motion engine is missing from the offline cache.');
 for(const file of ['29-research-lab.js','30-storyboard-studio.js'])if(!serviceWorker.includes("BASE_PATH + 'assets/js/"+file+"'"))errors.push(file+' is missing from the offline cache.');
 if(!serviceWorker.includes("BASE_PATH + 'assets/css/12-research-storyboard.css'"))errors.push('Research and storyboard styles are missing from the offline cache.');
-if(!serviceWorker.includes("const CACHE_NAME = 'aeon-core-shell-v33'")||!serviceWorker.includes("BASE_PATH + 'en/index.html'")||!serviceWorker.includes("BASE_PATH + 'manifest.en.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'assets/js/24-local-backup.js'"))errors.push('Offline cache must include both languages, manifests, and the current cache version.');
+if(!serviceWorker.includes("const CACHE_NAME = 'aeon-core-shell-v34'")||!serviceWorker.includes("BASE_PATH + 'en/index.html'")||!serviceWorker.includes("BASE_PATH + 'uk/index.html'")||!serviceWorker.includes("BASE_PATH + 'manifest.en.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'manifest.uk.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'assets/js/24-local-backup.js'"))errors.push('Offline cache must include all language versions, manifests, and the current cache version.');
 for(const file of cssFiles)if(!serviceWorker.includes("BASE_PATH + 'assets/css/"+file+"'"))errors.push('CSS module is missing from the offline cache: '+file+'.');
 if(serviceWorker.includes('assets/css/site.css'))errors.push('The old monolithic stylesheet remains in the offline cache.');
 if(!read('assets/js/19-toolbox.js').includes("localStorage.setItem(draftKey,editor.value)"))errors.push('Editor draft persistence is missing.');
@@ -330,7 +332,7 @@ if(!read('assets/js/24-local-backup.js').includes('indexedDB.open'))errors.push(
 const backup=read('assets/js/24-local-backup.js');
 if(!backup.includes('const maxSnapshots = 8')||!backup.includes("vault.enc === true")||!backup.includes('SHA-256'))errors.push('Local backup retention, encrypted-vault filtering, or checksum validation is missing.');
 if(!exists('scripts/browser-smoke.mjs'))errors.push('Chromium browser smoke tests are missing.');
-if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v33'"))errors.push('Service worker cache version was not updated.');
+if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v34'"))errors.push('Service worker cache version was not updated.');
 if(!css.includes('.aeon-backup-panel'))errors.push('Local backup manager styles are missing.');
 if(!read('assets/js/25-generation-context.js').includes('window.AEON_BUILD_CONTEXT'))errors.push('Extended generation context is missing.');
 if(!read('assets/js/25-generation-context.js').includes('STAKEHOLDER PERSPECTIVES')||!read('assets/js/25-generation-context.js').includes('EVIDENCE VERIFICATION PLAN'))errors.push('Extended generation sections are missing.');
@@ -348,9 +350,10 @@ for(const pair of [['README.md','README.ru.md'],['SECURITY.md','SECURITY.ru.md']
 if(!read('README.md').includes('Research laboratory')||!read('README.ru.md').includes('Исследовательская лаборатория')||!read('README.md').includes('Storyboard studio')||!read('README.ru.md').includes('Студия раскадровки'))errors.push('Bilingual documentation does not describe the new generators.');
 const russianManifest=JSON.parse(read('manifest.webmanifest'));
 const englishManifest=JSON.parse(read('manifest.en.webmanifest'));
-if(russianManifest.lang!=='ru'||englishManifest.lang!=='en'||!/[А-Яа-яЁё]/.test(russianManifest.description)||/[А-Яа-яЁё]/.test(englishManifest.description))errors.push('Language-specific PWA manifest metadata is incomplete.');
-if(!read('ru/index.html').includes('<html lang="ru">')||!read('en/index.html').includes('<html lang="en">'))errors.push('Language-specific HTML document declarations are incomplete.');
-if(!read('index.html').includes('href="./ru/"')||!read('index.html').includes('href="./en/"'))errors.push('The language gateway must expose both language pages.');
+const ukrainianManifest=JSON.parse(read('manifest.uk.webmanifest'));
+if(russianManifest.lang!=='ru'||englishManifest.lang!=='en'||ukrainianManifest.lang!=='uk'||ukrainianManifest.start_url!=='./uk/'||!/[А-Яа-яЁё]/.test(russianManifest.description)||/[А-Яа-яЁёІіЇїЄєҐґ]/.test(englishManifest.description)||!/[А-Яа-яЁёІіЇїЄєҐґ]/.test(ukrainianManifest.description))errors.push('Language-specific PWA manifest metadata is incomplete.');
+if(!read('ru/index.html').includes('<html lang="ru">')||!read('en/index.html').includes('<html lang="en">')||!read('uk/index.html').includes('<html lang="uk">'))errors.push('Language-specific HTML document declarations are incomplete.');
+if(!read('index.html').includes('href="./uk/"')||!read('index.html').includes('href="./ru/"')||!read('index.html').includes('href="./en/"'))errors.push('The language gateway must expose all language pages.');
 const markdownHeadingCount=value=>(value.match(/^#{1,3}\s/gm)||[]).length;
 const numberedHeadingCount=value=>(value.match(/^\d+\.\s+[A-ZА-ЯЁ]/gm)||[]).length;
 for(const pair of [['README.md','README.ru.md'],['SECURITY.md','SECURITY.ru.md']])if(markdownHeadingCount(read(pair[0]))!==markdownHeadingCount(read(pair[1])))errors.push(pair[0]+' and '+pair[1]+' have different document section counts.');
@@ -411,7 +414,7 @@ for(const marker of ["toneModules","architectureModules","generationMemoryKey","
 if(!studioEngine.includes('advanceStudioVariation')||!studioEngine.includes('aeon_core_studio_variation_counter_v1'))errors.push('Studio must use a persistent unique variation seed.');
 if(!zenCore.includes('aeon-zen-reader')||!zenCore.includes("article.id='aeon-zen-reader-content'")||!zenCore.includes('aeon:studio-generated')||!zenCore.includes('zenReturnFocus')||!zenCore.includes('containZenReaderFocus'))errors.push('Zen reader content, Studio refresh, keyboard focus restoration, or focus containment is missing.');
 if(!css.includes('.aeon-zen-reader-content')||!css.includes('.zen-mode .aeon-zen-reader')||!css.includes('body.zen-mode{overflow:hidden')||!css.includes('overscroll-behavior:contain'))errors.push('Zen reading workspace styles and background scroll containment are missing.');
-if(!serviceWorker.includes('aeon-core-shell-v33'))errors.push('Service worker cache version was not updated for the Zen reader and writing controls.');
+if(!serviceWorker.includes('aeon-core-shell-v34'))errors.push('Service worker cache version was not updated for the Zen reader and writing controls.');
 for(const page of pages){
     const source=read(page);
     for(const marker of ['id="studio-architecture"','id="studio-variation-level"','id="studio-variation-level-value"','id="zen-toggle"','value="deep"','value="treatise"'])if(!source.includes(marker))errors.push(page+': missing '+marker+'.');
