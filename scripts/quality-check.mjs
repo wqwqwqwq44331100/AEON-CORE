@@ -392,7 +392,7 @@ const rendererSource=read('assets/js/05-core-renderer.js');
 const rendererDeclaration=rendererSource.indexOf('function renderWithFormat()');
 const rendererExport=rendererSource.indexOf('window.AEON_GENERATE_STUDIO = renderWithFormat;');
 if(rendererDeclaration<0||rendererExport<rendererDeclaration||rendererSource.includes('const renderWithFormat ='))errors.push('Studio renderer must use a hoisted function declaration before it is exposed on window.');
-if(!serviceWorker.includes("BASE_PATH + 'assets/js/05-core-renderer.js?v=20261225-uk-localization'") )errors.push('Offline cache must precache the versioned Studio renderer.');
+if(!serviceWorker.includes("BASE_PATH + 'assets/js/05-core-renderer.js?v=20261225-uk-localization'")||!serviceWorker.includes("BASE_PATH + 'assets/js/21-language.js?v=20261225-uk-localization'"))errors.push('Offline cache must precache the versioned Studio renderer and Ukrainian language runtime.');
 if(!read('en/index.html').includes('AEON CORE is a local-first creative workspace'))errors.push('English page metadata is incomplete.');
 if(!read('en/index.html').includes('aeon-language-visibility-gate')||!read('uk/index.html').includes('aeon-language-visibility-gate')||!css.includes('html.aeon-language-pending body{visibility:hidden!important}'))errors.push('Ukrainian and English language rendering gates are missing.');
 if(!language.includes('const revealPage = () => {')||!language.includes('core.childElementCount > 0')||!language.includes("root.classList.remove('aeon-language-pending')"))errors.push('Localized language rendering gates must be released after the first translated core render.');
@@ -418,7 +418,7 @@ for(const marker of ["toneModules","architectureModules","generationMemoryKey","
 if(!studioEngine.includes('advanceStudioVariation')||!studioEngine.includes('aeon_core_studio_variation_counter_v1'))errors.push('Studio must use a persistent unique variation seed.');
 if(!zenCore.includes('aeon-zen-reader')||!zenCore.includes("article.id='aeon-zen-reader-content'")||!zenCore.includes('aeon:studio-generated')||!zenCore.includes('zenReturnFocus')||!zenCore.includes('containZenReaderFocus'))errors.push('Zen reader content, Studio refresh, keyboard focus restoration, or focus containment is missing.');
 if(!css.includes('.aeon-zen-reader-content')||!css.includes('.zen-mode .aeon-zen-reader')||!css.includes('body.zen-mode{overflow:hidden')||!css.includes('overscroll-behavior:contain'))errors.push('Zen reading workspace styles and background scroll containment are missing.');
-if(!serviceWorker.includes('aeon-core-shell-v34'))errors.push('Service worker cache version was not updated for the Zen reader and writing controls.');
+if(!serviceWorker.includes('aeon-core-shell-v35'))errors.push('Service worker cache version was not updated for the Zen reader, writing controls, and Ukrainian locale.');
 for(const page of pages){
     const source=read(page);
     for(const marker of ['id="studio-architecture"','id="studio-variation-level"','id="studio-variation-level-value"','id="zen-toggle"','value="deep"','value="treatise"'])if(!source.includes(marker))errors.push(page+': missing '+marker+'.');
