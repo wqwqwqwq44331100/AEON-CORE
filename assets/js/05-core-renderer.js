@@ -479,16 +479,12 @@
         const labels = panel.querySelectorAll('.philosophy-context-heading > span,.philosophy-context-card > span,.philosophy-context-footer span');
         const replacements = window.AEON_LANG === 'en'
             ? ['SUBJECT CONTEXT','CONCEPTUAL CONTEXT','METHOD AND ANALYSIS','PRACTICAL EXAMPLE','VISUAL MEANING','COMPREHENSION CHECK','LIMITS OF INTERPRETATION']
-            : window.AEON_LANG === 'uk'
-                ? ['ПРЕДМЕТНИЙ КОНТЕКСТ','ПОНЯТТЄВА РАМКА','МЕТОД І АНАЛІЗ','ПРАКТИЧНИЙ ПРИКЛАД','ЗНАЧЕННЯ ВІЗУАЛЬНОГО ОБРАЗУ','ПЕРЕВІРКА РОЗУМІННЯ','МЕЖІ ІНТЕРПРЕТАЦІЇ']
-                : ['ПРЕДМЕТНЫЙ КОНТЕКСТ','ПОНЯТИЙНАЯ РАМКА','МЕТОД И АНАЛИЗ','ПРИМЕР ИЗ ПРАКТИКИ','СМЫСЛ ВИЗУАЛЬНОГО ОБРАЗА','ВОПРОС ДЛЯ ПРОВЕРКИ ПОНИМАНИЯ','ГРАНИЦЫ И ОГРАНИЧЕНИЯ'];
+            : ['ПРЕДМЕТНЫЙ КОНТЕКСТ','ПОНЯТИЙНАЯ РАМКА','МЕТОД И АНАЛИЗ','ПРИМЕР ИЗ ПРАКТИКИ','СМЫСЛ ВИЗУАЛЬНОГО ОБРАЗА','ВОПРОС ДЛЯ ПРОВЕРКИ ПОНИМАНИЯ','ГРАНИЦЫ И ОГРАНИЧЕНИЯ'];
         labels.forEach((label, index) => { if (replacements[index]) label.textContent = replacements[index]; });
     };
 
     const renderGenerated = () => {
         const english = window.AEON_LANG === 'en';
-        const ukrainian = window.AEON_LANG === 'uk';
-        const localize = value => ukrainian && typeof window.AEON_TRANSLATE === 'function' ? window.AEON_TRANSLATE(value,'uk') : value;
         const topic = clean(topicInput.value).slice(0, 120);
         if (!topic) {
             if (typeof showToast === 'function') showToast(english ? 'Enter a topic to generate content' : 'Введите тему для генерации');
@@ -500,13 +496,6 @@
         variation++;
         const key = categoryFor(topic, $('#studio-category')?.value || 'auto');
         const result = buildMaterial(topic, key, variation);
-        if (ukrainian) {
-            result.text = localize(result.text);
-            result.lead = localize(result.lead);
-            result.profile = Object.fromEntries(Object.entries(result.profile).map(([name,value]) => [name,typeof value === 'string' ? localize(value) : value]));
-            for (const field of ['explanation','dialectic','phenomenology','corollary','axiom','manifest']) result[field] = localize(result[field]);
-            if (result.context) result.context = Object.fromEntries(Object.entries(result.context).map(([name,value]) => [name,typeof value === 'string' ? localize(value) : value]));
-        }
         const q = currentBlock;
         q.subjectWord = topic;
         q.text = result.lead;
@@ -523,7 +512,7 @@
         q.philosophyContext = result.context;
         q.sig = typeof computeSig === 'function' ? computeSig(`${q.id}|${result.text}|${q.author}|${variation}`) : String(q.id);
         const artStyle = $('#studio-art-style')?.value || 'orbital';
-        q.archetype = ukrainian ? localize(({orbital:'Орбитальная геометрия',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[artStyle] || artLabel()) : (english ? {orbital:'Orbital geometry',fractal:'Fractal structure',architecture:'Cyber architecture',organic:'Organic form',neural:'Neural network'} : {orbital:'Орбитальная геометрия',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[artStyle] || artLabel();
+        q.archetype = (english ? {orbital:'Orbital geometry',fractal:'Fractal structure',architecture:'Cyber architecture',organic:'Organic form',neural:'Neural network'} : {orbital:'Орбитальная геометрия',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[artStyle] || artLabel();
         q.studioMaterial = result.text;
         q.studioVariation = variation;
         lastResult = {topic, key, result, id:q.id};
@@ -548,30 +537,26 @@
         if (domain) domain.textContent = q.domain;
         const hud = $('.visual-hud span:first-child');
         const sigHud = $('.visual-hud span:last-child');
-        if (hud) hud.textContent = `${english ? 'ARCHETYPE' : ukrainian ? 'АРХЕТИП' : 'АРХЕТИП'}: ${q.archetype}`;
+        if (hud) hud.textContent = `${english ? 'ARCHETYPE' : 'АРХЕТИП'}: ${q.archetype}`;
         if (sigHud) sigHud.textContent = `SIG: ${String(q.sig).slice(0, 10)}`;
         updateContextPanel(q);
         const caption = $('.visual-caption');
-        if (caption) caption.innerHTML = english
-            ? `<span class="visual-caption-tag">VISUAL INTERPRETATION • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>The “${escapeHtml(topic)}” composition uses the “${escapeHtml(artLabel())}” style. It is a visual metaphor for the topic's structure, not documentary evidence or a precise diagram.</p>`
-            : ukrainian
-                ? `<span class="visual-caption-tag">ВІЗУАЛЬНА ІНТЕРПРЕТАЦІЯ • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>Композиція «${escapeHtml(topic)}» використовує стиль «${escapeHtml(q.archetype)}». Це візуальна метафора структури теми, а не документальне свідчення чи точна схема.</p>`
-                : `<span class="visual-caption-tag">ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>Композиция «${escapeHtml(topic)}» использует стиль «${escapeHtml(artLabel())}». Это метафорическое изображение структуры темы, а не документальное свидетельство или точная схема.</p>`;
+        if (caption) caption.innerHTML = english ? `<span class="visual-caption-tag">VISUAL INTERPRETATION • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>The “${escapeHtml(topic)}” composition uses the “${escapeHtml(artLabel())}” style. It is a visual metaphor for the topic's structure, not documentary evidence or a precise diagram.</p>` : `<span class="visual-caption-tag">ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>Композиция «${escapeHtml(topic)}» использует стиль «${escapeHtml(artLabel())}». Это метафорическое изображение структуры темы, а не документальное свидетельство или точная схема.</p>`;
         const mainCanvas = $('#main-art-canvas');
         const previewCanvas = $('#studio-preview-canvas');
         const visualData = {...q, id:`${q.id}-${variation}`, archIdx:({orbital:0,fractal:1,architecture:2,organic:3,neural:4})[artStyle] ?? q.archIdx};
         if (mainCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(mainCanvas, visualData);
         if (previewCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(previewCanvas, visualData);
-        output.value = result.text + `\n\n${english ? 'INTERNAL ATTRIBUTION' : ukrainian ? 'ВНУТРІШНЯ АТРИБУЦІЯ' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\nID: ${q.id}\nSIG: ${q.sig}`;
-        const wordCount=(result.text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[]).length;
-        window.dispatchEvent(new CustomEvent('aeon:studio-generated',{detail:{topic,language:english?'en':ukrainian?'uk':'ru',words:wordCount}}));
+        output.value = result.text + `\n\n${english ? 'INTERNAL ATTRIBUTION' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\nID: ${q.id}\nSIG: ${q.sig}`;
+        window.dispatchEvent(new CustomEvent('aeon:studio-generated',{detail:{topic,language:english?'en':'ru',words:wordCount}}));
         const status = $('#studio-output-status');
-        if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${wordCount} WORDS • ${result.text.length} CHARACTERS` : ukrainian ? `ГОТОВО • ${result.profile.label.toUpperCase()} • ${wordCount} СЛІВ • ${result.text.length} СИМВОЛІВ` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${wordCount} СЛОВ • ${result.text.length} СИМВОЛОВ`;
+        const wordCount=(result.text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[]).length;
+        if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${wordCount} WORDS • ${result.text.length} CHARACTERS` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${wordCount} СЛОВ • ${result.text.length} СИМВОЛОВ`;
         const save = $('.btn-save');
-        if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? (english ? '★ IN VAULT' : ukrainian ? '★ У СЕЙФІ' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : ukrainian ? '☆ ЗБЕРЕГТИ' : '☆ СОХРАНИТЬ');
+        if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? (english ? '★ IN VAULT' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : '☆ СОХРАНИТЬ');
         const counter = $('#studio-word-count');
-        if (counter) counter.textContent = `${result.text.trim().split(/\s+/).length} ${english ? 'words' : ukrainian ? 'слів' : 'слов'}`;
-        if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : ukrainian ? `Матеріал створено • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);
+        if (counter) counter.textContent = `${result.text.trim().split(/\s+/).length} ${english ? 'words' : 'слов'}`;
+        if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);
         if (typeof updateSecurityDashboard === 'function') updateSecurityDashboard();
     };
 
@@ -605,8 +590,6 @@
     const originalRenderGenerated = renderGenerated;
     function renderWithFormat() {
         const english = window.AEON_LANG === 'en';
-        const ukrainian = window.AEON_LANG === 'uk';
-        const localize = value => ukrainian && typeof window.AEON_TRANSLATE === 'function' ? window.AEON_TRANSLATE(value,'uk') : value;
         const topic = clean(topicInput.value).slice(0, 120);
         if (!topic) return originalRenderGenerated();
         if (!currentBlock && typeof window.generateNew === 'function') window.generateNew();
@@ -615,13 +598,6 @@
         const key = categoryFor(topic, $('#studio-category')?.value || 'auto');
         const result = originalBuild(topic, key, variation);
         result.text = makeDistinctMaterial(formatText(result.text, key, topic, result.profile),topic,english?'en':'ru');
-        if (ukrainian) {
-            result.text = localize(result.text);
-            result.lead = localize(result.lead);
-            result.profile = Object.fromEntries(Object.entries(result.profile).map(([name,value]) => [name,typeof value === 'string' ? localize(value) : value]));
-            for (const field of ['explanation','dialectic','phenomenology','corollary','axiom','manifest']) result[field] = localize(result[field]);
-            if (result.context) result.context = Object.fromEntries(Object.entries(result.context).map(([name,value]) => [name,typeof value === 'string' ? localize(value) : value]));
-        }
         const q = currentBlock;
         q.subjectWord = topic;
         q.text = result.lead;
@@ -638,7 +614,7 @@
         q.philosophyContext = result.context;
         q.sig = typeof computeSig === 'function' ? computeSig(`${q.id}|${result.text}|${q.author}|${variation}`) : String(q.id);
         const artStyle = $('#studio-art-style')?.value || 'orbital';
-        q.archetype = ukrainian ? localize(({orbital:'Орбитальная геометрия',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронна мережа'})[artStyle] || artLabel()) : (english ? {orbital:'Orbital geometry',fractal:'Fractal structure',architecture:'Cyber architecture',organic:'Organic form',neural:'Neural network'} : {orbital:'Орбитальная геометрия',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[artStyle] || artLabel();
+        q.archetype = (english ? {orbital:'Orbital geometry',fractal:'Fractal structure',architecture:'Cyber architecture',organic:'Organic form',neural:'Neural network'} : {orbital:'Орбитальная геометрия',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[artStyle] || artLabel();
         q.studioMaterial = result.text;
         q.studioVariation = variation;
         lastResult = {topic, key, result, id:q.id};
@@ -668,18 +644,134 @@
         const caption = $('.visual-caption');
         if (caption) caption.innerHTML = english
             ? `<span class="visual-caption-tag">VISUAL INTERPRETATION • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>The “${escapeHtml(topic)}” composition uses the “${escapeHtml(artLabel())}” style. It is a visual metaphor for the topic's structure, not documentary evidence or a precise diagram.</p>`
-            : ukrainian
-                ? `<span class="visual-caption-tag">ВІЗУАЛЬНА ІНТЕРПРЕТАЦІЯ • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>Композиція «${escapeHtml(topic)}» використовує стиль «${escapeHtml(q.archetype)}». Це візуальна метафора структури теми, а не документальне свідчення чи точна схема.</p>`
-                : `<span class="visual-caption-tag">ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>Композиция «${escapeHtml(topic)}» использует стиль «${escapeHtml(artLabel())}». Это метафорическое изображение структуры темы, а не документальное свидетельство или точная схема.</p>`;
+            : `<span class="visual-caption-tag">ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>Композиция «${escapeHtml(topic)}» использует стиль «${escapeHtml(artLabel())}». Это метафорическое изображение структуры темы, а не документальное свидетельство или точная схема.</p>`;
         const mainCanvas = $('#main-art-canvas');
         const previewCanvas = $('#studio-preview-canvas');
         const visualData = {...q, id:`${q.id}-${variation}`, archIdx:({orbital:0,fractal:1,architecture:2,organic:3,neural:4})[artStyle] ?? q.archIdx};
         if (mainCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(mainCanvas, visualData);
         if (previewCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(previewCanvas, visualData);
-        output.value = result.text + `\n\n${english ? 'INTERNAL ATTRIBUTION' : ukrainian ? 'ВНУТРІШНЯ АТРИБУЦІЯ' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\nID: ${q.id}\nSIG: ${q.sig}`;
+        output.value = result.text + `\n\n${english ? 'INTERNAL ATTRIBUTION' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\nID: ${q.id}\nSIG: ${q.sig}`;
         const status = $('#studio-output-status');
-        if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${result.text.length} CHARACTERS` : ukrainian ? `ГОТОВО • ${result.profile.label.toUpperCase()} • ${result.text.length} СИМВОЛІВ` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${result.text.length} СИМВОЛОВ`;
+        if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${result.text.length} CHARACTERS` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${result.text.length} СИМВОЛОВ`;
         const save = $('.btn-save');
-        if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? (english ? '★ IN VAULT' : ukrainian ? '★ У СЕЙФІ' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : ukrainian ? '☆ ЗБЕРЕГТИ' : '☆ СОХРАНИТЬ');
-        if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : ukrainian ? `Матеріал створено • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);
+        if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? (english ? '★ IN VAULT' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : '☆ СОХРАНИТЬ');
+        if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);
+    }
+
+    window.AEON_GENERATE_STUDIO = renderWithFormat;
+
+    const randomTopics = {
+        ru: [
+            ['medicine','Как устроена иммунная память'],['medicine','Факторы, влияющие на качество сна'],['medicine','Как читать результаты общего анализа крови'],
+            ['psychology','Формирование привычек и мотивация'],['science','Почему корреляция не доказывает причинность'],['history','Как историки проверяют свидетельства'],
+            ['technology','Принципы защиты персональных данных'],['education','Как построить эффективный учебный план'],['business','Проверка бизнес-гипотезы'],
+            ['finance','Разница между номинальной и реальной доходностью'],['law','Как устроена структура нормативного акта'],['society','Как формируется общественное мнение'],
+            ['ecology','Причины изменения биоразнообразия'],['art','Роль композиции в визуальном искусстве'],['culture','Как меняется значение символов'],
+            ['travel','Как подготовить маршрут поездки'],['sport','Принципы восстановления после нагрузки'],['cooking','Как температура меняет структуру продуктов'],
+            ['nature','Взаимодействие видов в экосистеме'],['engineering','Как проектируют систему с учётом отказов'],['agriculture','Как свойства почвы влияют на растения'],
+            ['religion','Разнообразие религиозных традиций'],['philosophy','Свобода и ответственность человека'],['lifestyle','Как планировать дела с учётом отдыха']
+        ],
+        en: [
+            ['medicine','How immune memory works'],['medicine','Factors that influence sleep quality'],['medicine','How to read a complete blood count'],
+            ['psychology','Habit formation and motivation'],['science','Why correlation does not prove causation'],['history','How historians verify evidence'],
+            ['technology','Principles of personal data protection'],['education','How to build an effective study plan'],['business','Testing a business hypothesis'],
+            ['finance','Nominal versus real rates of return'],['law','How a legal act is structured'],['society','How public opinion is formed'],
+            ['ecology','Drivers of biodiversity change'],['art','The role of composition in visual art'],['culture','How the meaning of symbols changes'],
+            ['travel','How to prepare a travel itinerary'],['sport','Principles of recovery after exercise'],['cooking','How temperature changes food structure'],
+            ['nature','Interactions among species in an ecosystem'],['engineering','Designing systems with failure in mind'],['agriculture','How soil properties affect plants'],
+            ['religion','The diversity of religious traditions'],['philosophy','Freedom and human responsibility'],['lifestyle','Planning tasks while protecting time for rest']
+        ]
+    };
+    const saveTextFile = (content, name, type) => {
+        const blob = new Blob([content], {type});
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = name;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+    };
+    const interceptClick = (event) => {
+        const button = event.target.closest('#studio-generate,#studio-random-topic,#studio-variation,#studio-reset,#studio-copy,#studio-download-art,#studio-save-block');
+        if (!button) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (button.id === 'studio-generate') {
+            renderWithFormat();
+            return;
+        }
+        if (button.id === 'studio-random-topic') {
+            const [key, topic] = choose(randomTopics[window.AEON_LANG === 'en' ? 'en' : 'ru']);
+            topicInput.value = topic;
+            $('#studio-category').value = key;
+            renderWithFormat();
+            return;
+        }
+        if (button.id === 'studio-variation') {
+            renderWithFormat();
+            return;
+        }
+        if (button.id === 'studio-reset') {
+            topicInput.value = '';
+            $('#studio-category').value = 'auto';
+            $('#studio-audience').value = 'general';
+            $('#studio-purpose').value = 'understand';
+            $('#studio-format').value = 'article';
+            $('#studio-source-notes').value = '';
+            toneSelect.value = 'explainer';
+            output.value = '';
+            variation = 0;
+            lastResult = null;
+            if (typeof window.generateNew === 'function') window.generateNew();
+            const status = $('#studio-output-status');
+            if (status) status.textContent = window.AEON_LANG === 'en' ? 'DEFAULT MODE' : 'БАЗОВЫЙ РЕЖИМ';
+            return;
+        }
+        if (button.id === 'studio-copy') {
+            if (!output.value.trim()) return showToast(window.AEON_LANG === 'en' ? 'Generate content first' : 'Сначала создайте материал');
+            if (navigator.clipboard?.writeText) navigator.clipboard.writeText(output.value).then(() => showToast(window.AEON_LANG === 'en' ? 'Content copied' : 'Материал скопирован')).catch(() => { output.focus(); output.select(); document.execCommand('copy'); showToast(window.AEON_LANG === 'en' ? 'Content copied' : 'Материал скопирован'); });
+            else { output.focus(); output.select(); document.execCommand('copy'); showToast(window.AEON_LANG === 'en' ? 'Content copied' : 'Материал скопирован'); }
+            return;
+        }
+        if (button.id === 'studio-download-art') {
+            const canvas = $('#studio-preview-canvas') || $('#main-art-canvas');
+            if (!canvas) return showToast(window.AEON_LANG === 'en' ? 'The image has not been created yet' : 'Изображение ещё не создано');
+            canvas.toBlob(blob => {
+                if (!blob) return showToast(window.AEON_LANG === 'en' ? 'Could not prepare the image' : 'Не удалось подготовить изображение');
+                saveTextFile(blob, `AEON_${lastResult?.key || 'ART'}_${Date.now()}.png`, 'image/png');
+                showToast(window.AEON_LANG === 'en' ? 'Image saved as PNG' : 'Изображение сохранено в PNG');
+            }, 'image/png');
+            return;
+        }
+        if (button.id === 'studio-save-block') {
+            if (!currentBlock) return showToast(window.AEON_LANG === 'en' ? 'Generate content first' : 'Сначала создайте материал');
+            if (typeof window.toggleSave === 'function') window.toggleSave(currentBlock.id);
+        }
+    };
+    document.addEventListener('click', interceptClick, true);
+
+    document.addEventListener('keydown', event => {
+        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && $('#studio')?.contains(document.activeElement)) {
+            event.preventDefault();
+            renderWithFormat();
+        }
+    });
+    const status = $('#studio-output-status');
+    if (status) status.textContent = 'ВЫБЕРИТЕ ОБЛАСТЬ И ТЕМУ';
+    const topicLabel = $('label[for="studio-topic"]');
+    if (topicLabel) topicLabel.textContent = 'ТЕМА, ВОПРОС ИЛИ ЗАДАЧА';
+    const title = $('.studio-title');
+    if (title) title.textContent = 'Универсальная студия знаний';
+    const randomButton = $('#studio-random-topic');
+    if (randomButton) randomButton.textContent = 'СЛУЧАЙНАЯ ТЕМА';
+    const generateButton = $('#studio-generate');
+    if (generateButton) generateButton.textContent = 'СОЗДАТЬ МАТЕРИАЛ И ОБРАЗ';
+    const help = document.createElement('div');
+    help.className = 'studio-source-hint';
+    help.textContent = 'Быстрая генерация: Ctrl + Enter (Windows/Linux) или ⌘ + Enter (macOS). Для ответственных тем обязательно проверяйте сведения по актуальным первичным источникам.';
+    const buttonRow = $('.studio-button-row');
+    if (buttonRow) buttonRow.insertAdjacentElement('afterend', help);
+})();
 
