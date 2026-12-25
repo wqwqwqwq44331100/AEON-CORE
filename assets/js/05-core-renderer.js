@@ -128,7 +128,7 @@
         const topicLabel=$('label[for="studio-topic"]');
         if(topicLabel)topicLabel.textContent=localized('ТЕМА, ВОПРОС ИЛИ ЗАДАЧА','TOPIC, QUESTION, OR TASK','ТЕМА, ЗАПИТАННЯ АБО ЗАВДАННЯ');
         const title=$('.studio-title');
-        if(title)title.textContent=localized('Универсальная студия знаний','Universal knowledge studio','Універсальна студія знань');
+        if(title)title.textContent=localized('Универсальная студия знаний','Universal Knowledge Studio','Універсальна студія знань');
         const randomButton=$('#studio-random-topic');
         if(randomButton)randomButton.textContent=localized('СЛУЧАЙНАЯ ТЕМА','RANDOM TOPIC','ВИПАДКОВА ТЕМА');
         const generateButton=$('#studio-generate');
