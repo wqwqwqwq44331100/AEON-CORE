@@ -1,5 +1,13 @@
 
 (() => {
+    const language=()=>window.AEON_LANG||document.documentElement.lang||'ru';
+    const t=(ru,en,uk)=>language()==='en'?en:language()==='uk'?uk:ru;
+    const updateAudioLanguage=()=>{
+        const button=document.getElementById('music-next-track');
+        if(!button)return;
+        button.title=t('Создать следующую композицию','Create the next composition','Створити наступну композицію');
+        button.setAttribute('aria-label',t('Создать следующую музыкальную композицию','Create the next music composition','Створити наступну музичну композицію'));
+    };
     let musicManuallyPaused = false;
     const baseToggleAudio = window.toggleAudio;
     window.toggleAudio = async () => {
@@ -37,12 +45,13 @@
         nextButton.id = 'music-next-track';
         nextButton.className = 'btn btn-icon music-next-track';
         nextButton.textContent = '↻';
-        nextButton.title = 'Создать следующую композицию';
-        nextButton.setAttribute('aria-label', 'Создать следующую музыкальную композицию');
+        nextButton.title = t('Создать следующую композицию','Create the next composition','Створити наступну композицію');
+        nextButton.setAttribute('aria-label',t('Создать следующую музыкальную композицию','Create the next music composition','Створити наступну музичну композицію'));
         nextButton.addEventListener('click', forceMusicTransition);
         audioButton.insertAdjacentElement('afterend', nextButton);
     }
 
+    updateAudioLanguage();
     window.addEventListener('aeon:languagechange',updateAudioLanguage);
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden && !musicManuallyPaused && actx && actx.state === 'suspended') {
@@ -118,7 +127,6 @@
 
     window.addEventListener('resize', () => {
         document.documentElement.style.setProperty('--aeon-vh', `${window.innerHeight * 0.01}px`);
-    updateAudioLanguage();
     }, { passive: true });
     document.documentElement.style.setProperty('--aeon-vh', `${window.innerHeight * 0.01}px`);
 

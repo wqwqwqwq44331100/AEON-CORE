@@ -4,6 +4,8 @@
     const NOTE_PREFIX = 'aeonCoreNote_v1_';
     const core = document.getElementById('core-render');
     if (!core) return;
+    const language=()=>window.AEON_LANG||document.documentElement.lang||'ru';
+    const t=(ru,en,uk)=>language()==='en'?en:language()==='uk'?uk:ru;
     const readPrefs = () => {
         try {
             const value = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');

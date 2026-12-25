@@ -661,8 +661,9 @@
         if (!currentBlock) return;
         variation++;
         const key = categoryFor(topic, $('#studio-category')?.value || 'auto');
-        const result = originalBuild(topic, key, variation);
-        result.text = makeDistinctMaterial(formatText(result.text, key, topic, result.profile),topic,language);
+        const sourceResult = originalBuild(topic, key, variation);
+        const result = language==='uk'?localizeDeep(sourceResult,'uk'):sourceResult;
+        result.text = makeDistinctMaterial(formatText(sourceResult.text, key, topic, sourceResult.profile),topic,language);
         const q = currentBlock;
         q.subjectWord = topic;
         q.text = result.lead;

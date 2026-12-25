@@ -1,5 +1,7 @@
 
 (() => {
+    const language=()=>window.AEON_LANG||document.documentElement.lang||'ru';
+    const t=(ru,en,uk)=>language()==='en'?en:language()==='uk'?uk:ru;
     const topic = document.getElementById('studio-topic');
     const studioLead = document.querySelector('#studio .studio-lead');
     const updateStudioLead = () => {
