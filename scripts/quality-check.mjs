@@ -228,7 +228,7 @@ for(const page of pages){
         }
     }
     for(const name of jsFiles){
-        const expectedSource=name==='05-core-renderer.js'?'../assets/js/05-core-renderer.js?v=20261224-renderer-localization-fix':'../assets/js/'+name;
+        const expectedSource=name==='05-core-renderer.js'?'../assets/js/05-core-renderer.js?v=20261225-uk-localization':'../assets/js/'+name;
         if(!parsed.scripts.some(script=>script.attributes.src===expectedSource))errors.push(page+': missing script '+name+'.');
     }
     const ids=parsed.tags.map(tag=>tag.attributes.id).filter(value=>typeof value==='string'&&!value.includes(String.fromCharCode(36)));
@@ -316,7 +316,7 @@ const serviceWorker=read('sw.js');
 if(!serviceWorker.includes("BASE_PATH + 'assets/js/28-ambient-engine.js'"))errors.push('Visual motion engine is missing from the offline cache.');
 for(const file of ['29-research-lab.js','30-storyboard-studio.js'])if(!serviceWorker.includes("BASE_PATH + 'assets/js/"+file+"'"))errors.push(file+' is missing from the offline cache.');
 if(!serviceWorker.includes("BASE_PATH + 'assets/css/12-research-storyboard.css'"))errors.push('Research and storyboard styles are missing from the offline cache.');
-if(!serviceWorker.includes("const CACHE_NAME = 'aeon-core-shell-v34'")||!serviceWorker.includes("BASE_PATH + 'en/index.html'")||!serviceWorker.includes("BASE_PATH + 'uk/index.html'")||!serviceWorker.includes("BASE_PATH + 'manifest.en.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'manifest.uk.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'assets/js/24-local-backup.js'"))errors.push('Offline cache must include all language versions, manifests, and the current cache version.');
+if(!serviceWorker.includes("const CACHE_NAME = 'aeon-core-shell-v35'")||!serviceWorker.includes("BASE_PATH + 'en/index.html'")||!serviceWorker.includes("BASE_PATH + 'uk/index.html'")||!serviceWorker.includes("BASE_PATH + 'manifest.en.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'manifest.uk.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'assets/js/24-local-backup.js'"))errors.push('Offline cache must include all language versions, manifests, and the current cache version.');
 for(const file of cssFiles)if(!serviceWorker.includes("BASE_PATH + 'assets/css/"+file+"'"))errors.push('CSS module is missing from the offline cache: '+file+'.');
 if(serviceWorker.includes('assets/css/site.css'))errors.push('The old monolithic stylesheet remains in the offline cache.');
 if(!read('assets/js/19-toolbox.js').includes("localStorage.setItem(draftKey,editor.value)"))errors.push('Editor draft persistence is missing.');
