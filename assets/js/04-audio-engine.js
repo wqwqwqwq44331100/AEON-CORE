@@ -13,7 +13,7 @@
                 window.toggleAudio();
                 return;
             }
-            actx.resume().then(() => forceMusicTransition()).catch(() => showToast('Браузер не разрешил продолжить воспроизведение'));
+            actx.resume().then(() => forceMusicTransition()).catch(() => showToast(t('Браузер не разрешил продолжить воспроизведение','The browser did not allow playback to continue','Браузер не дозволив продовжити відтворення')));
             return;
         }
         const now = actx.currentTime;
@@ -26,7 +26,7 @@
         }
         musicNextTrackAt = 0;
         createMusicTrack();
-        showToast('Создана новая музыкальная композиция');
+        showToast(t('Создана новая музыкальная композиция','A new music composition has been created','Створено нову музичну композицію'));
     };
 
     const headerActions = document.querySelector('.header-actions');
@@ -43,6 +43,7 @@
         audioButton.insertAdjacentElement('afterend', nextButton);
     }
 
+    window.addEventListener('aeon:languagechange',updateAudioLanguage);
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden && !musicManuallyPaused && actx && actx.state === 'suspended') {
             actx.resume().then(() => {
@@ -117,6 +118,7 @@
 
     window.addEventListener('resize', () => {
         document.documentElement.style.setProperty('--aeon-vh', `${window.innerHeight * 0.01}px`);
+    updateAudioLanguage();
     }, { passive: true });
     document.documentElement.style.setProperty('--aeon-vh', `${window.innerHeight * 0.01}px`);
 
