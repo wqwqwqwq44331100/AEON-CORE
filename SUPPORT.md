@@ -1,6 +1,6 @@
 # Support
 
-[Русский](SUPPORT.ru.md) | **English**
+[Українська](SUPPORT.uk.md) | [Русский](SUPPORT.ru.md) | **English**
 
 ## Project contact
 
@@ -17,7 +17,7 @@ Email: **exmoril.one@gmail.com**
 
 ## What to include
 
-For a technical report, include the affected page or feature, browser and operating system versions, steps to reproduce, expected behavior, actual behavior, and whether the issue occurs in both languages.
+For a technical report, include the affected page or feature, browser and operating system versions, steps to reproduce, expected behavior, actual behavior, and whether the issue occurs in the Ukrainian, Russian, and English versions.
 
 Do not attach passwords, private keys, access tokens, personal information, private notes, vault exports, or other sensitive user data. A minimal synthetic example is preferable.
 
