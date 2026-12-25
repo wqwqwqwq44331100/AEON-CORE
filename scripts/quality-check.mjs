@@ -299,7 +299,7 @@ if(!language.includes('const addedElements = new Set();')||!language.includes('c
 const primaryStudio=read('assets/js/02-studio-engine.js');
 if(!read('assets/js/01-core-engine.js').includes("document.documentElement.lang === 'uk'")||!read('assets/js/01-core-engine.js').includes("if (window.AEON_LANG === 'uk')"))errors.push('Core content and philosophy context must have a native Ukrainian generation path.');
 if(!primaryStudio.includes("if (window.AEON_LANG === 'uk')")||!primaryStudio.includes("Теза: "))errors.push('Studio composer must provide native Ukrainian prose for every writing style.');
-if(!researchLab.includes("const ukrainianText = new Map(")||!researchLab.includes("ukrainianText.get(ru)"))errors.push('Generation context output must use native Ukrainian source text.');
+if(!read('assets/js/25-generation-context.js').includes("const ukrainianText = new Map(")||!read('assets/js/25-generation-context.js').includes("ukrainianText.get(ru)"))errors.push('Generation context output must use native Ukrainian source text.');
 if(!read('assets/js/27-prompt-library.js').includes('const ukrainianPrompts = ')||!read('assets/js/27-prompt-library.js').includes("item[5]"))errors.push('Prompt library must use native Ukrainian topic prompts.');
 
 if(!primaryStudio.includes("const ukrainian = window.AEON_LANG === 'uk';")||!primaryStudio.includes("language:english?'en':ukrainian?'uk':'ru'")||!primaryStudio.includes("ВНУТРІШНЯ АТРИБУЦІЯ"))errors.push('Primary Studio generator must localize Ukrainian content, attribution, and generation events.');
