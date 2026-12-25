@@ -1,6 +1,6 @@
 # Правова інформація AEON CORE
 
-[English](LEGAL_NOTICE.md) | [Русский](LEGAL_NOTICE.ru.md) | **Українська**
+[Русский](../../ru/legal/LEGAL_NOTICE.md) | [English](../../en/legal/LEGAL_NOTICE.md) | **Українська**
 
 Остання перевірка: 25 грудня 2026 року
 

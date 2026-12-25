@@ -1,6 +1,6 @@
 # Умови використання сайту AEON CORE
 
-[English](TERMS_OF_USE.md) | [Русский](TERMS_OF_USE.ru.md) | **Українська**
+[Русский](../../ru/legal/TERMS_OF_USE.md) | [English](../../en/legal/TERMS_OF_USE.md) | **Українська**
 
 Остання перевірка: 25 грудня 2026 року
 

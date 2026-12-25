@@ -1,6 +1,6 @@
 # Політика приватності AEON CORE
 
-[English](PRIVACY.md) | [Русский](PRIVACY.ru.md) | **Українська**
+[Русский](../../ru/legal/PRIVACY.md) | [English](../../en/legal/PRIVACY.md) | **Українська**
 
 Остання перевірка: 25 грудня 2026 року
 
