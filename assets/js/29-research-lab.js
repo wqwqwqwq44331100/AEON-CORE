@@ -201,7 +201,7 @@
         const section=(title,body)=>title+'\n'+body;
         let documentTitle='',sections=[];
         if(mode==='brief'){
-            documentTitle=lang==='en'?'RESEARCH DESIGN BRIEF':'ПАСПОРТ ИССЛЕДОВАНИЯ';
+            documentTitle=lang==='en'?'RESEARCH DESIGN BRIEF':lang==='uk'?'ПАСПОРТ ДОСЛІДЖЕННЯ':'ПАСПОРТ ИССЛЕДОВАНИЯ';
             const content=[
                 ['01 · '+(lang==='en'?'Research question':'Исследовательский вопрос'),lang==='en'?'How and under what conditions does “'+subject+'” relate to the stated objective?':'Каким образом и при каких условиях тема «'+subject+'» связана с поставленной целью?'],
                 ['02 · '+(lang==='en'?'Objective and scope':'Цель и границы'),objective+'\n'+scopeText],
@@ -216,7 +216,7 @@
             ];
             sections=content.map(item=>section(item[0],item[1]));
         }else if(mode==='matrix'){
-            documentTitle=lang==='en'?'METHOD AND MEASUREMENT MATRIX':'МАТРИЦА МЕТОДОВ И ИЗМЕРЕНИЙ';
+            documentTitle=lang==='en'?'METHOD AND MEASUREMENT MATRIX':lang==='uk'?'МАТРИЦЯ МЕТОДІВ І ВИМІРЮВАНЬ':'МАТРИЦА МЕТОДОВ И ИЗМЕРЕНИЙ';
             sections=[
                 section(lang==='en'?'Research objective':'Цель исследования',objective),
                 section(lang==='en'?'Selected method':'Выбранный метод',approach),
@@ -227,7 +227,7 @@
                 section(lang==='en'?'Threats to validity':'Угрозы достоверности',lang==='en'?'Selection bias, measurement error, confounding, observer effects, small samples, and context changes should be tracked explicitly.':'Необходимо явно отслеживать смещение отбора, ошибки измерения, смешивающие факторы, влияние наблюдателя, малую выборку и изменение контекста.')
             ];
         }else{
-            documentTitle=lang==='en'?'LITERATURE REVIEW MAP':'КАРТА ЛИТЕРАТУРНОГО ОБЗОРА';
+            documentTitle=lang==='en'?'LITERATURE REVIEW MAP':lang==='uk'?'КАРТА ОГЛЯДУ ЛІТЕРАТУРИ':'КАРТА ЛИТЕРАТУРНОГО ОБЗОРА';
             sections=[
                 section(lang==='en'?'Central review question':'Центральный вопрос обзора',lang==='en'?'What is known about “'+subject+'”, where do findings converge, and which questions remain contested?':'Что известно по теме «'+subject+'», в чём сходятся результаты и какие вопросы остаются дискуссионными?'),
                 section(lang==='en'?'Search concept groups':'Группы поисковых понятий',lang==='en'?'Core concept: '+subject+'\nMechanism terms: causes, pathways, mediators, and effects.\nContext terms: population, location, period, and setting.\nMethod terms: measurement, comparison, evaluation, and replication.':'Основное понятие: '+subject+'\nТермины механизмов: причины, пути воздействия, посредники и эффекты.\nКонтекстные термины: группа, регион, период и условия.\nТермины методов: измерение, сравнение, оценка и воспроизведение.'),
