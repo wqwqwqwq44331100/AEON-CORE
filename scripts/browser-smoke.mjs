@@ -337,7 +337,7 @@ try{
     assert.equal(await englishPage.locator('#aeon-generation-context-title').textContent(),'EXTENDED GENERATION CONTEXT');
     await englishPage.locator('.site-nav-links [data-section-link="studio"]').click();
     await englishPage.locator('#studio').waitFor({state:'visible'});
-    assert.equal((await englishPage.locator('#studio .studio-lead').textContent()).trim(),'Create articles, essays, learning materials, practical guides, and reports across 23 subject areas. Set the audience, purpose, format, and context; text and procedural visuals are generated locally in your browser.');
+    assert.ok((await englishPage.locator('#studio .studio-lead').textContent()).includes('Create explanations, learning materials, reviews, analytical texts, reports, and practical guides'),'English Studio introduction must be rendered natively.');
     await englishPage.locator('#aeon-generation-context > summary').click();
     assert.equal(await englishPage.locator('#aeon-generation-context').evaluate(node=>node.open),true);
     assert.equal((await englishPage.locator('#studio .studio-title').textContent()).trim(),'Universal Knowledge Studio');
@@ -612,6 +612,10 @@ try{
     await ukrainianPage.waitForFunction(()=>Boolean(document.getElementById('studio-output')?.value.trim()),null,{timeout:15000});
     const generatedUkrainian=await ukrainianPage.locator('#studio-output').inputValue();
     assert.ok(generatedUkrainian.includes('ВНУТРІШНЯ АТРИБУЦІЯ'));
+    assert.ok(generatedUkrainian.includes('ТЕМА')||generatedUkrainian.includes('МЕТА'),'Ukrainian content must contain localized Studio topic fields.');
+    assert.equal(await ukrainianPage.locator('#studio-source-label').textContent(),'ДОДАТКОВИЙ КОНТЕКСТ АБО МАТЕРІАЛИ');
+    assert.ok((await ukrainianPage.locator('#studio-source-notes').getAttribute('placeholder')).startsWith('Додайте вихідні дані'));
+    assert.ok((await ukrainianPage.locator('#studio-category option').first().textContent()).includes('Визначити'));
     assert.ok((await ukrainianPage.locator('#studio-output-status').textContent()).trim().startsWith('ГОТОВО • '));
     assert.ok(/[іїєґІЇЄҐ]/.test(generatedUkrainian),'Generated Studio output should contain Ukrainian orthography.');
     assert.ok(!/[ыэъёЫЭЪЁ]/.test(generatedUkrainian),'Generated Studio output must not contain Russian-only letters.');
@@ -627,6 +631,17 @@ try{
         assert.ok(!/[ыэъёЫЭЪЁ]/.test(variant),'The '+tone+' style must not contain Russian-only letters.');
         assert.ok(variant.includes('\n\n'),'The '+tone+' style must preserve paragraph breaks.');
     }
+    await ukrainianPage.locator('#studio-format').selectOption('report');
+    const beforeReport=await ukrainianPage.locator('#studio-output').inputValue();
+    await ukrainianPage.locator('#studio-generate').click();
+    await ukrainianPage.waitForFunction(value=>document.getElementById('studio-output')?.value.trim()!==value,beforeReport,{timeout:15000});
+    const ukrainianReport=await ukrainianPage.locator('#studio-output').inputValue();
+    assert.ok(/[іїєґІЇЄҐ]/.test(ukrainianReport),'Ukrainian report output must use Ukrainian orthography.');
+    assert.ok(!/[ыэъёЫЭЪЁ]/.test(ukrainianReport),'Ukrainian report output must not contain Russian-only letters.');
+    assert.ok(ukrainianReport.includes('ЗВІТ')||ukrainianReport.includes('ДОКЛАД'),'Ukrainian report format must be translated.');
+    assert.ok(ukrainianReport.includes('ВНУТРІШНЯ АТРИБУЦІЯ'));
+    assert.ok((await ukrainianPage.locator('#studio-output-status').textContent()).trim().startsWith('ГОТОВО • '));
+    await ukrainianPage.locator('#studio-format').selectOption('article');
     assert.ok((await ukrainianPage.locator('#philosophy-context').innerText()).includes('ПОНЯТТЄВА РАМКА'));
     const ukrainianContextOptions=['summary','definitions','example','counter','stakeholders','scenarios','questions','risk','metrics','glossary','evidence','roadmap','action','checklist'];
     for(const option of ukrainianContextOptions)await ukrainianPage.locator('#aeon-generation-'+option).check();
@@ -675,7 +690,7 @@ try{
     assert.equal(recoveryResponse.status(),404);
     assert.equal(await recoveryPage.evaluate(()=>document.documentElement.lang),'uk');
     assert.ok((await recoveryPage.locator('h1').textContent()).includes('Сторінку не знайдено'));
-    assert.equal(await recoveryPage.locator('a.primary').getAttribute('href'),'https://wqwqwqwq44331100.github.io/AEON-CORE/uk/');
+    assert.equal(await recoveryPage.locator('a.primary').getAttribute('href'),'./uk/');
     await recoveryPage.close();
 
     if(failures.length)throw new Error(failures.join('\n'));
