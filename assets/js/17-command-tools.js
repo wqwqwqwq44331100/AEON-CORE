@@ -25,11 +25,11 @@
     let selected = 0;
     let returnFocus = null;
     let closeTimer = null;
-    const normalize = value => String(value || '').toLocaleLowerCase(window.AEON_LANG === 'en' ? 'en-US' : 'ru-RU').normalize('NFKC');
+    const normalize = value => String(value || '').toLocaleLowerCase(window.AEON_LANG === 'en' ? 'en-US' : window.AEON_LANG === 'uk' ? 'uk-UA' : 'ru-RU').normalize('NFKC');
     const translate = value => typeof window.AEON_TRANSLATE === 'function' ? window.AEON_TRANSLATE(value) : value;
     const runCommand = command => {
         closePalette();
-        try { command.run(); } catch (error) { if (typeof showToast === 'function') showToast('Команда не выполнена'); }
+        try { command.run(); } catch (error) { if (typeof showToast === 'function') showToast(window.AEON_TRANSLATE?.('Команда не выполнена')||'Команда не виконана'); }
     };
     const render = () => {
         const query = normalize(search.value).trim();
