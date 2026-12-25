@@ -21,6 +21,7 @@ The application is a static client-side project. Its generators use templates, s
 ## Project handbook
 
 - [Documentation index](docs/README.md)
+- [Accessibility statement](docs/en/quality/ACCESSIBILITY.md)
 - [Contributing](CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Privacy and data handling](PRIVACY.md)
@@ -55,11 +56,11 @@ The Creative Studio produces longer topic-based materials. Its settings include 
 
 An extended context panel adds academic, social, technology, ethics, culture, environment, and other perspectives; audience selection; output format; reasoning structure; analysis depth; examples; counterarguments; reflection questions; practical steps; and a verification checklist. These preferences are stored in the local browser profile and included in JSON backups for manual transfer to another device.
 
-The expanded generator also supports balanced, critical, comparative, strategic, educational, creative, ethical, and systems perspectives; working definitions; stakeholder analysis; alternative scenarios; risk and limitation maps; evaluation criteria; a mini glossary; evidence-verification plans; and implementation roadmaps. A bilingual idea library provides 40 topic prompts and records recent selections locally.
+The expanded generator also supports balanced, critical, comparative, strategic, educational, creative, ethical, and systems perspectives; working definitions; stakeholder analysis; alternative scenarios; risk and limitation maps; evaluation criteria; a mini glossary; evidence-verification plans; and implementation roadmaps. A trilingual idea library provides 40 topic prompts and records recent selections locally.
 
 The Appearance panel saves accent color, content width, text scale, background intensity, density, grid visibility, and animation preferences. Its portable profile file can transfer appearance and generator settings between browsers. This is a manual JSON transfer, not automatic cloud synchronization.
 
-The visual motion engine adds five procedural scenes (aurora, orbit, tide, pulse, and nebula), interactive particles, adjustable speed and intensity, pointer response, scroll-based section reveals, random scene generation, pause, and reset. Settings are saved in the browser and included in the portable profile. The system reduced-motion preference and the Reduced or Off appearance settings are respected.
+The visual motion engine adds eight procedural scenes (aurora, orbit, tide, pulse, nebula, spiral, constellation, and ribbons), interactive particles, adjustable speed and intensity, pointer response, scroll-based section reveals, random scene generation, pause, and reset. Settings are saved in the browser and included in the portable profile. The system reduced-motion preference and the Reduced or Off appearance settings are respected.
 
 Supported material formats include:
 
@@ -224,10 +225,12 @@ A secure context such as HTTPS or localhost is required for browser features inc
 | `sw.js` | Application-shell and same-origin resource caching |
 | `icon.svg` | Application icon |
 | `scripts/quality-check.mjs` | Static structure, syntax, and reference checks |
+| `scripts/documentation-link-check.mjs` | Local Markdown target and language-switcher checks |
+| `scripts/accessibility-check.mjs` | Static accessibility checks for all language routes |
 | `scripts/browser-smoke.mjs` | Chromium browser interaction and persistence checks |
 | `.github/workflows/browser-smoke.yml` | Browser smoke test workflow |
 | `.github/workflows/static.yml` | GitHub Pages deployment workflow |
-| `README.md` / `README.ru.md` / `README.uk.md` | English, Russian, and Ukrainian project documentation |
+| ``README.md` / `README.ru.md` / `README.uk.md` | English, Russian, and Ukrainian project documentation |
 | `SECURITY.md` / `SECURITY.ru.md` / `SECURITY.uk.md` | English, Russian, and Ukrainian security policies |
 | `.github/workflows/quality.yml` | Automated structure and syntax checks |
 | GitHub Security / Code scanning | Repository's existing default CodeQL analysis configuration |
@@ -242,7 +245,7 @@ A secure context such as HTTPS or localhost is required for browser features inc
 | `SUPPORT.md` / `SUPPORT.ru.md` | Support and issue reporting guidance |
 | `CITATION.cff` | Software citation metadata |
 | `robots.txt` / `sitemap.xml` | Search crawler and canonical route metadata |
-| `.github/ISSUE_TEMPLATE/` | Structured bug and feature reports |
+| `.github/ISSUE_TEMPLATE/` | Structured bug, feature, and accessibility reports |
 
 GitHub Pages deploys the static repository content from the `main` branch using `.github/workflows/static.yml`.
 

@@ -3,15 +3,15 @@
 ## Project model
 
 - AEON CORE is a static, client-side browser application hosted on GitHub Pages.
-- The root `index.html` is a language gateway. The Russian and English applications live in `ru/index.html` and `en/index.html`, with ordered shared CSS modules in `assets/css/` and browser modules in `assets/js/`. The project has no application backend or remote AI service.
+- The root `index.html` is a language gateway. The Ukrainian, Russian, and English applications live in `uk/index.html`, `ru/index.html`, and `en/index.html`, with ordered shared CSS modules in `assets/css/` and browser modules in `assets/js/`. The project has no application backend or remote AI service.
 - Preserve the existing architecture and extend the current implementation. Do not replace the application with a new framework or rewrite it from scratch.
-- Keep CSS modules numbered in loading order and synchronized across the root gateway, both language pages, and the service-worker cache.
+- Keep CSS modules numbered in loading order and synchronized across the root gateway and all three language pages, and the service-worker cache.
 - Keep newly added code free of comments unless comments are explicitly requested.
 - Avoid adding runtime dependencies. Prefer browser APIs and Node built-ins for repository tooling.
 
 ## Localization
 
-- Russian and English are supported. Every new visible label, button, title, placeholder, status, generated tool output, dialog, and error message must work in both languages.
+- Ukrainian, Russian, and English are supported. Every new visible label, button, title, placeholder, status, generated tool output, dialog, and error message must work in all three languages.
 - Keep the Russian and English strings in `assets/js/21-language.js` or provide an explicit language-aware implementation for dynamically created UI.
 - Dynamic generators must provide language-specific output; do not rely on translating only the visible static DOM.
 - Keep input attributes such as `placeholder`, `title`, and `aria-label` covered by the translator.
@@ -38,9 +38,9 @@
 - The ordered browser modules now extend through `30-storyboard-studio.js`; keep `ru/index.html`, `en/index.html`, `sw.js`, quality checks, and browser smoke tests synchronized when adding modules.
 - New customization and prompt-library UI must be bilingual and persist only approved non-secret preferences locally. Cross-device profile transfer is explicit JSON export/import with checksum validation; do not add background cloud synchronization or transfer credentials.
 
-- Keep `README.md` and `README.ru.md` aligned in meaning and feature coverage.
-- Keep `SECURITY.md` and `SECURITY.ru.md` aligned in security claims and limitations.
+- Keep the Ukrainian, Russian, and English README documents aligned in meaning and feature coverage.
+- Keep the Ukrainian, Russian, and English SECURITY documents aligned in security claims and limitations.
 - Keep the Research Lab and Storyboard Studio modules bilingual, local-only, and included in the page bundles and service-worker cache.
-- Run `node scripts/quality-check.mjs` after modifying application or validation code.
+- Run `node scripts/quality-check.mjs`, `node scripts/site-metadata-check.mjs`, `node scripts/documentation-link-check.mjs`, and `node scripts/accessibility-check.mjs` after modifying application, documentation, or validation code.
 - Review GitHub Actions, Dependabot, CodeQL, and Lighthouse results before treating a change as complete.
 - Lighthouse measures performance and accessibility; it does not automatically optimize the application.

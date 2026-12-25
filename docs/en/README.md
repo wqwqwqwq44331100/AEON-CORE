@@ -12,9 +12,9 @@ AEON CORE is a local-first, browser-based workspace for philosophical idea gener
 **Public contact:** exmoril.one@gmail.com  
 **Initial operating and distribution country:** Ukraine
 
-**Security policy:** [Українська](legal/SECURITY.md) | [Русский](legal/SECURITY.md) | [English](legal/SECURITY.md)
+**Security policy:** [Українська](../uk/legal/SECURITY.md) | [Русский](../ru/legal/SECURITY.md) | [English](legal/SECURITY.md)
 
-**License:** [Українська](legal/LICENSE.md) | [Русский](legal/LICENSE.md) | [English](legal/LICENSE.md)
+**License:** [Українська](../uk/legal/LICENSE.md) | [Русский](../ru/legal/LICENSE.md) | [English](legal/LICENSE.md)
 
 The application is a static client-side project. Its generators use templates, seeded procedural logic, Canvas, and browser APIs. It is not a hosted AI model, chatbot, research engine, or fact-checking service.
 
@@ -31,6 +31,7 @@ The application is a static client-side project. Its generators use templates, s
 - [Copyright notice](legal/COPYRIGHT.md)
 - [Legal notice](legal/LEGAL_NOTICE.md)
 - [Ukraine compliance checklist](legal/UA_COMPLIANCE_CHECKLIST.md)
+- [Accessibility statement](quality/ACCESSIBILITY.md)
 
 ## Product areas
 
@@ -55,7 +56,7 @@ The Creative Studio produces longer topic-based materials. Its settings include 
 
 An extended context panel adds academic, social, technology, ethics, culture, environment, and other perspectives; audience selection; output format; reasoning structure; analysis depth; examples; counterarguments; reflection questions; practical steps; and a verification checklist. These preferences are stored in the local browser profile and included in JSON backups for manual transfer to another device.
 
-The expanded generator also supports balanced, critical, comparative, strategic, educational, creative, ethical, and systems perspectives; working definitions; stakeholder analysis; alternative scenarios; risk and limitation maps; evaluation criteria; a mini glossary; evidence-verification plans; and implementation roadmaps. A bilingual idea library provides 40 topic prompts and records recent selections locally.
+The expanded generator also supports balanced, critical, comparative, strategic, educational, creative, ethical, and systems perspectives; working definitions; stakeholder analysis; alternative scenarios; risk and limitation maps; evaluation criteria; a mini glossary; evidence-verification plans; and implementation roadmaps. A trilingual idea library provides 40 topic prompts and records recent selections locally.
 
 The Appearance panel saves accent color, content width, text scale, background intensity, density, grid visibility, and animation preferences. Its portable profile file can transfer appearance and generator settings between browsers. This is a manual JSON transfer, not automatic cloud synchronization.
 
@@ -288,4 +289,5 @@ The toolbox also includes a research laboratory, a storyboard studio, local text
 - [Product](product/PRODUCT_BRIEF.md): features and architectural boundaries.
 - [Operations](operations/HOSTING_AND_DEPLOYMENT.md): deployment and release procedures.
 - [Quality](quality/QUALITY_ASSURANCE.md): test strategy and release gates.
+- [Accessibility](quality/ACCESSIBILITY.md): current measures, limitations, and reporting.
 - [Marketing](marketing/PROMOTION_KIT.md): communication and distribution materials.
