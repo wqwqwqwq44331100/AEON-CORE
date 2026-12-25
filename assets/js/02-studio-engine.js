@@ -635,7 +635,7 @@
         drawAdvancedArt(mainCanvas, q);
         drawAdvancedArt(previewCanvas, q, true);
         const output = document.getElementById('studio-output');
-        if (output) output.value = `«${q.text}»\n\n${q.explanation}\n\n${q.dialectic}\n\n${q.phenomenology}\n\n${q.corollary}\n\n${q.axiom}\n${q.manifest}\n\n${philosophyContextPlainText(q)}\n\n— ${q.author}\nID: ${q.id}\nSIG: ${q.sig}`;
+        if (output) output.value = `«${q.text}»\n\n${q.explanation}\n\n${q.dialectic}\n\n${q.phenomenology}\n\n${q.corollary}\n\n${q.axiom}\n${q.manifest}\n\n${philosophyContextPlainText(q)}\n\n${english ? 'INTERNAL ATTRIBUTION' : ukrainian ? 'ВНУТРІШНЯ АТРИБУЦІЯ' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\n— ${q.author}\nID: ${q.id}\nSIG: ${q.sig}`;
         const status = document.getElementById('studio-output-status');
         const studioWordCount=(q.studioMaterial||'').trim().split(/\s+/).filter(Boolean).length;
         if (status) status.textContent = english ? `READY • ${studioWordCount} WORDS • ${q.text.length} CHARACTERS` : ukrainian ? `ГОТОВО • ${studioWordCount} СЛІВ • ${q.text.length} СИМВОЛІВ` : `ГОТОВО • ${studioWordCount} СЛОВ • ${q.text.length} СИМВОЛОВ`;
