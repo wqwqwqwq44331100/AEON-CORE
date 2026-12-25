@@ -280,3 +280,12 @@ Third-party components and materials remain subject to their respective licenses
 The root route is the Ukrainian default entry point. The Ukrainian, Russian, and English application pages live in `uk/`, `ru/`, and `en/`. Shared styles live in `assets/css/`; numbered browser scripts live in `assets/js/` and preserve the original execution order and globals.
 
 The toolbox also includes a research laboratory, a storyboard studio, local text-version comparison, SHA-256 file integrity checking, autosaved notes and drafts, a persistent focus timer, and a local backup manager. The visual motion engine provides eight procedural scenes with locally saved controls. Selected files are processed in the browser and are not uploaded.
+
+## Documentation structure
+
+- [Community](community/CONTRIBUTING.md): contribution guide, Code of Conduct, and support.
+- [Legal](legal/README.md): privacy, terms, copyright, license, and security.
+- [Product](product/PRODUCT_BRIEF.md): features and architectural boundaries.
+- [Operations](operations/HOSTING_AND_DEPLOYMENT.md): deployment and release procedures.
+- [Quality](quality/QUALITY_ASSURANCE.md): test strategy and release gates.
+- [Marketing](marketing/PROMOTION_KIT.md): communication and distribution materials.

@@ -312,12 +312,14 @@ if(!read('assets/js/27-prompt-library.js').includes('const ukrainianPrompts = ')
 
 if(!primaryStudio.includes("const ukrainian = window.AEON_LANG === 'uk';")||!primaryStudio.includes("language:english?'en':ukrainian?'uk':'ru'")||!primaryStudio.includes("ВНУТРІШНЯ АТРИБУЦІЯ"))errors.push('Primary Studio generator must localize Ukrainian content, attribution, and generation events.');
 const studioRenderer=read('assets/js/05-core-renderer.js');
-const studioBuildStart=studioRenderer.indexOf('const buildMaterial = (topic, key, version) => {');
+const studioBuildStart=studioRenderer.indexOf('const buildMaterialSource = (topic, key, version) => {');
 const studioEnglishBranch=studioRenderer.indexOf("if (window.AEON_LANG === 'en')",studioBuildStart);
 const studioToneDeclaration=studioRenderer.indexOf('const tone = toneSelect.value',studioBuildStart);
 const studioRussianBranch=studioRenderer.indexOf('const p = profiles[key] || profiles.general;',studioBuildStart);
-if(studioBuildStart<0||studioEnglishBranch<0||studioToneDeclaration<studioBuildStart||studioToneDeclaration>studioEnglishBranch||studioRussianBranch<studioToneDeclaration)errors.push('Studio tone must be initialized before either language branch.');
-if(!studioRenderer.includes("VISUAL INTERPRETATION • ${escapeHtml(result.profile.label)}")||!studioRenderer.includes("'SUBJECT CONTEXT','CONCEPTUAL CONTEXT'")||!studioRenderer.includes("english ? '★ IN VAULT' : '★ В СЕЙФЕ'")||!studioRenderer.includes("english ? {orbital:'Orbital geometry'"))errors.push('Studio-generated labels must use the active interface language.');
+const studioRenderStart=studioRenderer.indexOf('function renderWithFormat()');
+const studioRenderTone=studioRenderer.indexOf('const tone = toneSelect.value || \'explainer\';',studioRenderStart);
+if(studioBuildStart<0||studioEnglishBranch<0||studioToneDeclaration<studioBuildStart||studioToneDeclaration>studioEnglishBranch||studioRussianBranch<studioToneDeclaration||studioRenderStart<0||studioRenderTone<studioRenderStart)errors.push('Studio tone must be initialized in both the profile builder and the renderer.');
+if(!studioRenderer.includes('VISUAL INTERPRETATION •')||!studioRenderer.includes('ВІЗУАЛЬНА ІНТЕРПРЕТАЦІЯ •')||!studioRenderer.includes('nativeUkrainianStyleLead')||!studioRenderer.includes("english ? '★ IN VAULT' : ukrainian ? '★ У СЕЙФІ'")||!studioRenderer.includes("english ? {orbital:'Orbital geometry'"))errors.push('Studio-generated labels must use the active interface language.');
 if(!language.includes("['РЕЖИМ ЧТЕНИЯ','READING MODE']"))errors.push('English reading-mode translations are incomplete.');
 if(!language.includes("language === 'en' ? 'RUSSIAN' : language === 'uk' ? 'РОСІЙСЬКА' : 'РУССКИЙ'"))errors.push('Language selector options are not localized.');
 if(!language.includes("language === 'en' ? 'UKRAINIAN' : language === 'ru' ? 'УКРАИНСКИЙ' : 'УКРАЇНСЬКА'"))errors.push('Ukrainian language selector option is not localized.');
@@ -453,7 +455,7 @@ for(const page of pages){
     const source=read(page);
     for(const marker of ['id="studio-architecture"','id="studio-variation-level"','id="studio-variation-level-value"','id="zen-toggle"','value="deep"','value="treatise"'])if(!source.includes(marker))errors.push(page+': missing '+marker+'.');
 }
-if(!read('README.md').includes('complete-treatise')||!read('docs/ru/README.md').includes('полный объём')||!read('docs/uk/README.md').includes('Повний обсяг'))errors.push('Multilingual documentation is missing the advanced writing modes.');
+if(!read('README.md').includes('complete-treatise')||!read('docs/ru/README.md').includes('полный объём')||!read('docs/uk/README.md').includes('повний обсяг'))errors.push('Multilingual documentation is missing the advanced writing modes.');
 if(!read('README.md').includes('Zen focus mode now includes a dedicated reader')||!read('docs/ru/README.md').includes('отдельную читалку')||!read('docs/uk/README.md').includes('окрему читалку'))errors.push('Multilingual documentation is missing the complete Zen reader features.');
 
 if(errors.length){
