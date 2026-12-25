@@ -479,7 +479,9 @@
         const labels = panel.querySelectorAll('.philosophy-context-heading > span,.philosophy-context-card > span,.philosophy-context-footer span');
         const replacements = window.AEON_LANG === 'en'
             ? ['SUBJECT CONTEXT','CONCEPTUAL CONTEXT','METHOD AND ANALYSIS','PRACTICAL EXAMPLE','VISUAL MEANING','COMPREHENSION CHECK','LIMITS OF INTERPRETATION']
-            : ['ПРЕДМЕТНЫЙ КОНТЕКСТ','ПОНЯТИЙНАЯ РАМКА','МЕТОД И АНАЛИЗ','ПРИМЕР ИЗ ПРАКТИКИ','СМЫСЛ ВИЗУАЛЬНОГО ОБРАЗА','ВОПРОС ДЛЯ ПРОВЕРКИ ПОНИМАНИЯ','ГРАНИЦЫ И ОГРАНИЧЕНИЯ'];
+            : window.AEON_LANG === 'uk'
+                ? ['ПРЕДМЕТНИЙ КОНТЕКСТ','ПОНЯТТЄВА РАМКА','МЕТОД І АНАЛІЗ','ПРАКТИЧНИЙ ПРИКЛАД','ЗНАЧЕННЯ ВІЗУАЛЬНОГО ОБРАЗУ','ПЕРЕВІРКА РОЗУМІННЯ','МЕЖІ ІНТЕРПРЕТАЦІЇ']
+                : ['ПРЕДМЕТНЫЙ КОНТЕКСТ','ПОНЯТИЙНАЯ РАМКА','МЕТОД И АНАЛИЗ','ПРИМЕР ИЗ ПРАКТИКИ','СМЫСЛ ВИЗУАЛЬНОГО ОБРАЗА','ВОПРОС ДЛЯ ПРОВЕРКИ ПОНИМАНИЯ','ГРАНИЦЫ И ОГРАНИЧЕНИЯ'];
         labels.forEach((label, index) => { if (replacements[index]) label.textContent = replacements[index]; });
     };
 
