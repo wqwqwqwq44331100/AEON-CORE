@@ -12,14 +12,14 @@ AEON CORE — локальний браузерний простір для ст
 
 **Мови інтерфейсу:** українська, російська й англійська. Українська версія є основною точкою входу для відвідувачів з України.
 
-**Безпека:** [Українська](legal/SECURITY.md) | [Русский](legal/SECURITY.md) | [English](legal/SECURITY.md)  
-**Ліцензія:** [Українська](legal/LICENSE.md) | [Русский](legal/LICENSE.md) | [English](legal/LICENSE.md)
+**Безпека:** [Українська](legal/SECURITY.md) | [Русский](../ru/legal/SECURITY.md) | [English](../en/legal/SECURITY.md)  
+**Ліцензія:** [Українська](legal/LICENSE.md) | [Русский](../ru/legal/LICENSE.md) | [English](../en/legal/LICENSE.md)
 
 Застосунок є статичним клієнтським вебпроєктом. Генератори використовують вбудовані шаблони, процедурну логіку, Canvas і API браузера. Це не хостована модель штучного інтелекту, чатбот, пошукова система чи сервіс перевірки фактів.
 
 ## Документація та правила
 
-- [Повний індекс документації](../uk/README.md)
+- [Загальний індекс документації](../README.md)
 - [Правила участі в розробці](community/CONTRIBUTING.md)
 - [Кодекс поведінки](community/CODE_OF_CONDUCT.md)
 - [Конфіденційність і обробка даних](legal/PRIVACY.md)
@@ -29,6 +29,7 @@ AEON CORE — локальний браузерний простір для ст
 - [Юридичне повідомлення](legal/LEGAL_NOTICE.md)
 - [Індекс юридичних документів](legal/README.md)
 - [Контрольний список вимог України](legal/UA_COMPLIANCE_CHECKLIST.md)
+- [Заява про доступність](quality/ACCESSIBILITY.md)
 
 ## Основні можливості
 
@@ -58,11 +59,13 @@ AEON CORE — локальний браузерний простір для ст
 
 ## Розробка та перевірки
 
-Архітектура — статичні HTML-сторінки, спільні модулі CSS/JavaScript і Service Worker. Для перевірки вихідного коду та метаданих використовуйте команди нижче.
+Архітектура — статичні HTML-сторінки, спільні модулі CSS/JavaScript і Service Worker. Для перевірки вихідного коду, метаданих, посилань і доступності використовуйте команди нижче.
 
 ~~~bash
 node scripts/quality-check.mjs
 node scripts/site-metadata-check.mjs
+node scripts/documentation-link-check.mjs
+node scripts/accessibility-check.mjs
 ~~~
 
 Для браузерних тестів Chromium див. [CONTRIBUTING.uk.md](community/CONTRIBUTING.md).
@@ -85,4 +88,5 @@ node scripts/site-metadata-check.mjs
 - [Опис продукту](product/PRODUCT_BRIEF.md)
 - [Експлуатація](operations/HOSTING_AND_DEPLOYMENT.md)
 - [Забезпечення якості](quality/QUALITY_ASSURANCE.md)
+- [Доступність](quality/ACCESSIBILITY.md)
 - [Просування](marketing/PROMOTION_KIT.md)
