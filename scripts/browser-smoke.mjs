@@ -84,15 +84,19 @@ const openToolbox=async page=>{
     await page.locator('#aeon-toolbox-open').click();
     await page.locator('#aeon-toolbox-dialog').waitFor({state:'visible'});
     const layout=await page.locator('#aeon-toolbox-dialog').evaluate(dialog=>{
-        const head=dialog.querySelector('.aeon-toolbox-head').getBoundingClientRect();
+        const header=dialog.querySelector('.aeon-toolbox-head');
+        const head=header.getBoundingClientRect();
         const tabs=dialog.querySelector('.aeon-toolbox-tabs');
         const box=tabs.getBoundingClientRect();
         const style=getComputedStyle(tabs);
-        return {display:getComputedStyle(dialog).display,flexWrap:style.flexWrap,overflowX:style.overflowX,headBottom:head.bottom,tabsTop:box.top};
+        return {display:getComputedStyle(dialog).display,flexWrap:style.flexWrap,overflowX:style.overflowX,zIndex:style.zIndex,headPointerEvents:getComputedStyle(header).pointerEvents,closePointerEvents:getComputedStyle(header.querySelector('.aeon-toolbox-close')).pointerEvents,headBottom:head.bottom,tabsTop:box.top};
     });
     assert.equal(layout.display,'grid','Toolbox must use separate grid rows.');
     assert.equal(layout.flexWrap,'nowrap','Toolbox tabs must remain in one row.');
     assert.ok(['auto','scroll'].includes(layout.overflowX),'Toolbox tabs must be horizontally scrollable.');
+    assert.ok(Number(layout.zIndex)>=20,'Toolbox tabs must stay above the decorative header layer.');
+    assert.equal(layout.headPointerEvents,'none','Decorative header must not intercept tab clicks.');
+    assert.equal(layout.closePointerEvents,'auto','The toolbox close button must remain clickable.');
     assert.ok(layout.tabsTop>=layout.headBottom-1,'Toolbox tab row must not overlap its header.');
 };
 const clickTab=async(page,name)=>{
