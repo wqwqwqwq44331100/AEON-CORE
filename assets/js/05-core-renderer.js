@@ -6,6 +6,19 @@
     const toneSelect = $('#studio-tone');
     const output = $('#studio-output');
     if (!studio || !topicInput || !toneSelect || !output || document.getElementById('studio-category')) return;
+    const activeLanguage=()=>window.AEON_LANG||document.documentElement.lang||'ru';
+    const translateSource=(value,target=activeLanguage())=>{
+        const source=String(value??'');
+        if(target==='ru')return source;
+        return typeof window.AEON_TRANSLATE==='function'?window.AEON_TRANSLATE(source,target):source;
+    };
+    const localizeDeep=(value,target='uk')=>{
+        if(typeof value==='string')return translateSource(value,target);
+        if(Array.isArray(value))return value.map(item=>localizeDeep(item,target));
+        if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,localizeDeep(item,target)]));
+        return value;
+    };
+    const languageText=(ru,en,uk)=>activeLanguage()==='en'?en:activeLanguage()==='uk'?uk:ru;
 
     const profiles = {
         philosophy: {label:'Философия', field:'понятия, предпосылки, аргументы и границы интерпретации', frame:'Философский анализ рассматривает не только само утверждение, но и основания, на которых оно строится: значения терминов, скрытые предпосылки, логические переходы и возможные возражения.', method:'Сначала уточните, что именно означает ключевое понятие. Затем отделите описание фактов от ценностного суждения, проверьте логическую последовательность аргумента и сопоставьте её с альтернативными позициями.', example:'В повседневной ситуации спор о свободе может оказаться спором о разных вещах: один человек говорит об отсутствии внешнего давления, другой — о реальной способности выбирать при наличии ресурсов и информации.', risk:'Абстрактная формула может выглядеть убедительно, оставаясь неопределённой. Не следует выдавать одну философскую школу за единственное общепринятое решение.', action:'Сформулируйте тезис одним предложением, назовите его предпосылки и приведите сильнейшее возможное возражение.', evidence:'Для проверки используйте первоисточники философов, академические издания, словари терминов и современные исследования по истории идей.', question:'Какая предпосылка должна оказаться верной, чтобы этот вывод действительно следовал из аргумента?', visual:'Симметрия может выражать соотношение понятий, разрывы — противоречие, а повторяющиеся структуры — взаимозависимость частей.'},
@@ -41,14 +54,16 @@
         const labelEl = document.createElement('label');
         labelEl.className = 'studio-label';
         labelEl.htmlFor = id;
-        labelEl.textContent = label;
+        labelEl.dataset.aeonSourceLabel=label;
+        labelEl.textContent = translateSource(label);
         const select = document.createElement('select');
         select.id = id;
         select.className = 'studio-input';
         options.forEach(([value, title]) => {
             const option = document.createElement('option');
             option.value = value;
-            option.textContent = title;
+            option.dataset.aeonSourceLabel=title;
+            option.textContent = translateSource(title);
             select.appendChild(option);
         });
         select.value = selected;
@@ -65,7 +80,7 @@
     }
     const sourceWrap = document.createElement('div');
     sourceWrap.className = 'studio-source-wrap';
-    sourceWrap.innerHTML = '<label class="studio-label" for="studio-source-notes">ДОПОЛНИТЕЛЬНЫЙ КОНТЕКСТ ИЛИ МАТЕРИАЛЫ</label><textarea id="studio-source-notes" class="studio-textarea" rows="3" maxlength="4000" placeholder="Добавьте исходные данные, формулировки, ограничения или ссылки, которые нужно учесть. Введённый материал не проверяется автоматически."></textarea><div class="studio-source-hint">До 4000 символов. Ссылки и сведения из этого поля включаются как предоставленный контекст, а не как проверенные источники.</div>';
+    sourceWrap.innerHTML = '<label class="studio-label" id="studio-source-label" for="studio-source-notes"></label><textarea id="studio-source-notes" class="studio-textarea" rows="3" maxlength="4000"></textarea><div class="studio-source-hint" id="studio-source-hint"></div>';
     const controls = $('.studio-controls');
     const note = $('.studio-note');
     if (controls && note) controls.insertBefore(sourceWrap, note);
@@ -77,16 +92,16 @@
         if (![...toneSelect.options].some(option => option.value === value)) {
             const option = document.createElement('option');
             option.value = value;
-            option.textContent = label;
+            option.dataset.aeonSourceLabel=label;
+            option.textContent = translateSource(label);
             toneSelect.appendChild(option);
         }
     });
     toneSelect.value = 'explainer';
     const lead = $('.studio-lead');
     const outputLabel = $('label[for="studio-output"]');
-    const language=()=>document.documentElement.lang==='en'?'en':document.documentElement.lang==='uk'?'uk':'ru';
-    const localized=(ru,en,uk)=>language()==='en'?en:language()==='uk'?uk:ru;
     const refreshStudioLabels=()=>{
+        const localized=(ru,en,uk)=>languageText(ru,en,uk);
         if(lead)lead.textContent=localized(
             'Создавайте объяснения, учебные материалы, обзоры, аналитические тексты, доклады и практические руководства по широкому кругу тем. Выберите область, аудиторию и цель — локальный генератор соберёт структурированный материал и смысловую визуальную композицию.',
             'Create explanations, learning materials, reviews, analytical texts, reports, and practical guides across a wide range of topics. Choose a subject area, audience, and purpose; the local generator will assemble structured content and a conceptual visual composition.',
@@ -102,6 +117,26 @@
                 'AEON CORE формує матеріали на основі вбудованих предметних шаблонів, термінологічних рамок і процедурних варіацій. Текст допомагає структурувати тему, але не здійснює пошук в інтернеті, не перевіряє актуальність відомостей і не створює бібліографію автоматично. Для медицини, права, фінансів та інших відповідальних галузей передбачено окремі обмеження й нагадування про перевірку.'
             );
         }
+        for(const element of studio.querySelectorAll('[data-aeon-source-label]'))element.textContent=translateSource(element.dataset.aeonSourceLabel);
+        for(const select of studio.querySelectorAll('select'))for(const option of select.options)if(option.dataset.aeonSourceLabel)option.textContent=translateSource(option.dataset.aeonSourceLabel);
+        const sourceLabel=$('#studio-source-label');
+        if(sourceLabel)sourceLabel.textContent=localized('ДОПОЛНИТЕЛЬНЫЙ КОНТЕКСТ ИЛИ МАТЕРИАЛЫ','ADDITIONAL CONTEXT OR MATERIAL','ДОДАТКОВИЙ КОНТЕКСТ АБО МАТЕРІАЛИ');
+        const sourceNotes=$('#studio-source-notes');
+        if(sourceNotes)sourceNotes.placeholder=localized('Добавьте исходные данные, формулировки, ограничения или ссылки, которые нужно учесть. Введённый материал не проверяется автоматически.','Add source data, wording, constraints, or links to consider. Supplied material is not automatically verified.','Додайте вихідні дані, формулювання, обмеження або посилання, які слід врахувати. Наданий матеріал автоматично не перевіряється.');
+        const sourceHint=$('#studio-source-hint');
+        if(sourceHint)sourceHint.textContent=localized('До 4000 символов. Ссылки и сведения из этого поля включаются как предоставленный контекст, а не как проверенные источники.','Up to 4,000 characters. Links and information in this field are included as supplied context, not as verified sources.','До 4000 символів. Посилання та відомості з цього поля враховуються як наданий контекст, а не як перевірені джерела.');
+        const topicLabel=$('label[for="studio-topic"]');
+        if(topicLabel)topicLabel.textContent=localized('ТЕМА, ВОПРОС ИЛИ ЗАДАЧА','TOPIC, QUESTION, OR TASK','ТЕМА, ЗАПИТАННЯ АБО ЗАВДАННЯ');
+        const title=$('.studio-title');
+        if(title)title.textContent=localized('Универсальная студия знаний','Universal knowledge studio','Універсальна студія знань');
+        const randomButton=$('#studio-random-topic');
+        if(randomButton)randomButton.textContent=localized('СЛУЧАЙНАЯ ТЕМА','RANDOM TOPIC','ВИПАДКОВА ТЕМА');
+        const generateButton=$('#studio-generate');
+        if(generateButton)generateButton.textContent=localized('СОЗДАТЬ МАТЕРИАЛ И ОБРАЗ','GENERATE MATERIAL AND IMAGE','СТВОРИТИ МАТЕРІАЛ І ЗОБРАЖЕННЯ');
+        const status=$('#studio-output-status');
+        if(status&&!output.value.trim())status.textContent=localized('ВЫБЕРИТЕ ОБЛАСТЬ И ТЕМУ','SELECT A SUBJECT AREA AND TOPIC','ОБЕРІТЬ ГАЛУЗЬ І ТЕМУ');
+        const help=$('#studio-format-help');
+        if(help)help.textContent=localized('Быстрая генерация: Ctrl + Enter (Windows/Linux) или ⌘ + Enter (macOS). Для ответственных тем обязательно проверяйте сведения по актуальным первичным источникам.','Quick generation: Ctrl + Enter (Windows/Linux) or ⌘ + Enter (macOS). Verify high-impact topics against current primary sources.','Швидка генерація: Ctrl + Enter (Windows/Linux) або ⌘ + Enter (macOS). Відомості з відповідальних тем обов’язково перевіряйте за актуальними першоджерелами.');
     };
     refreshStudioLabels();
     window.addEventListener('aeon:languagechange',refreshStudioLabels);
@@ -260,7 +295,7 @@
     const purposeLabel = () => $('#studio-purpose')?.selectedOptions[0]?.textContent || 'Понятно объяснить';
     const artLabel = () => $('#studio-art-style')?.selectedOptions[0]?.textContent || 'Генеративная композиция';
 
-    const buildMaterial = (topic, key, version) => {
+    const buildMaterialSource = (topic, key, version) => {
         const tone = toneSelect.value || (window.AEON_LANG === 'en' ? 'meditative' : 'explainer');
         if (window.AEON_LANG === 'en') {
             const labels = {
@@ -486,6 +521,11 @@
         };
     };
 
+    const buildMaterial = (topic,key,version)=>{
+        const result=buildMaterialSource(topic,key,version);
+        return activeLanguage()==='uk'?localizeDeep(result,'uk'):result;
+    };
+
     const updateContextPanel = q => {
         const panel = $('#philosophy-context');
         if (!panel || !q.philosophyContext || typeof window.renderPhilosophyContext !== 'function') return;
@@ -578,7 +618,7 @@
 
     const formatField = createSelect('studio-format', 'ФОРМАТ МАТЕРИАЛА', [['article','Статья / объяснение'],['essay','Эссе'],['report','Доклад / отчёт'],['lesson','Учебный материал'],['guide','Практическое руководство'],['faq','Вопросы и ответы'],['checklist','Чек-лист'],['presentation','План презентации']], 'article');
     if (fieldGrid) fieldGrid.append(formatField);
-    const formatText = (baseText, key, topic, profile) => {
+    const formatTextSource = (baseText, key, topic, profile) => {
         const format = $('#studio-format')?.value || 'article';
         if (window.AEON_LANG === 'en') {
             const summary = 'TOPIC: ' + topic + '\nAREA: ' + profile.label + '\nPURPOSE: ' + ($('#studio-purpose')?.selectedOptions?.[0]?.textContent || 'Explanation') + '\nAUDIENCE: ' + ($('#studio-audience')?.selectedOptions?.[0]?.textContent || 'General audience') + '\nWRITING STYLE: ' + (toneText[toneSelect.value] || toneText.meditative) + '\nTEXT ARCHITECTURE: ' + ($('#studio-architecture')?.selectedOptions?.[0]?.textContent || 'Balanced');
@@ -602,6 +642,10 @@
         return baseText;
     };
 
+    const formatText = (baseText,key,topic,profile)=>{
+        const result=formatTextSource(baseText,key,topic,profile);
+        return activeLanguage()==='uk'?translateSource(result,'uk'):result;
+    };
     const originalBuild = buildMaterial;
     const originalRenderGenerated = renderGenerated;
     function renderWithFormat() {
