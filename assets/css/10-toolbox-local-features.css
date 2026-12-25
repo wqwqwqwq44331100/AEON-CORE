@@ -11,7 +11,7 @@
 @keyframes aeonTabEnter{from{opacity:0;transform:translateY(9px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 .workspace-intro{padding-top:clamp(24px,3vw,40px);padding-bottom:18px}
 .workspace-intro h2{letter-spacing:-.035em}
-.workspace-intro p{max-width:740px;line-height:1.75;color:var(--aeon-tab-muted)}
+.workspace-intro p{max-width:740px;line-height:1.75;color:var(--tx);opacity:.84}
 .studio-sec,.archive-sec,.security-sec{width:min(100%,1760px);margin-inline:auto;padding:clamp(28px,4vw,58px) var(--aeon-gutter,5%)}
 .studio-heading,.security-heading{align-items:flex-start}
 .studio-lead{max-width:820px;line-height:1.8}
