@@ -83,6 +83,17 @@ const launch=async page=>{
 const openToolbox=async page=>{
     await page.locator('#aeon-toolbox-open').click();
     await page.locator('#aeon-toolbox-dialog').waitFor({state:'visible'});
+    const layout=await page.locator('#aeon-toolbox-dialog').evaluate(dialog=>{
+        const head=dialog.querySelector('.aeon-toolbox-head').getBoundingClientRect();
+        const tabs=dialog.querySelector('.aeon-toolbox-tabs');
+        const box=tabs.getBoundingClientRect();
+        const style=getComputedStyle(tabs);
+        return {display:getComputedStyle(dialog).display,flexWrap:style.flexWrap,overflowX:style.overflowX,headBottom:head.bottom,tabsTop:box.top};
+    });
+    assert.equal(layout.display,'grid','Toolbox must use separate grid rows.');
+    assert.equal(layout.flexWrap,'nowrap','Toolbox tabs must remain in one row.');
+    assert.ok(['auto','scroll'].includes(layout.overflowX),'Toolbox tabs must be horizontally scrollable.');
+    assert.ok(layout.tabsTop>=layout.headBottom-1,'Toolbox tab row must not overlap its header.');
 };
 const clickTab=async(page,name)=>{
     await page.locator('[data-tool-tab="'+name+'"]').click();
