@@ -77,9 +77,39 @@
             widthValue:value=>value+' px',
             scaleValue:value=>value+'%',
             glowValue:value=>value+'%'
+        },
+        uk:{
+            tab:'ОФОРМЛЕННЯ',
+            kicker:'AEON CORE / ПЕРСОНАЛІЗАЦІЯ',
+            title:'Налаштування інтерфейсу',
+            description:'Зберігайте акцентний колір, ширину вмісту, масштаб тексту, щільність, тло й параметри руху в цьому браузері.',
+            palette:'КОЛЬОРОВИЙ ПРОФІЛЬ',
+            accent:'АКЦЕНТНИЙ КОЛІР',
+            width:'ШИРИНА ВМІСТУ',
+            scale:'МАСШТАБ ТЕКСТУ',
+            glow:'ІНТЕНСИВНІСТЬ ТЛА',
+            density:'ЩІЛЬНІСТЬ ІНТЕРФЕЙСУ',
+            densityOptions:[['compact','Компактна'],['comfortable','Комфортна'],['spacious','Простора']],
+            grid:'Показувати фонову сітку',
+            motion:'АНІМАЦІЇ',
+            motionOptions:[['system','Як у системі'],['full','Повні'],['reduced','Зменшені'],['off','Вимкнені']],
+            reset:'СКИНУТИ ОФОРМЛЕННЯ',
+            export:'ЕКСПОРТУВАТИ ПРОФІЛЬ',
+            import:'ІМПОРТУВАТИ ПРОФІЛЬ',
+            file:'Оберіть файл профілю',
+            status:'Збережено локально в цьому браузері.',
+            failed:'Не вдалося зберегти налаштування.',
+            restored:'Налаштування зовнішнього профілю імпортовано.',
+            invalid:'Файл профілю пошкоджений або не підтримується.',
+            exported:'Профіль завантажено. Перенесіть JSON-файл на інший пристрій та імпортуйте його там.',
+            transfer:'ПЕРЕНЕСЕННЯ МІЖ ПРИСТРОЯМИ',
+            transferText:'Експортуйте налаштування оформлення, генератора, студії, читання, робочої вкладки й недавніх тем на одному пристрої та імпортуйте на іншому. Архів, нотатки, паролі й зашифрований сейф не включаються. Автоматичної хмарної синхронізації немає.',
+            widthValue:value=>value+' px',
+            scaleValue:value=>value+'%',
+            glowValue:value=>value+'%'
         }
     };
-    const language=()=>languages[window.AEON_LANG==='en'?'en':'ru'];
+    const language=()=>languages[window.AEON_LANG==='en'?'en':window.AEON_LANG==='uk'?'uk':'ru'];
     const validColor=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value);
     const normalize=value=>{
         const result={...defaults};
@@ -177,7 +207,7 @@
         get('aeon-custom-import').textContent=l.import;
         get('aeon-custom-transfer-title').textContent=l.transfer;
         get('aeon-custom-transfer-text').textContent=l.transferText;
-        const presetNames=window.AEON_LANG==='en'?[['aurora','Aurora'],['violet','Violet'],['amber','Amber'],['emerald','Emerald'],['rose','Rose'],['ice','Ice'],['monochrome','Monochrome'],['custom','Custom']]:[['aurora','Аврора'],['violet','Фиолетовый'],['amber','Янтарный'],['emerald','Изумрудный'],['rose','Розовый'],['ice','Ледяной'],['monochrome','Монохром'],['custom','Свой цвет']];
+        const presetNames=window.AEON_LANG==='en'?[['aurora','Aurora'],['violet','Violet'],['amber','Amber'],['emerald','Emerald'],['rose','Rose'],['ice','Ice'],['monochrome','Monochrome'],['custom','Custom']]:window.AEON_LANG==='uk'?[['aurora','Аврора'],['violet','Фіолетовий'],['amber','Бурштиновий'],['emerald','Смарагдовий'],['rose','Рожевий'],['ice','Крижаний'],['monochrome','Монохромний'],['custom','Власний колір']]:[['aurora','Аврора'],['violet','Фиолетовый'],['amber','Янтарный'],['emerald','Изумрудный'],['rose','Розовый'],['ice','Ледяной'],['monochrome','Монохром'],['custom','Свой цвет']];
         options(get('aeon-custom-preset'),presetNames,settings.preset);
         options(get('aeon-custom-density'),l.densityOptions,settings.density);
         options(get('aeon-custom-motion'),l.motionOptions,settings.motion);
