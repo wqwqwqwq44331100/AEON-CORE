@@ -485,6 +485,8 @@
 
     const renderGenerated = () => {
         const english = window.AEON_LANG === 'en';
+        const ukrainian = window.AEON_LANG === 'uk';
+        const localize = value => ukrainian && typeof window.AEON_TRANSLATE === 'function' ? window.AEON_TRANSLATE(value,'uk') : value;
         const topic = clean(topicInput.value).slice(0, 120);
         if (!topic) {
             if (typeof showToast === 'function') showToast(english ? 'Enter a topic to generate content' : 'Введите тему для генерации');
@@ -496,6 +498,12 @@
         variation++;
         const key = categoryFor(topic, $('#studio-category')?.value || 'auto');
         const result = buildMaterial(topic, key, variation);
+        if (ukrainian) {
+            result.text = localize(result.text);
+            result.lead = localize(result.lead);
+            result.profile = Object.fromEntries(Object.entries(result.profile).map(([name,value]) => [name,typeof value === 'string' ? localize(value) : value]));
+            for (const field of ['explanation','dialectic','phenomenology','corollary','axiom','manifest']) result[field] = localize(result[field]);
+        }
         const q = currentBlock;
         q.subjectWord = topic;
         q.text = result.lead;
@@ -547,8 +555,8 @@
         const visualData = {...q, id:`${q.id}-${variation}`, archIdx:({orbital:0,fractal:1,architecture:2,organic:3,neural:4})[artStyle] ?? q.archIdx};
         if (mainCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(mainCanvas, visualData);
         if (previewCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(previewCanvas, visualData);
-        output.value = result.text + `\n\n${english ? 'INTERNAL ATTRIBUTION' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\nID: ${q.id}\nSIG: ${q.sig}`;
-        window.dispatchEvent(new CustomEvent('aeon:studio-generated',{detail:{topic,language:english?'en':'ru',words:wordCount}}));
+        output.value = result.text + `\n\n${english ? 'INTERNAL ATTRIBUTION' : ukrainian ? 'ВНУТРІШНЯ АТРИБУЦІЯ' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\nID: ${q.id}\nSIG: ${q.sig}`;
+        window.dispatchEvent(new CustomEvent('aeon:studio-generated',{detail:{topic,language:english?'en':ukrainian?'uk':'ru',words:wordCount}}));
         const status = $('#studio-output-status');
         const wordCount=(result.text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[]).length;
         if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${wordCount} WORDS • ${result.text.length} CHARACTERS` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${wordCount} СЛОВ • ${result.text.length} СИМВОЛОВ`;
@@ -590,6 +598,8 @@
     const originalRenderGenerated = renderGenerated;
     function renderWithFormat() {
         const english = window.AEON_LANG === 'en';
+        const ukrainian = window.AEON_LANG === 'uk';
+        const localize = value => ukrainian && typeof window.AEON_TRANSLATE === 'function' ? window.AEON_TRANSLATE(value,'uk') : value;
         const topic = clean(topicInput.value).slice(0, 120);
         if (!topic) return originalRenderGenerated();
         if (!currentBlock && typeof window.generateNew === 'function') window.generateNew();
@@ -598,6 +608,12 @@
         const key = categoryFor(topic, $('#studio-category')?.value || 'auto');
         const result = originalBuild(topic, key, variation);
         result.text = makeDistinctMaterial(formatText(result.text, key, topic, result.profile),topic,english?'en':'ru');
+        if (ukrainian) {
+            result.text = localize(result.text);
+            result.lead = localize(result.lead);
+            result.profile = Object.fromEntries(Object.entries(result.profile).map(([name,value]) => [name,typeof value === 'string' ? localize(value) : value]));
+            for (const field of ['explanation','dialectic','phenomenology','corollary','axiom','manifest']) result[field] = localize(result[field]);
+        }
         const q = currentBlock;
         q.subjectWord = topic;
         q.text = result.lead;
@@ -650,7 +666,7 @@
         const visualData = {...q, id:`${q.id}-${variation}`, archIdx:({orbital:0,fractal:1,architecture:2,organic:3,neural:4})[artStyle] ?? q.archIdx};
         if (mainCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(mainCanvas, visualData);
         if (previewCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(previewCanvas, visualData);
-        output.value = result.text + `\n\n${english ? 'INTERNAL ATTRIBUTION' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\nID: ${q.id}\nSIG: ${q.sig}`;
+        output.value = result.text + `\n\n${english ? 'INTERNAL ATTRIBUTION' : ukrainian ? 'ВНУТРІШНЯ АТРИБУЦІЯ' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\nID: ${q.id}\nSIG: ${q.sig}`;
         const status = $('#studio-output-status');
         if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${result.text.length} CHARACTERS` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${result.text.length} СИМВОЛОВ`;
         const save = $('.btn-save');
