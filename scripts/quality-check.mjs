@@ -296,6 +296,10 @@ for(const page of pages){
 if(!language.includes("location.assign(basePath + preference + '/')"))errors.push('Language navigation is missing.');
 if(!language.includes("element.querySelectorAll('*').forEach(translateAttributes);"))errors.push('Dynamic language translation must process descendant attributes.');
 if(!language.includes('const addedElements = new Set();')||!language.includes('changedAttributes.forEach(translateAttributes);'))errors.push('Dynamic language observer must deduplicate inserted subtrees and process attribute mutations directly.');
+if(!read('assets/js/01-core-engine.js').includes("document.documentElement.lang === 'uk'")||!read('assets/js/01-core-engine.js').includes("if (window.AEON_LANG === 'uk')"))errors.push('Core content and philosophy context must have a native Ukrainian generation path.');
+if(!primaryStudio.includes("if (window.AEON_LANG === 'uk')")||!primaryStudio.includes("Теза: "))errors.push('Studio composer must provide native Ukrainian prose for every writing style.');
+if(!researchLab.includes("const ukrainianText = new Map(")||!researchLab.includes("ukrainianText.get(ru)"))errors.push('Generation context output must use native Ukrainian source text.');
+if(!read('assets/js/27-prompt-library.js').includes('const ukrainianPrompts = ')||!read('assets/js/27-prompt-library.js').includes("item[5]"))errors.push('Prompt library must use native Ukrainian topic prompts.');
 const primaryStudio=read('assets/js/02-studio-engine.js');
 if(!primaryStudio.includes("const ukrainian = window.AEON_LANG === 'uk';")||!primaryStudio.includes("language:english?'en':ukrainian?'uk':'ru'")||!primaryStudio.includes("ВНУТРІШНЯ АТРИБУЦІЯ"))errors.push('Primary Studio generator must localize Ukrainian content, attribution, and generation events.');
 const studioRenderer=read('assets/js/05-core-renderer.js');
@@ -320,7 +324,7 @@ const serviceWorker=read('sw.js');
 if(!serviceWorker.includes("BASE_PATH + 'assets/js/28-ambient-engine.js'"))errors.push('Visual motion engine is missing from the offline cache.');
 for(const file of ['29-research-lab.js','30-storyboard-studio.js'])if(!serviceWorker.includes("BASE_PATH + 'assets/js/"+file+"'"))errors.push(file+' is missing from the offline cache.');
 if(!serviceWorker.includes("BASE_PATH + 'assets/css/12-research-storyboard.css'"))errors.push('Research and storyboard styles are missing from the offline cache.');
-if(!serviceWorker.includes("const CACHE_NAME = 'aeon-core-shell-v36'")||!serviceWorker.includes("BASE_PATH + 'en/index.html'")||!serviceWorker.includes("BASE_PATH + 'uk/index.html'")||!serviceWorker.includes("BASE_PATH + 'manifest.en.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'manifest.uk.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'assets/js/24-local-backup.js'"))errors.push('Offline cache must include all language versions, manifests, and the current cache version.');
+if(!serviceWorker.includes("const CACHE_NAME = 'aeon-core-shell-v37'")||!serviceWorker.includes("BASE_PATH + 'en/index.html'")||!serviceWorker.includes("BASE_PATH + 'uk/index.html'")||!serviceWorker.includes("BASE_PATH + 'manifest.en.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'manifest.uk.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'assets/js/24-local-backup.js'"))errors.push('Offline cache must include all language versions, manifests, and the current cache version.');
 for(const file of cssFiles)if(!serviceWorker.includes("BASE_PATH + 'assets/css/"+file+"'"))errors.push('CSS module is missing from the offline cache: '+file+'.');
 if(serviceWorker.includes('assets/css/site.css'))errors.push('The old monolithic stylesheet remains in the offline cache.');
 if(!read('assets/js/19-toolbox.js').includes("localStorage.setItem(draftKey,editor.value)"))errors.push('Editor draft persistence is missing.');
@@ -336,7 +340,7 @@ if(!read('assets/js/24-local-backup.js').includes('indexedDB.open'))errors.push(
 const backup=read('assets/js/24-local-backup.js');
 if(!backup.includes('const maxSnapshots = 8')||!backup.includes("vault.enc === true")||!backup.includes('SHA-256'))errors.push('Local backup retention, encrypted-vault filtering, or checksum validation is missing.');
 if(!exists('scripts/browser-smoke.mjs'))errors.push('Chromium browser smoke tests are missing.');
-if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v36'"))errors.push('Service worker cache version was not updated.');
+if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v37'"))errors.push('Service worker cache version was not updated.');
 if(!css.includes('.aeon-backup-panel'))errors.push('Local backup manager styles are missing.');
 if(!read('assets/js/25-generation-context.js').includes('window.AEON_BUILD_CONTEXT'))errors.push('Extended generation context is missing.');
 if(!read('assets/js/25-generation-context.js').includes('STAKEHOLDER PERSPECTIVES')||!read('assets/js/25-generation-context.js').includes('EVIDENCE VERIFICATION PLAN'))errors.push('Extended generation sections are missing.');
@@ -427,7 +431,7 @@ for(const marker of ["toneModules","architectureModules","generationMemoryKey","
 if(!studioEngine.includes('advanceStudioVariation')||!studioEngine.includes('aeon_core_studio_variation_counter_v1'))errors.push('Studio must use a persistent unique variation seed.');
 if(!zenCore.includes('aeon-zen-reader')||!zenCore.includes("article.id='aeon-zen-reader-content'")||!zenCore.includes('aeon:studio-generated')||!zenCore.includes('zenReturnFocus')||!zenCore.includes('containZenReaderFocus'))errors.push('Zen reader content, Studio refresh, keyboard focus restoration, or focus containment is missing.');
 if(!css.includes('.aeon-zen-reader-content')||!css.includes('.zen-mode .aeon-zen-reader')||!css.includes('body.zen-mode{overflow:hidden')||!css.includes('overscroll-behavior:contain'))errors.push('Zen reading workspace styles and background scroll containment are missing.');
-if(!serviceWorker.includes('aeon-core-shell-v36'))errors.push('Service worker cache version was not updated for the Zen reader, writing controls, and Ukrainian locale.');
+if(!serviceWorker.includes('aeon-core-shell-v37'))errors.push('Service worker cache version was not updated for the Zen reader, writing controls, and Ukrainian locale.');
 for(const page of pages){
     const source=read(page);
     for(const marker of ['id="studio-architecture"','id="studio-variation-level"','id="studio-variation-level-value"','id="zen-toggle"','value="deep"','value="treatise"'])if(!source.includes(marker))errors.push(page+': missing '+marker+'.');
