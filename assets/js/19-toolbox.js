@@ -107,6 +107,7 @@
         else if (initial) setPanel(initial.dataset.toolTab,false);
     };
     const english = () => window.AEON_LANG === 'en';
+    const localizeOutput = value => window.AEON_LANG === 'uk' && typeof window.AEON_TRANSLATE === 'function' ? window.AEON_TRANSLATE(value,'uk') : value;
     const cleanTopic = () => topic.value.trim() || (english() ? 'The future of human thought' : 'Исследование человеческого мышления');
     const titleCase = value => value.charAt(0).toLocaleUpperCase(english() ? 'en-US' : 'ru-RU') + value.slice(1);
     const formats = {
@@ -529,13 +530,13 @@
     dialog.querySelectorAll('[data-tool-generate]').forEach(control => control.addEventListener('click', () => {
         const value = cleanTopic();
         const mode = control.dataset.toolGenerate;
-        result.value = mode === 'plan' ? makePlan(value, format.value) : mode === 'theses' ? makeTheses(value) : makeQuestions(value);
+        result.value = localizeOutput(mode === 'plan' ? makePlan(value, format.value) : mode === 'theses' ? makeTheses(value) : makeQuestions(value));
         saveGeneratorState();
     }));
     $('#aeon-toolbox-random').addEventListener('click', () => {
         const topics = randomTopics[english() ? 'en' : 'ru'];
         topic.value = topics[Math.floor(Math.random() * topics.length)];
-        result.value = makePlan(cleanTopic(), format.value);
+        result.value = localizeOutput(makePlan(cleanTopic(), format.value));
         saveGeneratorState();
     });
     $('#aeon-toolbox-save-output').addEventListener('click', () => {
