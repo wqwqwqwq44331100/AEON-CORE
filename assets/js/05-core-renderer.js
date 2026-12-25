@@ -83,14 +83,28 @@
     });
     toneSelect.value = 'explainer';
     const lead = $('.studio-lead');
-    if (lead) lead.textContent = 'Создавайте объяснения, учебные материалы, обзоры, аналитические тексты, доклады и практические руководства по широкому кругу тем. Выберите область, аудиторию и цель — локальный генератор соберёт структурированный материал и смысловую визуальную композицию.';
     const outputLabel = $('label[for="studio-output"]');
-    if (outputLabel) outputLabel.textContent = 'ПОЛНЫЙ СГЕНЕРИРОВАННЫЙ МАТЕРИАЛ';
-    output.placeholder = 'Здесь появится структурированный материал по выбранной теме и области знаний...';
-    if (note) {
-        const p = note.querySelector('p');
-        if (p) p.textContent = 'AEON CORE собирает материалы из встроенных предметных шаблонов, терминологических рамок и процедурных вариаций. Текст помогает организовать тему, но не выполняет поиск в интернете, не проверяет свежесть сведений и не создаёт библиографию автоматически. Для медицины, права, финансов и других ответственных областей предусмотрены отдельные ограничения и напоминания о проверке.';
-    }
+    const language=()=>document.documentElement.lang==='en'?'en':document.documentElement.lang==='uk'?'uk':'ru';
+    const localized=(ru,en,uk)=>language()==='en'?en:language()==='uk'?uk:ru;
+    const refreshStudioLabels=()=>{
+        if(lead)lead.textContent=localized(
+            'Создавайте объяснения, учебные материалы, обзоры, аналитические тексты, доклады и практические руководства по широкому кругу тем. Выберите область, аудиторию и цель — локальный генератор соберёт структурированный материал и смысловую визуальную композицию.',
+            'Create explanations, learning materials, reviews, analytical texts, reports, and practical guides across a wide range of topics. Choose a subject area, audience, and purpose; the local generator will assemble structured content and a conceptual visual composition.',
+            'Створюйте пояснення, навчальні матеріали, огляди, аналітичні тексти, доповіді та практичні посібники на різноманітні теми. Оберіть галузь, аудиторію й мету — локальний генератор сформує структурований матеріал і концептуальну візуальну композицію.'
+        );
+        if(outputLabel)outputLabel.textContent=localized('ПОЛНЫЙ СГЕНЕРИРОВАННЫЙ МАТЕРИАЛ','COMPLETE GENERATED MATERIAL','ПОВНИЙ ЗГЕНЕРОВАНИЙ МАТЕРІАЛ');
+        output.placeholder=localized('Здесь появится структурированный материал по выбранной теме и области знаний...','Structured material for the selected topic and subject area will appear here...','Тут з’явиться структурований матеріал за обраною темою та галуззю знань...');
+        if(note){
+            const p=note.querySelector('p');
+            if(p)p.textContent=localized(
+                'AEON CORE собирает материалы из встроенных предметных шаблонов, терминологических рамок и процедурных вариаций. Текст помогает организовать тему, но не выполняет поиск в интернете, не проверяет свежесть сведений и не создаёт библиографию автоматически. Для медицины, права, финансов и других ответственных областей предусмотрены отдельные ограничения и напоминания о проверке.',
+                'AEON CORE assembles materials from built-in subject templates, terminology frameworks, and procedural variations. The text helps organize a topic, but it does not search the web, verify the freshness of information, or create a bibliography automatically. Medicine, law, finance, and other high-impact areas require additional limits and independent verification.',
+                'AEON CORE формує матеріали на основі вбудованих предметних шаблонів, термінологічних рамок і процедурних варіацій. Текст допомагає структурувати тему, але не здійснює пошук в інтернеті, не перевіряє актуальність відомостей і не створює бібліографію автоматично. Для медицини, права, фінансів та інших відповідальних галузей передбачено окремі обмеження й нагадування про перевірку.'
+            );
+        }
+    };
+    refreshStudioLabels();
+    window.addEventListener('aeon:languagechange',refreshStudioLabels);
 
     const style = document.createElement('style');
     style.textContent = `
