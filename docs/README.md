@@ -1,11 +1,12 @@
 # AEON CORE Documentation
 
-[Русский](README.ru.md) | **English**
+[Українська](README.uk.md) | [Русский](README.ru.md) | **English**
 
-This handbook collects the operational, product, quality, and promotion documents for the current static browser application.
+This handbook collects the operational, product, quality, and promotion documents for the current static browser application. The live interface is available in Ukrainian (`/uk/`), Russian (`/ru/`), and English (`/en/`); the root route defaults to Ukrainian.
 
 ## Project and community
 
+- [Ukrainian documentation index](README.uk.md)
 - [Product brief](product/PRODUCT_BRIEF.md)
 - [Contributing guidelines](../CONTRIBUTING.md)
 - [Code of Conduct](../CODE_OF_CONDUCT.md)
