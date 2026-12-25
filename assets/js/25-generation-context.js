@@ -184,7 +184,7 @@
         for(let i=0;i<value.length;i++){result^=value.charCodeAt(i);result=Math.imul(result,16777619);}
         return result>>>0;
     };
-    const text=(ru,en)=>window.AEON_LANG==='en'?en:ru;
+    const text=(ru,en)=>window.AEON_LANG==='en'?en:window.AEON_LANG==='uk'&&typeof window.AEON_TRANSLATE==='function'?window.AEON_TRANSLATE(ru,'uk'):ru;
     const build=(topic,category,variation)=>{
         const rng=random(hash(String(topic)+'|'+String(category)+'|'+String(variation)+'|'+JSON.stringify(settings)));
         const context={
