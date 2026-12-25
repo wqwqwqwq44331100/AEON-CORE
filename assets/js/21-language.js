@@ -1105,7 +1105,7 @@
         select.title = language === 'en' ? 'Choose the website language' : language === 'uk' ? 'Оберіть мову сайту' : 'Выберите язык сайта';
         const licenseLink = document.getElementById('aeon-license-link');
         if (licenseLink) {
-            licenseLink.href = language === 'en' ? '../LICENSE' : language === 'uk' ? '../LICENSE.uk.md' : '../LICENSE.ru.md';
+            licenseLink.href = language === 'en' ? '../LICENSE' : language === 'uk' ? '../docs/uk/legal/LICENSE.md' : '../docs/ru/legal/LICENSE.md';
             licenseLink.textContent = language === 'en' ? 'Project license' : language === 'uk' ? 'Ліцензія проєкту' : 'Лицензия проекта';
         }
         if (typeof window.AEON_REFRESH_LANGUAGE === 'function') window.AEON_REFRESH_LANGUAGE(language);
