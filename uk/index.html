@@ -125,11 +125,11 @@
     </div>
     <div class="header-actions">
         <button class="btn btn-icon" id="auto-toggle" onclick="toggleAuto()" title="Автоматична генерація (9 с)" aria-label="Перемкнути автоматичну генерацію">⟳</button>
-        <button class="btn btn-icon" id="audio-toggle" onclick="toggleAudio()" title="Включить или приостановить генеративную музыку" aria-label="Переключить генеративную музыку" aria-pressed="false">♫</button>
-        <div class="music-track-indicator" id="music-track-indicator" aria-live="polite"><span id="music-track-name">МУЗЫКА ОЖИДАЕТ ЗАПУСКА</span></div>
+        <button class="btn btn-icon" id="audio-toggle" onclick="toggleAudio()" title="Продовжити або призупинити генеративну музику" aria-label="Перемкнути генеративну музику" aria-pressed="false">♫</button>
+        <div class="music-track-indicator" id="music-track-indicator" aria-live="polite"><span id="music-track-name">МУЗИКА ОЧІКУЄ НА ЗАПУСК</span></div>
         <div class="music-volume-control" role="group" aria-label="Налаштування гучності музики">
-            <label for="music-volume">ГРОМКОСТЬ <output id="music-volume-value" for="music-volume">58%</output></label>
-            <input id="music-volume" type="range" min="0" max="100" step="1" value="58" aria-label="Громкость генеративной музыки">
+            <label for="music-volume">ГУЧНІСТЬ <output id="music-volume-value" for="music-volume">58%</output></label>
+            <input id="music-volume" type="range" min="0" max="100" step="1" value="58" aria-label="Гучність генеративної музики">
         </div>
         <button class="btn" id="zen-toggle" data-zen-toggle aria-pressed="false" onclick="toggleZen()" title="Дзен-режим (Z)">Дзен</button>
         <button class="btn" onclick="openModal('vault')" title="Сейф и многоуровневое шифрование">Сейф</button>

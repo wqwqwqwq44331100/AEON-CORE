@@ -46,8 +46,8 @@
     };
     if (actionRow) {
         actionRow.append(
-            makeButton('aeon-reader-open', 'РЕЖИМ ЧТЕНИЯ', 'Открыть текст в удобном режиме чтения'),
-            makeButton('aeon-text-download', 'СКАЧАТЬ TXT', 'Сохранить сгенерированный текст в TXT')
+            makeButton('aeon-reader-open', t('РЕЖИМ ЧТЕНИЯ','READING MODE','РЕЖИМ ЧИТАННЯ'), t('Открыть текст в удобном режиме чтения','Open the text in a comfortable reading view','Відкрити текст у зручному режимі читання')),
+            makeButton('aeon-text-download', t('СКАЧАТЬ TXT','DOWNLOAD TXT','ЗАВАНТАЖИТИ TXT'), t('Сохранить сгенерированный текст в TXT','Save generated text as a TXT file','Зберегти згенерований текст у TXT-файл'))
         );
     }
 
@@ -104,7 +104,7 @@
     const saveText = () => {
         const value = output.value.trim();
         if (!value) {
-            notify('Сначала создайте материал');
+            notify(t('Сначала создайте материал','Create some material first','Спочатку створіть матеріал'));
             return;
         }
         const safeTopic = ($('#studio-topic')?.value || 'material').trim().replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 48) || 'material';
