@@ -1,6 +1,6 @@
 # Кодекс поведінки
 
-[Русский](CODE_OF_CONDUCT.ru.md) | [English](CODE_OF_CONDUCT.md) | **Українська**
+[Русский](../../ru/community/CODE_OF_CONDUCT.md) | [English](../../en/community/CODE_OF_CONDUCT.md) | **Українська**
 
 Мета проєкту AEON CORE — підтримувати поважне, безпечне й конструктивне середовище для користувачів і учасників розробки.
 

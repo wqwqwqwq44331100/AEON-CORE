@@ -1,6 +1,6 @@
 # Авторські права та інтелектуальна власність AEON CORE
 
-[English](COPYRIGHT.md) | [Русский](COPYRIGHT.ru.md) | **Українська**
+[Русский](../../ru/legal/COPYRIGHT.md) | [English](../../en/legal/COPYRIGHT.md) | **Українська**
 
 Остання перевірка: 25 грудня 2026 року
 

@@ -1,6 +1,6 @@
 # Підтримка AEON CORE
 
-[Русский](SUPPORT.ru.md) | [English](SUPPORT.md) | **Українська**
+[Русский](../../ru/community/SUPPORT.md) | [English](../../en/community/SUPPORT.md) | **Українська**
 
 ## Контакт проєкту
 
