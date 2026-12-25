@@ -1,6 +1,6 @@
 # Security Policy
 
-[Ukrainian](SECURITY.uk.md) | [Русский](SECURITY.ru.md) | **English**
+[Українська](../../uk/legal/SECURITY.md) | [Русский](../../ru/legal/SECURITY.md) | **English**
 
 ## Supported version
 
@@ -116,4 +116,4 @@ Please avoid public disclosure until the issue has been assessed and a coordinat
 
 ## Project license
 
-The original AEON CORE source code, interface, design, documentation, and project assets are covered by the custom [AEON CORE Personal & Non-Commercial Project License](LICENSE). The license permits private non-commercial use and local evaluation; it does not grant commercial use, public redistribution, or rehosting rights. Third-party components remain governed by their own licenses. Ukrainian and Russian translations are available in [LICENSE.uk.md](LICENSE.uk.md) and [LICENSE.ru.md](LICENSE.ru.md).
+The original AEON CORE source code, interface, design, documentation, and project assets are covered by the custom [AEON CORE Personal & Non-Commercial Project License](LICENSE.md). The license permits private non-commercial use and local evaluation; it does not grant commercial use, public redistribution, or rehosting rights. Third-party components remain governed by their own licenses. Ukrainian and Russian translations are available in [LICENSE.uk.md](../../uk/legal/LICENSE.md) and [LICENSE.ru.md](../../ru/legal/LICENSE.md).

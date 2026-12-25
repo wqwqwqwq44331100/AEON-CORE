@@ -1,6 +1,6 @@
 # Privacy and Data Handling Notice
 
-[Русский](PRIVACY.ru.md) | **English**
+[Українська](../../uk/legal/PRIVACY.md) | [Русский](../../ru/legal/PRIVACY.md) | **English**
 
 Last reviewed: 25 December 2026
 

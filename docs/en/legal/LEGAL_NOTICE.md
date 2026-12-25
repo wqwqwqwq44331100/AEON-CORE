@@ -1,6 +1,6 @@
 # AEON CORE Legal Notice
 
-[Русский](LEGAL_NOTICE.ru.md) | [Українська](LEGAL_NOTICE.uk.md) | **English**
+[Українська](../../uk/legal/LEGAL_NOTICE.md) | [Русский](../../ru/legal/LEGAL_NOTICE.md) | **English**
 
 Owner and public contact: Ivan Rozumnyi  
 Country of operation and initial distribution: Ukraine  
