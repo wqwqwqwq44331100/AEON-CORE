@@ -578,7 +578,7 @@ try{
     await ukrainianPage.goto('http://127.0.0.1:4173/uk/',{waitUntil:'networkidle'});
     await assertStylesheets(ukrainianPage);
     assert.equal(await ukrainianPage.evaluate(()=>document.documentElement.lang),'uk');
-    assert.ok((await ukrainianPage.locator('meta[name="description"]').getAttribute('content')).includes('Локальна'));
+    assert.ok((await ukrainianPage.locator('meta[name="description"]').getAttribute('content')).includes('локальний'));
     assert.equal(await ukrainianPage.locator('link[rel="canonical"]').getAttribute('href'),'https://wqwqwqwq44331100.github.io/AEON-CORE/uk/');
     assert.equal(await ukrainianPage.locator('meta[property="og:locale"]').getAttribute('content'),'uk_UA');
     await ukrainianPage.waitForFunction(()=>Boolean(document.querySelector('#core-render .text-box'))&&!document.documentElement.classList.contains('aeon-language-pending'),null,{timeout:15000});
