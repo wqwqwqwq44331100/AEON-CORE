@@ -33,7 +33,7 @@ const server=http.createServer((request,response)=>{
 await new Promise(resolve=>server.listen(4173,'127.0.0.1',resolve));
 const browser=await chromium.launch({headless:true});
 const failures=[];
-const stylesheetFiles=["01-foundation.css","02-core-visuals.css","03-archive-dialogs.css","04-audio-workbench.css","05-studio-security.css","06-navigation-workspace.css","07-controls-reading.css","08-launch-visual-effects.css","09-generated-content.css","10-toolbox-local-features.css","11-ambient-engine.css"];
+const stylesheetFiles=["01-foundation.css","02-core-visuals.css","03-archive-dialogs.css","04-audio-workbench.css","05-studio-security.css","06-navigation-workspace.css","07-controls-reading.css","08-launch-visual-effects.css","09-generated-content.css","10-toolbox-local-features.css","11-ambient-engine.css","12-research-storyboard.css"];
 const untranslatedEnglish=async page=>page.evaluate(()=>{
     const pattern=/[А-Яа-яЁёІіЇїЄєҐґ]/;
     const excluded='script,style,textarea,input,code,pre,svg,[contenteditable="true"]';
@@ -118,8 +118,27 @@ try{
     assert.equal(await page.locator('#aeon-motion-pointer').isChecked(),false);
     await page.locator('#aeon-motion-reset').click();
     assert.equal(JSON.parse(await page.evaluate(()=>localStorage.getItem('aeon_core_motion_engine_v1'))).scene,'aurora');
+    const motionScenes=await page.locator('#aeon-motion-scene option').evaluateAll(options=>options.map(option=>option.value));
+    assert.deepEqual(motionScenes,['aurora','orbit','tide','pulse','nebula','spiral','constellation','ribbons']);
+    await page.locator('#aeon-motion-scene').selectOption('spiral');
+    assert.equal(JSON.parse(await page.evaluate(()=>localStorage.getItem('aeon_core_motion_engine_v1'))).scene,'spiral');
+    await page.locator('#aeon-motion-scene').selectOption('aurora');
     assert.equal(await page.locator('#aeon-toolbox-open').textContent(),'ИНСТРУМЕНТЫ');
     await openToolbox(page);
+    await clickTab(page,'research');
+    assert.equal(await page.locator('#aeon-research-tab').textContent(),'ИССЛЕДОВАНИЯ');
+    await page.locator('#aeon-research-topic').fill('Влияние цифровой среды на концентрацию внимания');
+    await page.locator('#aeon-research-goal').fill('Сравнить условия и определить проверяемые показатели.');
+    await page.locator('#aeon-research-generate').click();
+    const russianResearch=await page.locator('#aeon-research-output').inputValue();
+    assert.ok(russianResearch.includes('ПАСПОРТ ИССЛЕДОВАНИЯ')&&russianResearch.includes('МЕТОДОЛОГИЯ')&&russianResearch.length>1200);
+    await clickTab(page,'storyboard');
+    assert.equal(await page.locator('#aeon-storyboard-tab').textContent(),'РАСКАДРОВКА');
+    await page.locator('#aeon-storyboard-topic').fill('Путь научной идеи от вопроса к проверке');
+    await page.locator('#aeon-storyboard-count').selectOption('8');
+    await page.locator('#aeon-storyboard-generate').click();
+    const russianStoryboard=await page.locator('#aeon-storyboard-output').inputValue();
+    assert.ok(russianStoryboard.includes('РАСКАДРОВКА AEON CORE')&&russianStoryboard.includes('СЦЕНА 08')&&russianStoryboard.includes('ПРОИЗВОДСТВЕННАЯ КАРТА'));
     await clickTab(page,'notes');
     assert.equal(await page.locator('.aeon-toolbox-empty').textContent(),'Заметок пока нет. Создайте первую заметку.');
     await clickTab(page,'editor');
@@ -204,6 +223,22 @@ try{
     await page.waitForURL('**/en/');
     await launch(page);
     assert.equal(await page.evaluate(()=>window.AEON_LANG),'en');
+    await openToolbox(page);
+    await clickTab(page,'research');
+    assert.equal(await page.locator('#aeon-research-title').textContent(),'RESEARCH LABORATORY');
+    await page.locator('#aeon-research-topic').fill('Effects of visual complexity on learning');
+    await page.locator('#aeon-research-method').selectOption('mixed');
+    await page.locator('#aeon-research-matrix').click();
+    const englishResearch=await page.locator('#aeon-research-output').inputValue();
+    assert.ok(englishResearch.includes('METHOD AND MEASUREMENT MATRIX')&&!/[А-Яа-яЁёІіЇєҐґ]/.test(englishResearch));
+    await clickTab(page,'storyboard');
+    assert.equal(await page.locator('#aeon-storyboard-title').textContent(),'STORYBOARD STUDIO');
+    await page.locator('#aeon-storyboard-topic').fill('A city adapting to extreme weather');
+    await page.locator('#aeon-storyboard-count').selectOption('6');
+    await page.locator('#aeon-storyboard-generate').click();
+    const englishStoryboard=await page.locator('#aeon-storyboard-output').inputValue();
+    assert.ok(englishStoryboard.includes('AEON CORE STORYBOARD')&&englishStoryboard.includes('SCENE 06')&&!/[А-Яа-яЁёІіЇєҐґ]/.test(englishStoryboard));
+    assert.deepEqual(await untranslatedEnglish(page),[],'English research and storyboard modules contain untranslated Russian text.');
     assert.equal((await page.locator('#aeon-prompt-library-title').textContent()).trim(),'IDEA AND QUESTION LIBRARY');
     await openToolbox(page);
     await clickTab(page,'customization');
@@ -449,7 +484,7 @@ try{
     assert.equal(typeof reduceMotion,'boolean');
     await englishPage.close();
     if(failures.length)throw new Error(failures.join('\n'));
-    process.stdout.write('Browser smoke checks passed: editor autosave and reload, note autosave and reload, focus timer restore, generator persistence, IndexedDB restore points, validated external backup import, SHA-256 verification, and English PWA configuration.\n');
+    process.stdout.write('Browser smoke checks passed: editor and note persistence, research laboratory, storyboard generation, eight visual scenes, focus timer restore, generator persistence, IndexedDB restore points, validated backup import, SHA-256 verification, and bilingual PWA configuration.\n');
 }finally{
     await browser.close();
     await new Promise(resolve=>server.close(resolve));
