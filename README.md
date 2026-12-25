@@ -6,6 +6,10 @@ AEON CORE is a local-first, browser-based workspace for philosophical idea gener
 
 **Live application:** https://wqwqwqwq44331100.github.io/AEON-CORE/
 
+**Project owner:** Ivan Rozumnyi  
+**Public contact:** exmoril.one@gmail.com  
+**Initial operating and distribution country:** Ukraine
+
 **Security policy:** [English](SECURITY.md) | [Русский](SECURITY.ru.md)
 
 **License:** [English](LICENSE) | [Русский](LICENSE.ru.md)
@@ -20,6 +24,11 @@ The application is a static client-side project. Its generators use templates, s
 - [Privacy and data handling](PRIVACY.md)
 - [Support](SUPPORT.md)
 - [Promotion kit](docs/marketing/PROMOTION_KIT.md)
+- [Legal documents index](docs/legal/README.md)
+- [Website terms](TERMS_OF_USE.md)
+- [Copyright notice](COPYRIGHT.md)
+- [Legal notice](LEGAL_NOTICE.md)
+- [Ukraine compliance checklist](docs/legal/UA_COMPLIANCE_CHECKLIST.uk.md)
 
 ## Product areas
 

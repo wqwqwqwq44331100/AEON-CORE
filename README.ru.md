@@ -6,6 +6,10 @@ AEON CORE — локальная браузерная среда для гене
 
 **Рабочая версия сайта:** https://wqwqwqwq44331100.github.io/AEON-CORE/
 
+**Владелец проекта:** Ivan Rozumnyi  
+**Публичный контакт:** exmoril.one@gmail.com  
+**Первоначальная страна деятельности и распространения:** Украина
+
 **Политика безопасности:** [SECURITY.ru.md](SECURITY.ru.md) | [English](SECURITY.md)
 
 **Лицензия:** [Русский](LICENSE.ru.md) | [English](LICENSE)
@@ -20,6 +24,11 @@ AEON CORE — локальная браузерная среда для гене
 - [Приватность и обработка данных](PRIVACY.ru.md)
 - [Поддержка](SUPPORT.ru.md)
 - [Комплект материалов для продвижения](docs/marketing/PROMOTION_KIT.ru.md)
+- [Указатель юридических документов](docs/legal/README.ru.md)
+- [Условия использования сайта](TERMS_OF_USE.ru.md)
+- [Авторские права](COPYRIGHT.ru.md)
+- [Правовая информация](LEGAL_NOTICE.ru.md)
+- [Украинская правовая база и контрольный список](docs/legal/UA_COMPLIANCE_CHECKLIST.uk.md)
 
 ## Основные разделы
 

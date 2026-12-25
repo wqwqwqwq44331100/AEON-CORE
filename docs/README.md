@@ -23,6 +23,14 @@ This handbook collects the operational, product, quality, and promotion document
 
 - [Quality assurance matrix](quality/QUALITY_ASSURANCE.md)
 
+## Legal and ownership
+
+- [Legal documents index](legal/README.md)
+- [Ukraine compliance checklist](legal/UA_COMPLIANCE_CHECKLIST.uk.md)
+- [Website terms](../TERMS_OF_USE.md)
+- [Copyright notice](../COPYRIGHT.md)
+- [Legal notice](../LEGAL_NOTICE.md)
+
 ## Promotion and distribution
 
 - [Promotion kit](marketing/PROMOTION_KIT.md)
