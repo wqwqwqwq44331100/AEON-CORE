@@ -16,11 +16,9 @@ Do not publish an unpatched vulnerability, exploit steps, sensitive data, or pro
 
 **Preferred reporting channel:** use GitHub's private vulnerability reporting feature for this repository, when it is available, through **Security → Advisories → Report a vulnerability**.
 
-If private vulnerability reporting is not available, use a private contact method published on the maintainer's GitHub profile:
+If private vulnerability reporting is not available, send a private report to **exmoril.one@gmail.com** with the subject `AEON CORE security report`. Do not post exploit details in a public issue.
 
-https://github.com/wqwqwqwq44331100
-
-No dedicated security email address is currently documented in this repository. Do not post exploit details in a public issue when no private reporting channel is available.
+Project owner and security contact: **Ivan Rozumnyi**, Ukraine. A machine-readable contact is also published at `.well-known/security.txt`.
 
 A report should include:
 

@@ -2,6 +2,12 @@
 
 [Русский](SUPPORT.ru.md) | **English**
 
+## Project contact
+
+Project owner and public contact: **Ivan Rozumnyi**  
+Country: **Ukraine**  
+Email: **exmoril.one@gmail.com**
+
 ## Where to ask for help
 
 - **How to use the application:** read README.md and the documentation index in docs/README.md.

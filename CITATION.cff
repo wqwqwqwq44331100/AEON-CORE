@@ -3,7 +3,9 @@ message: "If you use or refer to AEON CORE, cite the project using this metadata
 title: "AEON CORE"
 type: software
 authors:
-  - name: "wqwqwqwq44331100"
+  - family-names: "Rozumnyi"
+    given-names: "Ivan"
+    affiliation: "AEON CORE project, Ukraine"
 url: "https://wqwqwqwq44331100.github.io/AEON-CORE/"
 repository-code: "https://github.com/wqwqwqwq44331100/AEON-CORE"
 license: "LicenseRef-AEON-CORE-Personal-Non-Commercial"

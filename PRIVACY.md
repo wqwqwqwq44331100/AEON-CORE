@@ -50,4 +50,12 @@ The service worker caches application resources from the same origin for subsequ
 
 This notice may change when application behavior, hosting, or data handling changes. For privacy questions or ordinary support, use SUPPORT.md. For a security vulnerability, use the private reporting guidance in SECURITY.md.
 
-The responsible operator's legal identity, contact details, retention periods for hosting-provider logs, and jurisdiction-specific disclosures must be added by the project owner after legal review before this document is used as a statutory privacy policy in a regulated or commercial deployment.
+The project owner and privacy contact supplied for this website is **Ivan Rozumnyi**, Ukraine, **exmoril.one@gmail.com**. No FOP or company registration, tax number, or business postal address has been supplied; this notice does not state that the operator is a registered business entity.
+
+When a visitor voluntarily emails the contact address, the owner may process the sender address, name, message, and attachments to respond, provide support, or handle copyright and security requests. Do not send passwords, private keys, access tokens, or vault exports. Correspondence is retained only as long as reasonably needed for the request, related legal claims, or a legal obligation; no fixed mailbox retention period is represented.
+
+GitHub Pages and the email provider may process technical request or communication data under their own privacy policies. The project owner does not set the hosting provider's log-retention periods. Data subject requests concerning information handled directly by the project owner may be sent to exmoril.one@gmail.com.
+
+This notice is primarily prepared for Ukraine. GDPR may also apply where Article 3 conditions are met, including an EU establishment, offering goods or services to people in the EU, or monitoring their behaviour in the EU. Assess GDPR Articles 3 and 27 before targeted EU distribution or behavioural monitoring. Official text: https://eur-lex.europa.eu/eli/reg/2016/679/oj.
+
+This document should be reviewed by Ukrainian privacy counsel before commercial or regulated processing begins.
