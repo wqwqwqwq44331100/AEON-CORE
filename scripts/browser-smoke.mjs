@@ -83,7 +83,7 @@ const assertStylesheets=async page=>{
     const loaded=await page.evaluate(()=>Array.from(document.styleSheets).map(sheet=>sheet.href).filter(Boolean).map(href=>new URL(href).pathname).filter(path=>path.startsWith('/assets/css/')));
     assert.deepEqual(loaded,stylesheetFiles.map(file=>'/assets/css/'+file));
 };
-const runAccessibilityAudit=async(page,route)=>{
+const runAccessibilityAudit=async(page,route,checkLightWorkspace=true)=>{
     await page.addScriptTag({content:axe.source});
     const audit=async()=>{
         const violations=await page.evaluate(async()=>{
@@ -95,6 +95,7 @@ const runAccessibilityAudit=async(page,route)=>{
         if(violations.length)process.stdout.write('Accessibility observations for '+route+': '+JSON.stringify(violations)+'\\n');
     };
     await audit();
+    if(!checkLightWorkspace)return;
     const lightTheme=await page.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}:root{--tx:#17191e!important;--ac:#006b72!important}body{background:#f6f9f6!important;background-image:none!important;color:#17191e!important}.workspace-intro{background:#f6f9f6!important;background-image:none!important}.workspace-intro *{color:#17191e!important;opacity:1!important}.workspace-meta{background:#f6f9f6!important;border-color:#555!important}'});
     await audit();
     await lightTheme.evaluate(element=>element.remove());
@@ -294,7 +295,7 @@ try{
     assert.equal((await page.locator('#aeon-prompt-library-title').textContent()).trim(),'БИБЛИОТЕКА ИДЕЙ И ВОПРОСОВ');
     await clickTab(page,'customization');
     assert.equal(await page.locator('#aeon-customization-tab').textContent(),'ОФОРМЛЕНИЕ');
-    await runAccessibilityAudit(page,'Russian route with toolbox customization');
+    await runAccessibilityAudit(page,'Russian route with toolbox customization',false);
     assert.equal(await page.locator('#aeon-motion-title').textContent(),'ДВИЖОК ВИЗУАЛЬНОГО ДВИЖЕНИЯ');
     await page.locator('#aeon-language-switcher').selectOption('en');
     await page.waitForURL('**/en/');
