@@ -295,6 +295,8 @@ for(const page of pages){
 if(!language.includes("location.assign(basePath + preference + '/')"))errors.push('Language navigation is missing.');
 if(!language.includes("element.querySelectorAll('*').forEach(translateAttributes);"))errors.push('Dynamic language translation must process descendant attributes.');
 if(!language.includes('const addedElements = new Set();')||!language.includes('changedAttributes.forEach(translateAttributes);'))errors.push('Dynamic language observer must deduplicate inserted subtrees and process attribute mutations directly.');
+const primaryStudio=read('assets/js/02-studio-engine.js');
+if(!primaryStudio.includes("const ukrainian = window.AEON_LANG === 'uk';")||!primaryStudio.includes("language:english?'en':ukrainian?'uk':'ru'")||!primaryStudio.includes("ВНУТРІШНЯ АТРИБУЦІЯ"))errors.push('Primary Studio generator must localize Ukrainian content, attribution, and generation events.');
 const studioRenderer=read('assets/js/05-core-renderer.js');
 const studioBuildStart=studioRenderer.indexOf('const buildMaterial = (topic, key, version) => {');
 const studioEnglishBranch=studioRenderer.indexOf("if (window.AEON_LANG === 'en')",studioBuildStart);
