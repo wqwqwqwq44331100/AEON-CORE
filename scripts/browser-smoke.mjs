@@ -95,7 +95,7 @@ const runAccessibilityAudit=async(page,route)=>{
         if(violations.length)process.stdout.write('Accessibility observations for '+route+': '+JSON.stringify(violations)+'\\n');
     };
     await audit();
-    const lightTheme=await page.addStyleTag({content:':root{--tx:#17191e!important;--ac:#00f0ff!important}body{background:#f6f9f6!important;color:#17191e!important}'});
+    const lightTheme=await page.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}:root{--tx:#17191e!important;--ac:#00f0ff!important}body{background:#f6f9f6!important;color:#17191e!important}'});
     await audit();
     await lightTheme.evaluate(element=>element.remove());
 };
