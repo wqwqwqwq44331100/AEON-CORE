@@ -45,6 +45,8 @@
         ['philosophy','academic','critical','What is the difference between certainty and justified confidence?','Чем уверенность отличается от обоснованной степени доверия?'],
         ['philosophy','academic','comparative','Can a contradiction reveal a hidden assumption?','Может ли противоречие выявить скрытое допущение?']
     ];
+    const ukrainianPrompts = ["Як системи ШІ мають пояснювати ухвалені рішення?","Що робить цифровий сервіс доступним для всіх?","Як закласти захист приватності в продукт від самого початку?","Де проходять межі автоматизації у рішеннях із високими ставками?","Як відкриті стандарти можуть подовжити життєвий цикл програмного забезпечення?","Як дослідники відрізняють кореляцію від причинно-наслідкового зв’язку?","Що робить наукову модель корисною та де проходять межі її застосування?","Як пояснювати невизначеність результатів досліджень широкій аудиторії?","Як рецензування та відтворюваність доповнюють одне одного?","Як побудувати навчання навколо допитливості та зворотного зв’язку?","Які навички залишаються цінними зі зміною цифрових інструментів?","Як навчати складної теми за допомогою невеликих проєктів?","Як команді визначити, від яких функцій варто відмовитися?","Що робить робочий процес стійким за швидких змін?","Як сервісу вимірювати цінність поза короткостроковим зростанням?","Як стимули формують рішення в економічній системі?","Як пояснювати фінансові ризики, не приховуючи невизначеності?","Як цифровим правам поєднати приватність і підзвітність?","Чому формулювання нормативного акта має практичне значення?","Як інфраструктура впливає на рівний доступ до можливостей?","Як громади відновлюють довіру після суспільної кризи?","Як міста поєднують мобільність, безпеку та громадський простір?","Що допомагає місту бути стійким до спеки й екстремальних погодних умов?","Як оцінювати повний життєвий цикл продукту?","Які компроміси визначають перехід до чистішої енергетики?","Як геометрія впливає на емоційне сприйняття зображення?","Як зберегти впізнаваність візуальної ідентичності в різних форматах?","Що відбувається, коли знайомий символ опиняється в новому контексті?","Як мова формує те, що запам’ятовує спільнота?","Як зберігати культурну спадщину, не перетворюючи її на незмінну форму?","Як архіви змінюють інтерпретацію історичної події?","Як технології та географія впливають на поширення ідей?","Як увага та середовище впливають на повсякденні рішення?","Що допомагає людям переглядати глибоко вкорінені переконання?","Як зворотні зв’язки підтримують рівновагу в екосистемі?","Як спроєктувати систему так, щоб її відмова була безпечною?","Як урахувати технічне обслуговування вже на етапі проєктування?","Як скласти тижневий план, залишивши місце для невизначеності?","Чим упевненість відрізняється від обґрунтованої довіри?","Чи може суперечність виявити приховане припущення?"];
+    data.forEach((item,index)=>{item[5]=ukrainianPrompts[index]||item[4];});
     const copy={
         ru:{title:'БИБЛИОТЕКА ИДЕЙ И ВОПРОСОВ',description:'Выберите направление, найдите тему или используйте готовый исследовательский вопрос. Последние выбранные темы сохраняются локально.',search:'Поиск темы, области или ключевого слова',all:'Все области',recent:'Недавние темы',empty:'По вашему запросу ничего не найдено.',selected:'Тема добавлена в студию.',categories:[['all','Все области'],['technology','Технологии'],['science','Наука'],['education','Образование'],['business','Бизнес'],['finance','Экономика'],['law','Право'],['society','Общество'],['ecology','Экология'],['art','Искусство'],['culture','Культура'],['history','История'],['psychology','Психология'],['nature','Природа'],['engineering','Инженерия'],['lifestyle','Повседневная жизнь'],['philosophy','Философия']]},
         en:{title:'IDEA AND QUESTION LIBRARY',description:'Choose a field, search for a subject, or use a ready-made research question. Recently selected topics are stored locally.',search:'Search topics, fields, or keywords',all:'All fields',recent:'Recent topics',empty:'No topics match your search.',selected:'Topic added to the Studio.',categories:[['all','All fields'],['technology','Technology'],['science','Science'],['education','Education'],['business','Business'],['finance','Economics'],['law','Law'],['society','Society'],['ecology','Ecology'],['art','Art'],['culture','Culture'],['history','History'],['psychology','Psychology'],['nature','Nature'],['engineering','Engineering'],['lifestyle','Everyday life'],['philosophy','Philosophy']]},
@@ -108,7 +110,7 @@
         const results=get('aeon-prompt-library-results');
         results.replaceChildren();
         const items=data.filter(item=>{
-            const text=english()?item[3]:localize(item[4]);
+            const text=english()?item[3]:window.AEON_LANG==='uk'?item[5]:item[4];
             const search=(text+' '+item[0]+' '+item[1]+' '+item[2]).toLocaleLowerCase();
             return (category==='all'||item[0]===category)&&(!query||search.includes(query));
         }).slice(0,40);
@@ -122,12 +124,12 @@
             const button=document.createElement('button');
             button.type='button';
             button.className='aeon-prompt-card';
-            button.dataset.promptTopic=english()?item[3]:localize(item[4]);
+            button.dataset.promptTopic=english()?item[3]:window.AEON_LANG==='uk'?item[5]:item[4];
             const categoryLabel=l().categories.find(entry=>entry[0]===item[0])?.[1]||item[0];
             const tag=document.createElement('span');
             tag.textContent=categoryLabel;
             const title=document.createElement('strong');
-            title.textContent=english()?item[3]:localize(item[4]);
+            title.textContent=english()?item[3]:window.AEON_LANG==='uk'?item[5]:item[4];
             button.append(tag,title);
             button.addEventListener('click',()=>choose(button.dataset.promptTopic,item[0],item[1]));
             results.append(button);
