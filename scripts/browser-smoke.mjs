@@ -621,6 +621,12 @@ try{
         assert.ok(variant.includes('\n\n'),'The '+tone+' style must preserve paragraph breaks.');
     }
     assert.ok((await ukrainianPage.locator('#philosophy-context').innerText()).includes('ПОНЯТТЄВА РАМКА'));
+    const ukrainianContextOptions=['summary','definitions','example','counter','stakeholders','scenarios','questions','risk','metrics','glossary','evidence','roadmap','action','checklist'];
+    for(const option of ukrainianContextOptions)await ukrainianPage.locator('#aeon-generation-'+option).check();
+    const ukrainianContext=await ukrainianPage.evaluate(()=>window.AEON_BUILD_CONTEXT('Етика автоматизованих систем ухвалення рішень','ethics',2));
+    for(const heading of ['КОНТЕКСТ І РАМКА','АУДИТОРІЯ','ФОРМАТ МАТЕРІАЛУ','СТРУКТУРА МІРКУВАННЯ','ПЕРСПЕКТИВА АНАЛІЗУ','ПОГЛИБЛЕНИЙ АНАЛІЗ','КОРОТКИЙ ПІДСУМОК','РОБОЧІ ВИЗНАЧЕННЯ','ЗАЦІКАВЛЕНІ СТОРОНИ','МОЖЛИВІ СЦЕНАРІЇ','РИЗИКИ ТА МЕЖІ','КРИТЕРІЇ ОЦІНЮВАННЯ','МІНІГЛОСАРІЙ','ПЛАН ПЕРЕВІРКИ ДЖЕРЕЛ','ЕТАПИ РЕАЛІЗАЦІЇ','ІЛЮСТРАТИВНИЙ ПРИКЛАД','КОНТРАРГУМЕНТ І ВІДПОВІДЬ','ЗАПИТАННЯ ДЛЯ ПОДАЛЬШОГО ДОСЛІДЖЕННЯ','ПРАКТИЧНИЙ ПЛАН ДІЙ','КОНТРОЛЬНИЙ СПИСОК'])assert.ok(ukrainianContext.includes(heading),'Missing Ukrainian context section: '+heading);
+    assert.ok(/[іїєґІЇЄҐ]/.test(ukrainianContext));
+    assert.ok(!/[ыэъёЫЭЪЁ]/.test(ukrainianContext),'Ukrainian generation context contains Russian-only letters.');
     await openToolbox(ukrainianPage);
     await clickTab(ukrainianPage,'research');
     assert.equal(await ukrainianPage.locator('#aeon-research-tab').textContent(),'ДОСЛІДЖЕННЯ');
