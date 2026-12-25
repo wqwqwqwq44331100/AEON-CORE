@@ -1,6 +1,9 @@
 
 (() => {
     const $ = (selector, root = document) => root.querySelector(selector);
+    const language=()=>document.documentElement.lang==='en'?'en':document.documentElement.lang==='uk'?'uk':'ru';
+    const t=(ru,en,uk)=>language()==='en'?en:language()==='uk'?uk:ru;
+    const numberLocale=()=>language()==='en'?'en-US':language()==='uk'?'uk-UA':'ru-RU';
     const output = $('#studio-output');
     const outputPanel = $('.studio-output-panel');
     if (!output || !outputPanel || $('#aeon-reader-overlay')) return;
@@ -20,15 +23,15 @@
         const wordsNode = $('#aeon-stat-words');
         const charsNode = $('#aeon-stat-chars');
         const paragraphsNode = $('#aeon-stat-paragraphs');
-        if (wordsNode) wordsNode.textContent = words.toLocaleString('ru-RU');
-        if (charsNode) charsNode.textContent = symbols.toLocaleString('ru-RU');
-        if (paragraphsNode) paragraphsNode.textContent = paragraphs.toLocaleString('ru-RU');
+        if (wordsNode) wordsNode.textContent = words.toLocaleString(numberLocale());
+        if (charsNode) charsNode.textContent = symbols.toLocaleString(numberLocale());
+        if (paragraphsNode) paragraphsNode.textContent = paragraphs.toLocaleString(numberLocale());
     };
 
     const stats = document.createElement('div');
     stats.className = 'aeon-output-stats';
     stats.setAttribute('aria-live', 'polite');
-    stats.innerHTML = '<span>СЛОВА <strong id="aeon-stat-words">0</strong></span><span>СИМВОЛЫ <strong id="aeon-stat-chars">0</strong></span><span>АБЗАЦЫ <strong id="aeon-stat-paragraphs">0</strong></span>';
+    stats.innerHTML = `<span>${t('СЛОВА','WORDS','СЛОВА')} <strong id="aeon-stat-words">0</strong></span><span>${t('СИМВОЛЫ','CHARACTERS','СИМВОЛИ')} <strong id="aeon-stat-chars">0</strong></span><span>${t('АБЗАЦЫ','PARAGRAPHS','АБЗАЦИ')} <strong id="aeon-stat-paragraphs">0</strong></span>`;
     output.insertAdjacentElement('afterend', stats);
 
     const actionRow = $('.studio-export-row', outputPanel);
@@ -52,7 +55,7 @@
     overlay.className = 'aeon-reader-overlay';
     overlay.id = 'aeon-reader-overlay';
     overlay.setAttribute('aria-hidden', 'true');
-    overlay.innerHTML = '<section class="aeon-reader-dialog" role="dialog" aria-modal="true" aria-labelledby="aeon-reader-title"><header class="aeon-reader-head"><div class="aeon-reader-head-copy"><span class="aeon-reader-kicker">AEON CORE • READING SPACE</span><h2 class="aeon-reader-title" id="aeon-reader-title">Чтение материала</h2></div><button type="button" class="btn btn-icon" id="aeon-reader-close" aria-label="Закрыть режим чтения">×</button></header><div class="aeon-reader-toolbar"><button type="button" class="btn" id="aeon-reader-smaller">А− МЕНЬШЕ</button><button type="button" class="btn" id="aeon-reader-larger">А+ БОЛЬШЕ</button><button type="button" class="btn" id="aeon-reader-leading">ИНТЕРВАЛ</button><button type="button" class="btn" id="aeon-reader-copy">КОПИРОВАТЬ</button><button type="button" class="btn" id="aeon-reader-print">ПЕЧАТЬ</button></div><article class="aeon-reader-content" id="aeon-reader-content" tabindex="0"></article><footer class="aeon-reader-foot" id="aeon-reader-foot">Текст отображается с сохранением абзацев и переносов строк.</footer></section>';
+    overlay.innerHTML = `<section class="aeon-reader-dialog" role="dialog" aria-modal="true" aria-labelledby="aeon-reader-title"><header class="aeon-reader-head"><div class="aeon-reader-head-copy"><span class="aeon-reader-kicker">AEON CORE • ${t('ПРОСТРАНСТВО ЧТЕНИЯ','READING SPACE','ПРОСТІР ЧИТАННЯ')}</span><h2 class="aeon-reader-title" id="aeon-reader-title">${t('Чтение материала','Reading view','Читання матеріалу')}</h2></div><button type="button" class="btn btn-icon" id="aeon-reader-close" aria-label="${t('Закрыть режим чтения','Close reading view','Закрити режим читання')}">×</button></header><div class="aeon-reader-toolbar"><button type="button" class="btn" id="aeon-reader-smaller">А− ${t('МЕНЬШЕ','SMALLER','МЕНШЕ')}</button><button type="button" class="btn" id="aeon-reader-larger">А+ ${t('БОЛЬШЕ','LARGER','БІЛЬШЕ')}</button><button type="button" class="btn" id="aeon-reader-leading">${t('ИНТЕРВАЛ','LINE SPACING','ІНТЕРВАЛ')}</button><button type="button" class="btn" id="aeon-reader-copy">${t('КОПИРОВАТЬ','COPY','КОПІЮВАТИ')}</button><button type="button" class="btn" id="aeon-reader-print">${t('ПЕЧАТЬ','PRINT','ДРУК')}</button></div><article class="aeon-reader-content" id="aeon-reader-content" tabindex="0"></article><footer class="aeon-reader-foot" id="aeon-reader-foot">${t('Текст отображается с сохранением абзацев и переносов строк.','Text is displayed with paragraphs and line breaks preserved.','Текст відображається зі збереженням абзаців і переносів рядків.')}</footer></section>`;
     document.body.appendChild(overlay);
 
     const readerContent = $('#aeon-reader-content');
@@ -78,14 +81,14 @@
     const openReader = () => {
         const value = output.value.trim();
         if (!value) {
-            notify('Сначала создайте материал');
+            notify(t('Сначала создайте материал','Create some material first','Спочатку створіть матеріал'));
             return;
         }
         previousFocus = document.activeElement;
         readerContent.textContent = value;
         const topic = $('#studio-topic')?.value.trim();
-        readerTitle.textContent = topic ? topic.slice(0, 100) : 'Чтение материала';
-        readerFoot.textContent = `${countWords(value).toLocaleString('ru-RU')} слов • ${[...value].length.toLocaleString('ru-RU')} символов • AEON CORE`;
+        readerTitle.textContent = topic ? topic.slice(0, 100) : t('Чтение материала','Reading view','Читання матеріалу');
+        readerFoot.textContent = `${countWords(value).toLocaleString(numberLocale())} ${t('слов','words','слів')} • ${[...value].length.toLocaleString(numberLocale())} ${t('символов','characters','символів')} • AEON CORE`;
         applyReaderSettings();
         overlay.classList.add('is-open');
         overlay.setAttribute('aria-hidden', 'false');
@@ -114,7 +117,7 @@
         anchor.click();
         anchor.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1200);
-        notify('Текст сохранён в TXT');
+        notify(t('Текст сохранён в TXT','Text saved as TXT','Текст збережено у TXT'));
     };
     const copyReaderText = async () => {
         const value = output.value;
@@ -131,9 +134,9 @@
                 document.execCommand('copy');
                 temporary.remove();
             }
-            notify('Текст скопирован');
+            notify(t('Текст скопирован','Text copied','Текст скопійовано'));
         } catch (error) {
-            notify('Не удалось скопировать текст');
+            notify(t('Не удалось скопировать текст','Could not copy the text','Не вдалося скопіювати текст'));
         }
     };
     const printReaderText = () => {
@@ -141,14 +144,14 @@
         if (!value) return;
         const printWindow = window.open('', '_blank');
         if (!printWindow) {
-            notify('Разрешите открытие окна для печати');
+            notify(t('Разрешите открытие окна для печати','Allow the print window to open','Дозвольте відкрити вікно для друку'));
             return;
         }
         const pre = printWindow.document.createElement('pre');
         pre.textContent = value;
         pre.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.7 Georgia,serif;color:#111;max-width:760px;margin:40px auto;padding:0 24px;';
         const title = printWindow.document.createElement('title');
-        title.textContent = 'AEON CORE — материал';
+        title.textContent = t('AEON CORE — материал','AEON CORE — material','AEON CORE — матеріал');
         printWindow.document.head.appendChild(title);
         const style = printWindow.document.createElement('style');
         style.textContent = '@page{margin:18mm}body{margin:0;font-family:Georgia,serif}';
@@ -213,7 +216,7 @@
         const help = document.createElement('div');
         help.id = 'aeon-topic-help';
         help.className = 'studio-source-hint';
-        help.textContent = 'Уточняйте тему конкретным вопросом, периодом, регионом или аудиторией. Чем яснее исходная задача, тем последовательнее получится материал.';
+        help.textContent = t('Уточняйте тему конкретным вопросом, периодом, регионом или аудиторией. Чем яснее исходная задача, тем последовательнее получится материал.','Clarify the topic with a specific question, time period, region, or audience. The clearer the starting point, the more coherent the result.','Уточнюйте тему конкретним запитанням, періодом, регіоном або аудиторією. Що чіткіше сформульовано початкове завдання, то послідовнішим буде результат.');
         const categoryContainer = categorySelect.closest('.studio-field-grid');
         if (categoryContainer && !$('#aeon-topic-help')) categoryContainer.insertAdjacentElement('afterend', help);
     }
