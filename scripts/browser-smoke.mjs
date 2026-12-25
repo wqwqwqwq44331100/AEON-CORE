@@ -588,7 +588,7 @@ try{
     assert.deepEqual(untranslatedAfterUse,[],'English interface exposed untranslated Russian UI text after interaction: '+JSON.stringify(untranslatedAfterUse));
 
     assert.ok(await englishPage.locator('#music-next-track').count());
-    assert.equal(await englishPage.locator('#music-next-track').getAttribute('title'),'Create next composition');
+    assert.equal(await englishPage.locator('#music-next-track').getAttribute('title'),'Create the next composition');
     await englishPage.locator('#music-volume').evaluate(element=>{
         element.value='37';
         element.dispatchEvent(new Event('input',{bubbles:true}));
