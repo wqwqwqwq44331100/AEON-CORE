@@ -721,14 +721,6 @@
         const result = composeText(topic, tone, length, q.id);
         const english = window.AEON_LANG === 'en';
         const ukrainian = window.AEON_LANG === 'uk';
-        const localize = value => ukrainian && typeof window.AEON_TRANSLATE === 'function' ? window.AEON_TRANSLATE(value,'uk') : value;
-        const localizeValue = value => {
-            if (typeof value === 'string') return localize(value);
-            if (Array.isArray(value)) return value.map(localizeValue);
-            if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key,item]) => [key,localizeValue(item)]));
-            return value;
-        };
-        if (ukrainian) for (const key of Object.keys(result)) result[key] = result[key];
         Object.assign(q, result);
         q.studioMaterial = result.text;
         q.subjectWord = topic;
