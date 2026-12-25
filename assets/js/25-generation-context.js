@@ -279,7 +279,12 @@
             text('ПЕРСПЕКТИВА АНАЛИЗА','ANALYSIS PERSPECTIVE')+'\n'+perspective,
             text('УГЛУБЛЁННЫЙ АНАЛИЗ','DEEPER ANALYSIS')+'\n'+depthBank.slice(0,settings.depth).map((line,index)=>(index+1)+'. '+line).join('\n\n')
         ];
-        if(settings.summary)sections.push(text('КРАТКОЕ РЕЗЮМЕ','EXECUTIVE SUMMARY')+'\n'+window.AEON_LANG==='uk'?'Тему «'+topic+'» розглянуто крізь обрану галузь, аудиторію та мету. Підсумкова позиція має відокремлювати спостережувані відомості від припущень, враховувати альтернативні пояснення й окреслювати межі застосування.':text('Тема «'+topic+'» рассматривается через выбранную область, аудиторию и цель. Итоговая позиция должна отличать наблюдаемые сведения от предположений, учитывать альтернативные объяснения и сохранять границы применимости.','The subject “'+topic+'” is examined through the selected field, audience, and purpose. A sound conclusion should distinguish observations from assumptions, consider alternative explanations, and state its limits.'));
+        if(settings.summary){
+            const summary=window.AEON_LANG==='uk'
+                ?'Тему «'+topic+'» розглянуто крізь обрану галузь, аудиторію та мету. Підсумкова позиція має відокремлювати спостережувані відомості від припущень, враховувати альтернативні пояснення й окреслювати межі застосування.'
+                :text('Тема «'+topic+'» рассматривается через выбранную область, аудиторию и цель. Итоговая позиция должна отличать наблюдаемые сведения от предположений, учитывать альтернативные объяснения и сохранять границы применимости.','The subject “'+topic+'” is examined through the selected field, audience, and purpose. A sound conclusion should distinguish observations from assumptions, consider alternative explanations, and state its limits.');
+            sections.push(text('КРАТКОЕ РЕЗЮМЕ','EXECUTIVE SUMMARY')+'\n'+summary);
+        }
         if(settings.definitions)sections.push(text('РАБОЧИЕ ОПРЕДЕЛЕНИЯ','WORKING DEFINITIONS')+'\n'+[
             text('Предмет: явление, вопрос или процесс, который рассматривается в рамках темы.','Subject: the phenomenon, question, or process examined within the topic.'),
             text('Контекст: условия, временной масштаб и обстоятельства, влияющие на интерпретацию.','Context: the conditions, time scale, and circumstances that influence interpretation.'),
