@@ -53,6 +53,25 @@ const untranslatedEnglish=async page=>page.evaluate(()=>{
     }
     return findings.slice(0,80);
 });
+const untranslatedUkrainian=async page=>page.evaluate(()=>{
+    const pattern=/[ыэъёЫЭЪЁ]/;
+    const excluded='script,style,textarea,input,code,pre,svg,[contenteditable="true"]';
+    const findings=[];
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    let node;
+    while((node=walker.nextNode())){
+        const parent=node.parentElement;
+        const value=node.nodeValue.trim();
+        if(!parent||!value||parent.closest(excluded))continue;
+        if(pattern.test(value))findings.push({tag:parent.tagName,text:value.slice(0,120)});
+    }
+    const attributes=['placeholder','title','aria-label','aria-description','aria-valuetext','alt','data-topic'];
+    for(const element of document.querySelectorAll('*'))for(const name of attributes){
+        const value=element.getAttribute(name);
+        if(value&&pattern.test(value))findings.push({tag:element.tagName,attribute:name,text:value.slice(0,120)});
+    }
+    return findings.slice(0,80);
+});
 const assertStylesheets=async page=>{
     const loaded=await page.evaluate(()=>Array.from(document.styleSheets).map(sheet=>sheet.href).filter(Boolean).map(href=>new URL(href).pathname).filter(path=>path.startsWith('/assets/css/')));
     assert.deepEqual(loaded,stylesheetFiles.map(file=>'/assets/css/'+file));
@@ -553,8 +572,41 @@ try{
     const reduceMotion=await englishPage.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
     assert.equal(typeof reduceMotion,'boolean');
     await englishPage.close();
+    await englishPage.close();
+
+    const ukrainianPage=await newPage();
+    await ukrainianPage.goto('http://127.0.0.1:4173/uk/',{waitUntil:'networkidle'});
+    await assertStylesheets(ukrainianPage);
+    assert.equal(await ukrainianPage.evaluate(()=>document.documentElement.lang),'uk');
+    assert.ok((await ukrainianPage.locator('meta[name="description"]').getAttribute('content')).includes('Локальна'));
+    assert.equal(await ukrainianPage.locator('link[rel="canonical"]').getAttribute('href'),'https://wqwqwqwq44331100.github.io/AEON-CORE/uk/');
+    assert.equal(await ukrainianPage.locator('meta[property="og:locale"]').getAttribute('content'),'uk_UA');
+    await ukrainianPage.waitForFunction(()=>Boolean(document.querySelector('#core-render .text-box'))&&!document.documentElement.classList.contains('aeon-language-pending'),null,{timeout:15000});
+    await launch(ukrainianPage);
+    assert.equal(await ukrainianPage.evaluate(()=>window.AEON_LANG),'uk');
+    assert.deepEqual(await ukrainianPage.locator('#aeon-language-switcher option').allTextContents(),['УКРАЇНСЬКА','РОСІЙСЬКА','АНГЛІЙСЬКА']);
+    assert.equal(await ukrainianPage.locator('#aeon-language-switcher').getAttribute('aria-label'),'Мова сайту');
+    assert.equal(await ukrainianPage.locator('#aeon-motion-title').textContent(),'РУШІЙ ВІЗУАЛЬНОГО РУХУ');
+    assert.equal(await ukrainianPage.locator('#aeon-customization-tab').count(),1);
+    assert.deepEqual(await untranslatedUkrainian(ukrainianPage),[],'Ukrainian interface contains untranslated Russian-only text: '+JSON.stringify(await untranslatedUkrainian(ukrainianPage)));
+    await ukrainianPage.locator('.site-nav-links [data-section-link="studio"]').click();
+    await ukrainianPage.locator('#studio').waitFor({state:'visible'});
+    assert.equal((await ukrainianPage.locator('#studio .studio-title').textContent()).trim(),'УНІВЕРСАЛЬНА СТУДІЯ ЗНАНЬ');
+    await ukrainianPage.locator('#studio-topic').fill('Етика систем автоматизованого ухвалення рішень');
+    await ukrainianPage.locator('#studio-tone').selectOption('meditative');
+    await ukrainianPage.locator('#studio-generate').click();
+    await ukrainianPage.waitForFunction(()=>Boolean(document.getElementById('studio-output')?.value.trim()),null,{timeout:15000});
+    const generatedUkrainian=await ukrainianPage.locator('#studio-output').inputValue();
+    assert.ok(generatedUkrainian.includes('ВНУТРІШНЯ АТРИБУЦІЯ'));
+    assert.ok((await ukrainianPage.locator('#studio-output-status').textContent()).trim().startsWith('ГОТОВО • '));
+    assert.ok(/[іїєґІЇЄҐ]/.test(generatedUkrainian),'Generated Studio output should contain Ukrainian orthography.');
+    assert.ok((await ukrainianPage.locator('#philosophy-context').innerText()).includes('ПОНЯТТЄВА РАМКА'));
+    assert.deepEqual(await untranslatedUkrainian(ukrainianPage),[],'Ukrainian interface exposed Russian-specific characters after generation: '+JSON.stringify(await untranslatedUkrainian(ukrainianPage)));
+    await ukrainianPage.setViewportSize({width:390,height:844});
+    assert.equal(await ukrainianPage.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'Ukrainian interface should not overflow a narrow mobile viewport.');
+    await ukrainianPage.close();
     if(failures.length)throw new Error(failures.join('\n'));
-    process.stdout.write('Browser smoke checks passed: editor and note persistence, research laboratory, storyboard generation, eight visual scenes, focus timer restore, generator persistence, IndexedDB restore points, validated backup import, SHA-256 verification, and bilingual PWA configuration.\n');
+    process.stdout.write('Browser smoke checks passed: editor and note persistence, research laboratory, storyboard generation, eight visual scenes, focus timer restore, generator persistence, IndexedDB restore points, validated backup import, SHA-256 verification, and three-language PWA configuration.\n');
 }finally{
     await browser.close();
     await new Promise(resolve=>server.close(resolve));
