@@ -280,10 +280,10 @@ html.aeon-language-pending{background:#050507}html.aeon-language-pending body{vi
 
 #aeon-toolbox-dialog{position:fixed;inset:0;margin:auto;width:min(1080px,calc(100vw - 36px));height:min(800px,calc(100dvh - 36px));max-width:1080px;max-height:calc(100dvh - 36px);min-height:0;overscroll-behavior:contain}
 #aeon-toolbox-dialog[open]{display:grid!important;grid-template-rows:auto minmax(58px,auto) minmax(0,1fr) auto;align-content:stretch;animation:aeon-toolbox-arrive .28s cubic-bezier(.2,.8,.2,1) both}
-.aeon-toolbox-head{position:relative;z-index:1;min-width:0;min-height:82px}
+.aeon-toolbox-head{position:relative;z-index:1;min-width:0;min-height:82px;pointer-events:none}.aeon-toolbox-head .aeon-toolbox-close{pointer-events:auto}
 .aeon-toolbox-head h2{line-height:1.25}
 .aeon-toolbox-sub{line-height:1.55}
-.aeon-toolbox-tabs{position:relative;z-index:2;display:flex;flex:initial;align-items:center;justify-content:flex-start;flex-wrap:nowrap;min-width:0;min-height:58px;height:58px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;padding:9px 16px}
+.aeon-toolbox-tabs{position:relative;z-index:20;isolation:isolate;display:flex;flex:initial;align-items:center;justify-content:flex-start;flex-wrap:nowrap;min-width:0;min-height:58px;height:58px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;padding:9px 16px}
 .aeon-toolbox-tab{min-height:39px;transition:background .2s,border-color .2s,color .2s,transform .2s}
 .aeon-toolbox-tab:hover{border-color:rgba(0,230,255,.42);transform:translateY(-1px)}
 .aeon-toolbox-tab:focus-visible,.aeon-toolbox-close:focus-visible,.aeon-toolbox-actions button:focus-visible{outline:2px solid #35dff0;outline-offset:3px}
