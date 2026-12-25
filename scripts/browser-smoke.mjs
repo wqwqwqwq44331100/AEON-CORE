@@ -358,7 +358,7 @@ try{
     assert.equal(await englishPage.locator('script[src*="05-core-renderer.js"]').getAttribute('src'),'../assets/js/05-core-renderer.js?v=20261225-uk-studio-v7');
     assert.equal(await englishPage.evaluate(()=>typeof window.AEON_GENERATE_STUDIO),'function');
     assert.equal(await englishPage.evaluate(()=>typeof window.AEON_GENERATE_STUDIO),'function');
-    assert.equal((await englishPage.locator('label[for="studio-topic"]').textContent()).trim(),'TOPIC, QUESTION OR TASK');
+    assert.equal((await englishPage.locator('label[for="studio-topic"]').textContent()).trim(),'TOPIC, QUESTION, OR TASK');
     assert.equal((await englishPage.locator('#studio-generate').textContent()).trim(),'CREATE CONTENT AND VISUAL');
     assert.equal((await englishPage.locator('#aeon-quick-prompts summary').textContent()).trim(),'QUICK TOPIC STARTERS');
     assert.equal((await englishPage.locator('#aeon-shortcuts-open').textContent()).trim(),'Shortcuts');
