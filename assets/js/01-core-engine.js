@@ -1580,6 +1580,16 @@ const renderPhilosophyContext = q => {
         '</div>' +
         '<div class="philosophy-context-footer"><div><span>QUESTION FOR REFLECTION</span><p>' + escapeHtml(content.question) + '</p></div><div><span>LIMITS OF INTERPRETATION</span><p>' + escapeHtml(content.limit) + '</p></div></div>';
     }
+    if (window.AEON_LANG === 'uk') {
+        return '<div class="philosophy-context-heading"><span>КОНЦЕПТУАЛЬНИЙ КОНТЕКСТ</span><h2>' + escapeHtml(c.name) + ' • ' + escapeHtml(q.subjectWord) + '</h2><p>' + escapeHtml(c.angle) + '</p></div>' +
+        '<div class="philosophy-context-grid">' +
+            '<article class="philosophy-context-card"><span>ПОНЯТТЄВА РАМКА</span><p>' + escapeHtml(c.core) + '</p></article>' +
+            '<article class="philosophy-context-card"><span>ГОЛОВНА СУПЕРЕЧНІСТЬ</span><p>' + escapeHtml(c.tension) + '</p></article>' +
+            '<article class="philosophy-context-card"><span>ПРАКТИЧНИЙ ПРИКЛАД</span><p>' + escapeHtml(c.example) + '</p></article>' +
+            '<article class="philosophy-context-card"><span>ЗНАЧЕННЯ ВІЗУАЛЬНОГО ОБРАЗУ</span><p>' + escapeHtml(c.visual) + '</p></article>' +
+        '</div>' +
+        '<div class="philosophy-context-footer"><div><span>ЗАПИТАННЯ ДЛЯ РОЗДУМІВ</span><p>' + escapeHtml(c.question) + '</p></div><div><span>МЕЖІ ІНТЕРПРЕТАЦІЇ</span><p>' + escapeHtml(c.limit) + '</p></div></div>';
+    }
     return '<div class="philosophy-context-heading"><span>КОНЦЕПТУАЛЬНЫЙ КОНТЕКСТ</span><h2>' + escapeHtml(c.name) + ' • ' + escapeHtml(q.subjectWord) + '</h2><p>' + escapeHtml(c.angle) + '</p></div>' +
         '<div class="philosophy-context-grid">' +
             '<article class="philosophy-context-card"><span>ПОНЯТИЙНАЯ РАМКА</span><p>' + escapeHtml(c.core) + '</p></article>' +
@@ -1610,6 +1620,18 @@ const philosophyContextPlainText = q => {
             '',
             'LIMITS OF INTERPRETATION: This conceptual framework is a procedural aid for reflection. It does not verify factual claims or replace current primary sources, specialist evidence, or independent research.'
         ].join('\n');
+    }
+    if (window.AEON_LANG === 'uk') {
+        return [
+            'КОНЦЕПТУАЛЬНИЙ КОНТЕКСТ • ' + c.name,
+            c.angle,
+            'Поняттєва рамка: ' + c.core,
+            'Головна суперечність: ' + c.tension,
+            'Практичний приклад: ' + c.example,
+            'Значення візуального образу: ' + c.visual,
+            'Запитання для роздумів: ' + c.question,
+            'Межі інтерпретації: ' + c.limit
+        ].join('\\n');
     }
     return [
         'КОНЦЕПТУАЛЬНЫЙ КОНТЕКСТ • ' + c.name,
