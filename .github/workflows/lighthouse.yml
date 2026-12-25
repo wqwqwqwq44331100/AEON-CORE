@@ -32,6 +32,7 @@ jobs:
         with:
           urls: |
             https://wqwqwqwq44331100.github.io/AEON-CORE/
+            https://wqwqwqwq44331100.github.io/AEON-CORE/uk/
             https://wqwqwqwq44331100.github.io/AEON-CORE/ru/
             https://wqwqwqwq44331100.github.io/AEON-CORE/en/
           configPath: .lighthouserc.json
