@@ -412,7 +412,7 @@ if(!read('en/index.html').includes('aeon-language-visibility-gate')||!read('uk/i
 if(!language.includes('const revealPage = () => {')||!language.includes('core.childElementCount > 0')||!language.includes("root.classList.remove('aeon-language-pending')"))errors.push('Localized language rendering gates must be released after the first translated core render.');
 if(!read('assets/js/01-core-engine.js').includes("aeon:core-rendered")||!read('assets/js/26-local-customization.js').includes("addEventListener('aeon:core-rendered',apply)"))errors.push('Saved appearance settings must be restored after core rendering.');
 if(!read('assets/js/26-local-customization.js').includes('aeonCoreActiveWorkspaceTab_v1')||!read('assets/js/26-local-customization.js').includes('aeon_reader_preferences'))errors.push('Portable profile transfer coverage is incomplete.');
-if(!read('assets/js/27-prompt-library.js').includes('const text=english()?item[3]:localize(item[4]);'))errors.push('Prompt library language-aware search is missing.');
+if(!read('assets/js/27-prompt-library.js').includes("const text=english()?item[3]:window.AEON_LANG==='uk'?item[5]:item[4];"))errors.push('Prompt library must search native Ukrainian topic prompts.');
 const legacyVersion='v7'+'.0';
 for(const page of pages)if(read(page).includes('AEON CORE • '+legacyVersion)||read(page).includes('CORE_SYS • '+legacyVersion))errors.push(page+': legacy site version label remains.');
 for(const page of pages)if(read(page).includes('aeon-language-switcher-v3'))errors.push(page+': old versioned language script id remains.');
