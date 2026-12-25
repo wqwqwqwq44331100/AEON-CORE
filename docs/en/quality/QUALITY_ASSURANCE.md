@@ -1,6 +1,6 @@
 # Quality Assurance Matrix
 
-[Українська](QUALITY_ASSURANCE.uk.md) | [Русский](QUALITY_ASSURANCE.ru.md) | **English**
+[Українська](../../uk/quality/QUALITY_ASSURANCE.md) | [Русский](../../ru/quality/QUALITY_ASSURANCE.md) | **English**
 
 This matrix defines the minimum checks for changes to the published application. Passing automated checks does not constitute a security certification or guarantee the absence of defects.
 

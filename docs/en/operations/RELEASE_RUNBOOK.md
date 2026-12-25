@@ -1,6 +1,6 @@
 # Release Runbook
 
-[Українська](RELEASE_RUNBOOK.uk.md) | [Русский](RELEASE_RUNBOOK.ru.md) | **English**
+[Українська](../../uk/operations/RELEASE_RUNBOOK.md) | [Русский](../../ru/operations/RELEASE_RUNBOOK.md) | **English**
 
 ## Release model
 

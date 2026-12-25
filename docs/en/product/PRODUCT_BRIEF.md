@@ -1,6 +1,6 @@
 # AEON CORE — Product Brief
 
-[Українська](PRODUCT_BRIEF.uk.md) | [Русский](PRODUCT_BRIEF.ru.md) | **English**
+[Українська](../../uk/product/PRODUCT_BRIEF.md) | [Русский](../../ru/product/PRODUCT_BRIEF.md) | **English**
 
 ## Positioning
 
