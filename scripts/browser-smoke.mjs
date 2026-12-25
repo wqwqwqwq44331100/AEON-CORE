@@ -333,7 +333,7 @@ try{
     assert.ok(editorMetrics.some(value=>value.includes('paragraphs')));
     assert.ok(editorMetrics.some(value=>value.includes('sentences')));
     await englishPage.locator('#aeon-toolbox-editor').fill('');
-    await englishPage.locator('[data-tool-copy="editor"]').click();
+    await englishPage.locator('[data-tool-copy="editor"]').first().click();
     await englishPage.waitForTimeout(100);
     assert.deepEqual(await untranslatedEnglish(englishPage),[],'English toolbox editor notification contains untranslated text: '+JSON.stringify(await untranslatedEnglish(englishPage)));
     await clickTab(englishPage,'notes');
