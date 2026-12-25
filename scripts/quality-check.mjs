@@ -330,7 +330,7 @@ if(!read('assets/js/24-local-backup.js').includes('indexedDB.open'))errors.push(
 const backup=read('assets/js/24-local-backup.js');
 if(!backup.includes('const maxSnapshots = 8')||!backup.includes("vault.enc === true")||!backup.includes('SHA-256'))errors.push('Local backup retention, encrypted-vault filtering, or checksum validation is missing.');
 if(!exists('scripts/browser-smoke.mjs'))errors.push('Chromium browser smoke tests are missing.');
-if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v32'"))errors.push('Service worker cache version was not updated.');
+if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v33'"))errors.push('Service worker cache version was not updated.');
 if(!css.includes('.aeon-backup-panel'))errors.push('Local backup manager styles are missing.');
 if(!read('assets/js/25-generation-context.js').includes('window.AEON_BUILD_CONTEXT'))errors.push('Extended generation context is missing.');
 if(!read('assets/js/25-generation-context.js').includes('STAKEHOLDER PERSPECTIVES')||!read('assets/js/25-generation-context.js').includes('EVIDENCE VERIFICATION PLAN'))errors.push('Extended generation sections are missing.');
@@ -411,7 +411,7 @@ for(const marker of ["toneModules","architectureModules","generationMemoryKey","
 if(!studioEngine.includes('advanceStudioVariation')||!studioEngine.includes('aeon_core_studio_variation_counter_v1'))errors.push('Studio must use a persistent unique variation seed.');
 if(!zenCore.includes('aeon-zen-reader')||!zenCore.includes("article.id='aeon-zen-reader-content'")||!zenCore.includes('aeon:studio-generated')||!zenCore.includes('zenReturnFocus')||!zenCore.includes('containZenReaderFocus'))errors.push('Zen reader content, Studio refresh, keyboard focus restoration, or focus containment is missing.');
 if(!css.includes('.aeon-zen-reader-content')||!css.includes('.zen-mode .aeon-zen-reader')||!css.includes('body.zen-mode{overflow:hidden')||!css.includes('overscroll-behavior:contain'))errors.push('Zen reading workspace styles and background scroll containment are missing.');
-if(!serviceWorker.includes('aeon-core-shell-v32'))errors.push('Service worker cache version was not updated for the Zen reader and writing controls.');
+if(!serviceWorker.includes('aeon-core-shell-v33'))errors.push('Service worker cache version was not updated for the Zen reader and writing controls.');
 for(const page of pages){
     const source=read(page);
     for(const marker of ['id="studio-architecture"','id="studio-variation-level"','id="studio-variation-level-value"','id="zen-toggle"','value="deep"','value="treatise"'])if(!source.includes(marker))errors.push(page+': missing '+marker+'.');
