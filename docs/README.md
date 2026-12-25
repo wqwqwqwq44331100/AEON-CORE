@@ -1,6 +1,6 @@
 # AEON CORE Documentation
 
-**English** · [Русский](../ru/README.md) · [Українська](../uk/README.md)
+**English** · [Русский](ru/README.md) · [Українська](uk/README.md)
 
 Choose a language folder first. Each folder organizes its documents by subject rather than mixing language variants in the same directory.
 
