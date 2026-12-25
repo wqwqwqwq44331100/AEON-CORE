@@ -422,7 +422,7 @@ try{
     await englishPage.locator('#studio-tone').selectOption('meditative');
     assert.equal(await englishPage.locator('#studio-tone').inputValue(),'meditative');
     const contextPreview=await englishPage.evaluate(()=>window.AEON_BUILD_CONTEXT('Ethics of automated decision systems','ethics',1));
-    assert.ok(contextPreview.includes('CONTEXT AND SCOPE')&&contextPreview.includes('EXECUTIVE SUMMARY')&&contextPreview.includes('STAKEHOLDER PERSPECTIVES')&&contextPreview.includes('EVIDENCE VERIFICATION PLAN')&&contextPreview.includes('MINI GLOSSARY')&&contextPreview.includes('ILLUSTRATIVE EXAMPLE')&&contextPreview.includes('PRACTICAL ACTION PLAN'));
+    assert.ok(contextPreview.includes('CONTEXT AND SCOPE')&&contextPreview.includes('EXECUTIVE SUMMARY')&&contextPreview.includes('STAKEHOLDER PERSPECTIVES')&&contextPreview.includes('EVIDENCE VERIFICATION PLAN')&&contextPreview.includes('MINI GLOSSARY')&&contextPreview.includes('ILLUSTRATIVE EXAMPLE')&&contextPreview.includes('PRACTICAL ACTION PLAN'),'Context preview is missing a required section: '+contextPreview);
     assert.equal(await englishPage.evaluate(()=>Boolean(currentBlock)),true);
     await englishPage.locator('#studio-generate').click();
     try{
