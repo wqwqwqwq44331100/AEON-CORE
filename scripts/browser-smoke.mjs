@@ -226,9 +226,11 @@ try{
     await launch(page);
     assert.equal(await page.evaluate(()=>window.AEON_LANG),'en');
     await openToolbox(page);
-    const toolboxTabLayout=await page.locator('.aeon-toolbox-tabs').evaluate(element=>({flexWrap:getComputedStyle(element).flexWrap,overflowX:getComputedStyle(element).overflowX,scrollWidth:element.scrollWidth,clientWidth:element.clientWidth}));
+    const toolboxTabLayout=await page.locator('.aeon-toolbox-tabs').evaluate(element=>({flexWrap:getComputedStyle(element).flexWrap,overflowX:getComputedStyle(element).overflowX,display:getComputedStyle(element.closest('#aeon-toolbox-dialog')).display,head:element.previousElementSibling.getBoundingClientRect().toJSON(),tabs:element.getBoundingClientRect().toJSON()}));
     assert.equal(toolboxTabLayout.flexWrap,'nowrap','Toolbox tabs must stay in one row.');
     assert.ok(['auto','scroll'].includes(toolboxTabLayout.overflowX),'Toolbox tabs must expose horizontal scrolling.');
+    assert.equal(toolboxTabLayout.display,'grid','Toolbox layout must use independent grid rows.');
+    assert.ok(toolboxTabLayout.tabs.top>=toolboxTabLayout.head.bottom-1,'Toolbox tabs must be positioned below the header.');
     await clickTab(page,'research');
     assert.equal(await page.locator('#aeon-research-title').textContent(),'RESEARCH LABORATORY');
     await page.locator('#aeon-research-topic').fill('Effects of visual complexity on learning');
