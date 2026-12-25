@@ -997,7 +997,19 @@
         ["условия использования","умови використання"]
     );
     ukrainianFragments.sort((a,b) => b[0].length - a[0].length);
-    const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g,'\\    const replaceFragments = (value, list) => {');
+    const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const replaceUkrainianFragments = value => {
+        let next = String(value);
+        for (const [from,to] of ukrainianFragments) {
+            const pattern = new RegExp('(^|[^\\p{L}\\p{N}])(' + escapeRegex(from) + ')(?=$|[^\\p{L}\\p{N}])','giu');
+            next = next.replace(pattern,(match,prefix,token) => {
+                const replacement = token === token.toUpperCase() ? to.toLocaleUpperCase('uk') : /^\\p{Lu}/u.test(token) ? to.charAt(0).toLocaleUpperCase('uk') + to.slice(1) : to;
+                return prefix + replacement;
+            });
+        }
+        return next;
+    };
+    const replaceFragments = (value, list) => {');
     const replaceUkrainianFragments = value => {
         let next = String(value);
         for (const [from,to] of ukrainianFragments) {
