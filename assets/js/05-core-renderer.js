@@ -663,7 +663,16 @@
         const key = categoryFor(topic, $('#studio-category')?.value || 'auto');
         const sourceResult = originalBuild(topic, key, variation);
         const result = language==='uk'?localizeDeep(sourceResult,'uk'):sourceResult;
-        result.text = makeDistinctMaterial(formatText(sourceResult.text, key, topic, sourceResult.profile),topic,language);
+        const nativeUkrainianStyleLead = {
+            meditative: 'СПОГЛЯДАЛЬНИЙ РАКУРС • ТЕМА «'+topic+'» — УВАГА, ДОСВІД І НЕВИЗНАЧЕНІСТЬ',
+            dialectical: 'Проблема «'+topic+'» — ЗІТКНЕННЯ ПОЗИЦІЙ ТА УМОВИ СИНТЕЗУ',
+            existential: 'Запитання «'+topic+'» — ЛЮДСЬКИЙ ДОСВІД, ВИБІР І ВІДПОВІДАЛЬНІСТЬ',
+            analytical: 'Аналіз теми «'+topic+'» — ПОНЯТТЯ, ЧИННИКИ ТА СВІДЧЕННЯ',
+            poetic: 'Ідея «'+topic+'» — ОБРАЗ, КОНТРАСТ І МЕТАФОРА'
+        };
+        const formattedText = formatText(sourceResult.text, key, topic, sourceResult.profile);
+        const localizedText = ukrainian ? nativeUkrainianStyleLead[tone]+'\n\n'+formattedText : formattedText;
+        result.text = makeDistinctMaterial(localizedText,topic,language);
         const q = currentBlock;
         q.subjectWord = topic;
         q.text = result.lead;

@@ -6,7 +6,7 @@
     const studioLead = document.querySelector('#studio .studio-lead');
     const updateStudioLead = () => {
         if (!studioLead) return;
-        studioLead.textContent = t('Создавайте статьи, эссе, учебные материалы, практические руководства и доклады по 23 тематическим направлениям. Настройте аудиторию, цель, формат и контекст; текст и процедурное изображение формируются локальным движком в браузере.','Create articles, essays, learning materials, practical guides, and reports across 23 subject areas. Set the audience, purpose, format, and context; text and procedural visuals are generated locally in your browser.','Створюйте статті, есе, навчальні матеріали, практичні посібники та звіти за 23 тематичними напрямами. Налаштуйте аудиторію, мету, формат і контекст; тексти та процедурні зображення генеруються локально у вашому браузері.');
+        studioLead.textContent = t('Создавайте объяснения, учебные материалы, обзоры, аналитические тексты, доклады и практические руководства по широкому кругу тем. Выберите область, аудиторию и цель — локальный генератор соберёт структурированный материал и смысловую визуальную композицию.','Create explanations, learning materials, reviews, analytical texts, reports, and practical guides across a wide range of topics. Choose a subject area, audience, and purpose; the local generator will assemble structured content and a conceptual visual composition.','Створюйте пояснення, навчальні матеріали, огляди, аналітичні тексти, доповіді та практичні посібники на різноманітні теми. Оберіть галузь, аудиторію й мету — локальний генератор сформує структурований матеріал і концептуальну візуальну композицію.');
     };
     updateStudioLead();
     window.addEventListener('aeon:languagechange', updateStudioLead);
