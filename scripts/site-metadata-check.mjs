@@ -71,11 +71,8 @@ for (const file of required) {
     if (!fs.existsSync(root + '/' + file)) errors.push(file + ' is missing.');
 }
 for (const pair of [
-    ['CONTRIBUTING.md', 'CONTRIBUTING.ru.md'],
     ['CONTRIBUTING.md', 'CONTRIBUTING.ru.md', 'CONTRIBUTING.uk.md'],
-    ['CODE_OF_CONDUCT.md', 'CODE_OF_CONDUCT.ru.md'],
     ['CODE_OF_CONDUCT.md', 'CODE_OF_CONDUCT.ru.md', 'CODE_OF_CONDUCT.uk.md'],
-    ['SUPPORT.md', 'SUPPORT.ru.md'],
     ['SUPPORT.md', 'SUPPORT.ru.md', 'SUPPORT.uk.md'],
     ['PRIVACY.md', 'PRIVACY.ru.md', 'PRIVACY.uk.md'],
     ['LICENSE', 'LICENSE.ru.md', 'LICENSE.uk.md'],
@@ -85,19 +82,12 @@ for (const pair of [
     ['COPYRIGHT.md', 'COPYRIGHT.ru.md', 'COPYRIGHT.uk.md'],
     ['docs/legal/README.md', 'docs/legal/README.ru.md', 'docs/legal/README.uk.md'],
     ['docs/legal/UA_COMPLIANCE_CHECKLIST.md', 'docs/legal/UA_COMPLIANCE_CHECKLIST.ru.md', 'docs/legal/UA_COMPLIANCE_CHECKLIST.uk.md'],
-    ['docs/README.md', 'docs/README.ru.md'],
     ['docs/README.md', 'docs/README.ru.md', 'docs/README.uk.md'],
-    ['docs/product/PRODUCT_BRIEF.md', 'docs/product/PRODUCT_BRIEF.ru.md'],
     ['docs/product/PRODUCT_BRIEF.md', 'docs/product/PRODUCT_BRIEF.ru.md', 'docs/product/PRODUCT_BRIEF.uk.md'],
-    ['docs/operations/HOSTING_AND_DEPLOYMENT.md', 'docs/operations/HOSTING_AND_DEPLOYMENT.ru.md'],
     ['docs/operations/HOSTING_AND_DEPLOYMENT.md', 'docs/operations/HOSTING_AND_DEPLOYMENT.ru.md', 'docs/operations/HOSTING_AND_DEPLOYMENT.uk.md'],
-    ['docs/operations/RELEASE_RUNBOOK.md', 'docs/operations/RELEASE_RUNBOOK.ru.md'],
     ['docs/operations/RELEASE_RUNBOOK.md', 'docs/operations/RELEASE_RUNBOOK.ru.md', 'docs/operations/RELEASE_RUNBOOK.uk.md'],
-    ['docs/quality/QUALITY_ASSURANCE.md', 'docs/quality/QUALITY_ASSURANCE.ru.md'],
     ['docs/quality/QUALITY_ASSURANCE.md', 'docs/quality/QUALITY_ASSURANCE.ru.md', 'docs/quality/QUALITY_ASSURANCE.uk.md'],
-    ['docs/marketing/PROMOTION_KIT.md', 'docs/marketing/PROMOTION_KIT.ru.md'],
     ['docs/marketing/PROMOTION_KIT.md', 'docs/marketing/PROMOTION_KIT.ru.md', 'docs/marketing/PROMOTION_KIT.uk.md'],
-    ['docs/marketing/DISTRIBUTION_CHECKLIST.md', 'docs/marketing/DISTRIBUTION_CHECKLIST.ru.md']
     ['docs/marketing/DISTRIBUTION_CHECKLIST.md', 'docs/marketing/DISTRIBUTION_CHECKLIST.ru.md', 'docs/marketing/DISTRIBUTION_CHECKLIST.uk.md']
 ]) {
     for (const file of pair) {
