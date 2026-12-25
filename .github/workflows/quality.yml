@@ -15,6 +15,17 @@ on:
       - "LICENSE*"
       - "README*.md"
       - "SECURITY*.md"
+      - "docs/**"
+      - "CONTRIBUTING*"
+      - "CODE_OF_CONDUCT*"
+      - "SUPPORT*"
+      - "PRIVACY*"
+      - "CITATION.cff"
+      - "robots.txt"
+      - "sitemap.xml"
+      - "humans.txt"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/PULL_REQUEST_TEMPLATE.md"
       - ".github/workflows/**"
   pull_request:
     paths:
@@ -29,6 +40,17 @@ on:
       - "LICENSE*"
       - "README*.md"
       - "SECURITY*.md"
+      - "docs/**"
+      - "CONTRIBUTING*"
+      - "CODE_OF_CONDUCT*"
+      - "SUPPORT*"
+      - "PRIVACY*"
+      - "CITATION.cff"
+      - "robots.txt"
+      - "sitemap.xml"
+      - "humans.txt"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/PULL_REQUEST_TEMPLATE.md"
       - ".github/workflows/**"
   workflow_dispatch:
 
@@ -54,3 +76,6 @@ jobs:
 
       - name: Run source checks
         run: node scripts/quality-check.mjs
+
+      - name: Check public metadata and project documents
+        run: node scripts/site-metadata-check.mjs

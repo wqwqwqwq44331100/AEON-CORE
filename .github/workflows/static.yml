@@ -11,6 +11,9 @@ on:
       - "sw.js"
       - "manifest*.webmanifest"
       - "icon.svg"
+      - "robots.txt"
+      - "sitemap.xml"
+      - "humans.txt"
       - ".github/workflows/static.yml"
   workflow_dispatch:
 

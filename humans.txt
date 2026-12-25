@@ -1,0 +1,20 @@
+/* PROJECT */
+Name: AEON CORE
+Website: https://wqwqwqwq44331100.github.io/AEON-CORE/
+Repository: https://github.com/wqwqwqwq44331100/AEON-CORE
+Project type: Static, client-side browser application
+Languages: Russian, English
+
+/* TECHNOLOGY */
+Structure: HTML, CSS, JavaScript
+Rendering: Browser APIs, Canvas, Web Audio
+Storage: Browser-local storage and IndexedDB
+Application backend: None
+Build step: None
+
+/* DOCUMENTATION */
+Product: docs/product/PRODUCT_BRIEF.md
+Privacy: PRIVACY.md
+Security: SECURITY.md
+License: LICENSE
+Support: SUPPORT.md

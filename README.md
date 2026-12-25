@@ -12,6 +12,15 @@ AEON CORE is a local-first, browser-based workspace for philosophical idea gener
 
 The application is a static client-side project. Its generators use templates, seeded procedural logic, Canvas, and browser APIs. It is not a hosted AI model, chatbot, research engine, or fact-checking service.
 
+## Project handbook
+
+- [Documentation index](docs/README.md)
+- [Contributing](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Privacy and data handling](PRIVACY.md)
+- [Support](SUPPORT.md)
+- [Promotion kit](docs/marketing/PROMOTION_KIT.md)
+
 ## Product areas
 
 ### 1. Core generator
@@ -196,8 +205,8 @@ A secure context such as HTTPS or localhost is required for browser features inc
 | `index.html` | Root language-selection gateway |
 | `ru/index.html` | Russian application page |
 | `en/index.html` | English application page |
-| `assets/css/01-foundation.css` through `10-toolbox-local-features.css` | Ordered shared CSS modules for the gateway and both languages |
-| `assets/js/01-*.js` through `27-*.js` | Ordered browser modules |
+| `assets/css/01-foundation.css` through `12-research-storyboard.css` | Ordered shared CSS modules for the gateway and both languages |
+| `assets/js/01-*.js` through `30-storyboard-studio.js` | Ordered browser modules |
 | `manifest.webmanifest` | Russian PWA metadata |
 | `manifest.en.webmanifest` | English PWA metadata |
 | `sw.js` | Application-shell and same-origin resource caching |
@@ -214,6 +223,14 @@ A secure context such as HTTPS or localhost is required for browser features inc
 | `.github/dependabot.yml` | Automated GitHub Actions version updates |
 | `AGENTS.md` | Repository instructions for coding assistants |
 | `.github/copilot-instructions.md` | Instructions for GitHub Copilot |
+| `docs/` | Product, hosting, release, quality, and promotion handbook |
+| `CONTRIBUTING.md` / `CONTRIBUTING.ru.md` | Bilingual contribution guidelines |
+| `CODE_OF_CONDUCT.md` / `.ru.md` | Community behavior policy |
+| `PRIVACY.md` / `PRIVACY.ru.md` | Browser data handling notice |
+| `SUPPORT.md` / `SUPPORT.ru.md` | Support and issue reporting guidance |
+| `CITATION.cff` | Software citation metadata |
+| `robots.txt` / `sitemap.xml` | Search crawler and canonical route metadata |
+| `.github/ISSUE_TEMPLATE/` | Structured bug and feature reports |
 
 GitHub Pages deploys the static repository content from the `main` branch using `.github/workflows/static.yml`.
 

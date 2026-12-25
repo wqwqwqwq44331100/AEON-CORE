@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability reporting
+    url: https://github.com/wqwqwqwq44331100/AEON-CORE/blob/main/SECURITY.md
+    about: Read the private reporting instructions. Do not disclose exploit details in an issue.
+  - name: General support
+    url: https://github.com/wqwqwqwq44331100/AEON-CORE/blob/main/SUPPORT.md
+    about: Read support guidance before opening a request.

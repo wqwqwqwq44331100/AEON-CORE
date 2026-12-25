@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wqwqwqwq44331100.github.io/AEON-CORE/sitemap.xml

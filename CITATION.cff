@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use or refer to AEON CORE, cite the project using this metadata and include the version or commit you evaluated when available."
+title: "AEON CORE"
+type: software
+authors:
+  - name: "wqwqwqwq44331100"
+url: "https://wqwqwqwq44331100.github.io/AEON-CORE/"
+repository-code: "https://github.com/wqwqwqwq44331100/AEON-CORE"
+license: "LicenseRef-AEON-CORE-Personal-Non-Commercial"
+keywords:
+  - "local-first"
+  - "browser application"
+  - "creative writing"
+  - "procedural art"
+  - "ambient audio"
+  - "personal archive"

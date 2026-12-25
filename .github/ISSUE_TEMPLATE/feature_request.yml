@@ -1,0 +1,45 @@
+name: Feature request
+description: Propose a focused improvement to AEON CORE
+title: "[Feature]: "
+labels: []
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need
+      description: Describe the user need this proposal addresses.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Explain the expected behavior and user flow.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language impact
+      options:
+        - Russian and English
+        - Russian only
+        - English only
+        - No interface text
+    validations:
+      required: true
+  - type: checkboxes
+    id: boundaries
+    attributes:
+      label: Project boundaries
+      options:
+        - label: The proposal can work without a remote backend or third-party analytics.
+          required: false
+        - label: I have considered privacy, accessibility, and the current project license.
+          required: true
