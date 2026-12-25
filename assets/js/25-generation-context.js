@@ -79,9 +79,42 @@
             reset:'RESET SETTINGS',
             saved:'Preferences are saved in this browser.',
             failed:'Could not save generation settings.'
+        },
+        uk:{
+            title:'РОЗШИРЕНИЙ КОНТЕКСТ ГЕНЕРАЦІЇ',
+            intro:'Налаштуйте контекст, аудиторію, формат, логіку та глибину. Обрані параметри зберігаються локально й додаються до результату.',
+            context:'КОНТЕКСТ ДОСЛІДЖЕННЯ',
+            contexts:[['systems','Системний аналіз'],['academic','Академічний'],['social','Суспільний'],['technology','Технологічний'],['ethics','Етика та відповідальність'],['culture','Культура й історія'],['future','Сценарії майбутнього'],['personal','Особистий досвід'],['environment','Екологія та довкілля']],
+            audience:'АУДИТОРІЯ',
+            audiences:[['general','Широка аудиторія'],['beginner','Початковий рівень'],['student','Учень або студент'],['professional','Практик і фахівець'],['research','Дослідник']],
+            genre:'ФОРМАТ',
+            genres:[['essay','Розгорнуте есе'],['research','План дослідження'],['guide','Практичний посібник'],['case','Аналіз ситуації'],['dialogue','Діалог позицій'],['brief','Коротка аналітична записка']],
+            structure:'ЛОГІКА ВИКЛАДУ',
+            perspective:'ПЕРСПЕКТИВА АНАЛІЗУ',
+            perspectives:[['balanced','Збалансована'],['critical','Критична'],['comparative','Порівняльна'],['strategic','Стратегічна'],['educational','Навчальна'],['creative','Творча'],['ethical','Етична'],['systems','Системна']],
+            structures:[['logical','Теза — аргументи — висновок'],['problem','Проблема — причини — рішення'],['comparison','Порівняння підходів'],['sequence','Контекст — зміни — наслідки'],['steps','Покрокове пояснення']],
+            depth:'ГЛИБИНА РОЗКРИТТЯ',
+            levels:['Коротко','Помірно','Докладно','Глибоко','Максимально'],
+            summary:'Додати короткий підсумок',
+            definitions:'Додати робочі визначення',
+            example:'Додати ілюстративний приклад',
+            counter:'Додати контраргумент і відповідь',
+            stakeholders:'Додати аналіз зацікавлених сторін',
+            scenarios:'Додати альтернативні сценарії',
+            questions:'Додати запитання для роздумів',
+            risk:'Додати карту ризиків та обмежень',
+            metrics:'Додати критерії оцінювання',
+            glossary:'Додати мінісловник',
+            evidence:'Додати план перевірки джерел',
+            roadmap:'Додати етапи реалізації',
+            action:'Додати практичний план дій',
+            checklist:'Додати контрольний список',
+            reset:'СКИНУТИ ПАРАМЕТРИ',
+            saved:'Параметри збережено в цьому браузері.',
+            failed:'Не вдалося зберегти параметри генерації.'
         }
     };
-    const language=()=>copy[window.AEON_LANG==='en'?'en':'ru'];
+    const language=()=>copy[window.AEON_LANG==='en'?'en':window.AEON_LANG==='uk'?'uk':'ru'];
     const read=()=>{
         try{
             const stored=JSON.parse(localStorage.getItem(storageKey)||'null');
