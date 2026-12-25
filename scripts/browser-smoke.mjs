@@ -131,7 +131,9 @@ try{
     await page.locator('#aeon-research-goal').fill('Сравнить условия и определить проверяемые показатели.');
     await page.locator('#aeon-research-generate').click();
     const russianResearch=await page.locator('#aeon-research-output').inputValue();
-    assert.ok(russianResearch.includes('ПАСПОРТ ИССЛЕДОВАНИЯ')&&russianResearch.includes('МЕТОДОЛОГИЯ')&&russianResearch.length>1200);
+    assert.ok(russianResearch.includes('ПАСПОРТ ИССЛЕДОВАНИЯ'),'Russian research brief title is missing.');
+    assert.ok(russianResearch.includes('05 · Методология'),'Russian methodology section is missing.');
+    assert.ok(russianResearch.length>1200,'Russian research brief is unexpectedly short.');
     await clickTab(page,'storyboard');
     assert.equal(await page.locator('#aeon-storyboard-tab').textContent(),'РАСКАДРОВКА');
     await page.locator('#aeon-storyboard-topic').fill('Путь научной идеи от вопроса к проверке');
