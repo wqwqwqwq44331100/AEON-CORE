@@ -85,13 +85,19 @@ const assertStylesheets=async page=>{
 };
 const runAccessibilityAudit=async(page,route)=>{
     await page.addScriptTag({content:axe.source});
-    const violations=await page.evaluate(async()=>{
-        const report=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});
-        return report.violations.map(item=>({id:item.id,impact:item.impact,description:item.help,nodes:item.nodes.map(node=>({target:node.target,summary:node.failureSummary}))}));
-    });
-    const blockers=violations.filter(item=>['critical','serious'].includes(item.impact));
-    assert.deepEqual(blockers,[],route+' has serious or critical accessibility violations: '+JSON.stringify(blockers));
-    if(violations.length)process.stdout.write('Accessibility observations for '+route+': '+JSON.stringify(violations)+'\\n');
+    const audit=async()=>{
+        const violations=await page.evaluate(async()=>{
+            const report=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});
+            return report.violations.map(item=>({id:item.id,impact:item.impact,description:item.help,nodes:item.nodes.map(node=>({target:node.target,summary:node.failureSummary}))}));
+        });
+        const blockers=violations.filter(item=>['critical','serious'].includes(item.impact));
+        assert.deepEqual(blockers,[],route+' has serious or critical accessibility violations: '+JSON.stringify(blockers));
+        if(violations.length)process.stdout.write('Accessibility observations for '+route+': '+JSON.stringify(violations)+'\\n');
+    };
+    await audit();
+    const lightTheme=await page.addStyleTag({content:':root{--tx:#17191e!important;--ac:#00f0ff!important}body{background:#f6f9f6!important;color:#17191e!important}'});
+    await audit();
+    await lightTheme.evaluate(element=>element.remove());
 };
 const newPage=async()=>{
     const page=await browser.newPage();
