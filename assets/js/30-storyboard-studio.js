@@ -1,0 +1,257 @@
+(() => {
+    const dialog=document.getElementById('aeon-toolbox-dialog');
+    const tabs=dialog?.querySelector('.aeon-toolbox-tabs');
+    const panels=dialog?.querySelector('.aeon-toolbox-content');
+    if(!dialog||!tabs||!panels||dialog.querySelector('[data-tool-tab="storyboard"]'))return;
+    const storageKey='aeon_core_storyboard_studio_v1';
+    const language=()=>window.AEON_LANG==='en'?'en':'ru';
+    const copy={
+        ru:{
+            tab:'РАСКАДРОВКА',
+            kicker:'AEON / СТУДИЯ ВИЗУАЛЬНОГО СЦЕНАРИЯ',
+            title:'СТУДИЯ РАСКАДРОВКИ',
+            intro:'Преобразуйте идею в последовательность сцен с композицией кадра, движением камеры, текстом, звуком и переходами. Подходит для презентаций, коротких роликов, уроков и визуальных объяснений.',
+            topic:'ИДЕЯ ИЛИ ТЕМА',
+            topicPlaceholder:'Например: как формируется память и почему она меняется',
+            format:'ФОРМАТ ИСТОРИИ',
+            formats:[['explainer','Объясняющий ролик'],['lesson','Учебный материал'],['trailer','Кинематографичный тизер'],['presentation','Визуальная презентация']],
+            mood:'ВИЗУАЛЬНЫЙ ТОН',
+            moods:[['cinematic','Кинематографичный'],['editorial','Редакционный'],['minimal','Минималистичный'],['documentary','Документальный']],
+            scenes:'КОЛИЧЕСТВО СЦЕН',
+            countOptions:[['4','4 сцены'],['6','6 сцен'],['8','8 сцен']],
+            generate:'СОЗДАТЬ РАСКАДРОВКУ',
+            variation:'НОВАЯ ВЕРСИЯ',
+            copy:'КОПИРОВАТЬ',
+            download:'СКАЧАТЬ TXT',
+            clear:'ОЧИСТИТЬ',
+            output:'СЦЕНАРИЙ И РАСКАДРОВКА',
+            outputPlaceholder:'Задайте тему и создайте последовательность кадров.',
+            ready:'Студия готова к работе.',
+            generated:'Раскадровка создана локально.',
+            copied:'Раскадровка скопирована.',
+            copyFailed:'Не удалось скопировать раскадровку.',
+            empty:'Сначала создайте раскадровку.',
+            cleared:'Сценарий очищен.',
+            production:'ПРОИЗВОДСТВЕННАЯ КАРТА',
+            note:'Это творческий макет. Он не является готовым видео, точной технической схемой или документальным изображением реальных событий.'
+        },
+        en:{
+            tab:'STORYBOARD',
+            kicker:'AEON / VISUAL STORY STUDIO',
+            title:'STORYBOARD STUDIO',
+            intro:'Turn an idea into a sequence of scenes with framing, camera movement, text, sound, and transitions. Designed for presentations, short videos, lessons, and visual explainers.',
+            topic:'IDEA OR TOPIC',
+            topicPlaceholder:'For example: how memory forms and why it changes',
+            format:'STORY FORMAT',
+            formats:[['explainer','Explainer video'],['lesson','Learning material'],['trailer','Cinematic trailer'],['presentation','Visual presentation']],
+            mood:'VISUAL TONE',
+            moods:[['cinematic','Cinematic'],['editorial','Editorial'],['minimal','Minimal'],['documentary','Documentary']],
+            scenes:'NUMBER OF SCENES',
+            countOptions:[['4','4 scenes'],['6','6 scenes'],['8','8 scenes']],
+            generate:'CREATE STORYBOARD',
+            variation:'NEW VARIATION',
+            copy:'COPY',
+            download:'DOWNLOAD TXT',
+            clear:'CLEAR',
+            output:'SCRIPT AND STORYBOARD',
+            outputPlaceholder:'Enter a topic and create a sequence of shots.',
+            ready:'The studio is ready.',
+            generated:'Storyboard generated locally.',
+            copied:'Storyboard copied.',
+            copyFailed:'Could not copy the storyboard.',
+            empty:'Create a storyboard first.',
+            cleared:'Storyboard cleared.',
+            production:'PRODUCTION MAP',
+            note:'This is a creative layout. It is not a finished video, an exact technical plan, or documentary imagery of real events.'
+        }
+    };
+    const beats={
+        ru:[
+            ['ОТКРЫТИЕ','Широкий установочный кадр задаёт пространство и масштаб темы. Главный визуальный символ появляется постепенно.','Медленный наезд или плавное раскрытие композиции.','Короткий вопрос, который формулирует центральную идею.','Мягкий вход звука, затем спокойный переход.'],
+            ['КОНТЕКСТ','Покажите исходную ситуацию, среду и условия, без которых тема будет непонятна.','Панорама с переходом к одной детали.','Объясните, где и при каких условиях возникает рассматриваемое явление.','Появление подписи через мягкое затемнение.'],
+            ['МЕХАНИЗМ','Разделите сложную идею на несколько связанных элементов и покажите движение между ними.','Параллакс, последовательное приближение или простая схема.','Раскройте причинную последовательность, не выдавая предположение за установленный факт.','Ритмичная смена планов по смысловым блокам.'],
+            ['ПОВОРОТ','Добавьте контрастный пример, альтернативную точку зрения или изменение исходного условия.','Смена ракурса и короткая визуальная пауза.','Покажите, что меняется при другой перспективе или допущении.','Контрастный переход с короткой паузой.'],
+            ['ПОСЛЕДСТВИЯ','Покажите практическое значение, разные точки зрения и возможные компромиссы.','Серия средних планов с акцентом на последствия.','Объясните, кого затрагивает результат и какие ограничения важно учитывать.','Плавный переход между визуальными уровнями.'],
+            ['ВЫВОД','Соберите основные элементы в цельную композицию и вернитесь к исходному символу.','Медленный отъезд к общему плану.','Завершите ясным тезисом и вопросом для самостоятельного размышления.','Затухание звука и спокойный финальный кадр.'],
+            ['ПОДТВЕРЖДЕНИЕ','Отделите наблюдаемые сведения от интерпретаций и покажите, что требует проверки.','Крупные планы подписей, данных или документов без вымышленных цифр.','Назовите вид свидетельств, которые помогли бы проверить центральные утверждения.','Аккуратные текстовые врезки без перегрузки кадра.'],
+            ['ОТКРЫТЫЙ ФИНАЛ','Оставьте пространство для альтернативного сценария и следующего вопроса.','Статичный или медленно движущийся финальный символ.','Укажите, что ещё неизвестно и какое наблюдение может изменить вывод.','Длиннее удержите финальный кадр и завершите плавным затемнением.']
+        ],
+        en:[
+            ['OPENING','A wide establishing frame sets the space and scale of the topic. The main visual motif emerges gradually.','A slow push-in or a gentle reveal of the composition.','A concise question that introduces the central idea.','A soft audio entrance followed by a calm transition.'],
+            ['CONTEXT','Show the initial situation, environment, and conditions needed to understand the topic.','A panoramic view that moves toward one detail.','Explain where and under which conditions the phenomenon appears.','A caption enters through a gentle fade.'],
+            ['MECHANISM','Break the complex idea into connected elements and show how they interact.','Parallax, sequential close-ups, or a simple visual diagram.','Explain the causal sequence without presenting an assumption as established fact.','A rhythmic sequence of shots aligned with each idea.'],
+            ['TURNING POINT','Introduce a contrasting example, an alternative perspective, or a changed initial condition.','A shift in angle followed by a brief visual pause.','Show what changes under a different perspective or assumption.','A contrasting transition with a short pause.'],
+            ['CONSEQUENCES','Show practical significance, different perspectives, and possible trade-offs.','A series of medium shots focused on consequences.','Explain who is affected and which limitations matter.','A smooth transition between visual layers.'],
+            ['CONCLUSION','Bring the elements together and return to the opening visual motif.','A slow pull-back to a wide frame.','End with a clear thesis and a question for further reflection.','Fade the sound and hold a calm final frame.'],
+            ['VERIFICATION','Separate observable information from interpretation and show what still needs checking.','Close-ups of labels, data, or documents without invented figures.','Name the type of evidence that could test the central claims.','Careful text overlays that keep the frame readable.'],
+            ['OPEN ENDING','Leave room for an alternative scenario and a follow-up question.','A static or slowly moving closing motif.','State what remains unknown and which observation could change the conclusion.','Hold the final frame longer and end with a gentle fade.']
+        ]
+    };
+    const tones={
+        ru:{
+            cinematic:'Контрастный свет, выразительная глубина, плавная камера и ограниченная палитра.',
+            editorial:'Чёткая типографика, модульная сетка, точные подписи и ясная иерархия.',
+            minimal:'Мало объектов, свободное пространство, крупные акценты и короткие фразы.',
+            documentary:'Наблюдательная композиция, естественный темп и явное отделение фактов от реконструкции.'
+        },
+        en:{
+            cinematic:'Contrasting light, strong depth, smooth camera motion, and a restrained palette.',
+            editorial:'Clear typography, a modular grid, precise captions, and a readable hierarchy.',
+            minimal:'Few objects, generous negative space, strong focal points, and short phrases.',
+            documentary:'Observational framing, natural pacing, and a clear separation between facts and reconstruction.'
+        }
+    };
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='aeon-toolbox-tab aeon-feature-tab';
+    button.id='aeon-storyboard-tab';
+    button.dataset.toolTab='storyboard';
+    button.setAttribute('role','tab');
+    button.setAttribute('aria-selected','false');
+    tabs.append(button);
+    const panel=document.createElement('section');
+    panel.className='aeon-toolbox-panel aeon-feature-panel aeon-storyboard-panel';
+    panel.id='aeon-storyboard-panel';
+    panel.dataset.toolPanel='storyboard';
+    panel.hidden=true;
+    panel.innerHTML='<div class="aeon-feature-heading"><span class="aeon-toolbox-kicker" id="aeon-storyboard-kicker"></span><h3 id="aeon-storyboard-title"></h3><p id="aeon-storyboard-intro"></p></div><div class="aeon-feature-grid"><div class="aeon-feature-fields"><label for="aeon-storyboard-topic" id="aeon-storyboard-topic-label"></label><input id="aeon-storyboard-topic" maxlength="240"><label for="aeon-storyboard-format" id="aeon-storyboard-format-label"></label><select id="aeon-storyboard-format"></select><label for="aeon-storyboard-tone" id="aeon-storyboard-tone-label"></label><select id="aeon-storyboard-tone"></select><label for="aeon-storyboard-count" id="aeon-storyboard-count-label"></label><select id="aeon-storyboard-count"></select><div class="aeon-feature-actions"><button type="button" class="primary" id="aeon-storyboard-generate"></button><button type="button" id="aeon-storyboard-variation"></button></div></div><div class="aeon-feature-output"><label for="aeon-storyboard-output" id="aeon-storyboard-output-label"></label><textarea id="aeon-storyboard-output" rows="21" maxlength="180000" spellcheck="true"></textarea><div class="aeon-feature-actions"><button type="button" id="aeon-storyboard-copy"></button><button type="button" id="aeon-storyboard-download"></button><button type="button" id="aeon-storyboard-clear"></button></div><div class="aeon-feature-status" id="aeon-storyboard-status" role="status" aria-live="polite"></div></div></div><p class="aeon-feature-note" id="aeon-storyboard-note"></p>';
+    panels.append(panel);
+    const get=id=>document.getElementById(id);
+    const topic=get('aeon-storyboard-topic'),format=get('aeon-storyboard-format'),tone=get('aeon-storyboard-tone'),count=get('aeon-storyboard-count'),output=get('aeon-storyboard-output'),status=get('aeon-storyboard-status');
+    let variation=0;
+    const current=()=>copy[language()];
+    const setOptions=(select,items,selected)=>{
+        const previous=selected||select.value;
+        select.replaceChildren();
+        items.forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option);});
+        select.value=items.some(item=>item[0]===previous)?previous:items[0][0];
+    };
+    const save=()=>{
+        try{localStorage.setItem(storageKey,JSON.stringify({topic:topic.value.slice(0,240),format:format.value,tone:tone.value,count:count.value,output:output.value.slice(0,180000),variation}));}
+        catch(error){status.textContent=language()==='en'?'Could not save this draft in the browser.':'Не удалось сохранить черновик в браузере.';}
+    };
+    const render=()=>{
+        const l=current(),lang=language();
+        button.textContent=l.tab;
+        get('aeon-storyboard-kicker').textContent=l.kicker;
+        get('aeon-storyboard-title').textContent=l.title;
+        get('aeon-storyboard-intro').textContent=l.intro;
+        get('aeon-storyboard-topic-label').textContent=l.topic;
+        topic.placeholder=l.topicPlaceholder;
+        get('aeon-storyboard-format-label').textContent=l.format;
+        get('aeon-storyboard-tone-label').textContent=l.mood;
+        get('aeon-storyboard-count-label').textContent=l.scenes;
+        get('aeon-storyboard-output-label').textContent=l.output;
+        output.placeholder=l.outputPlaceholder;
+        get('aeon-storyboard-generate').textContent=l.generate;
+        get('aeon-storyboard-variation').textContent=l.variation;
+        get('aeon-storyboard-copy').textContent=l.copy;
+        get('aeon-storyboard-download').textContent=l.download;
+        get('aeon-storyboard-clear').textContent=l.clear;
+        get('aeon-storyboard-note').textContent=l.note;
+        setOptions(format,l.formats,format.value||'explainer');
+        setOptions(tone,l.moods,tone.value||'cinematic');
+        setOptions(count,l.countOptions,count.value||'6');
+        if(!status.textContent)status.textContent=l.ready;
+    };
+    const clean=value=>value.trim().replace(/\s+/g,' ').slice(0,1000);
+    const create=()=>{
+        const lang=language(),l=current(),subject=clean(topic.value)||(lang==='en'?'A new idea':'Новая идея');
+        const sceneCount=Number(count.value)||6;
+        const sequence=beats[lang];
+        const start=(variation*3+subject.length)%sequence.length;
+        const formatLabel=l.formats.find(item=>item[0]===format.value)?.[1]||format.value;
+        const toneText=tones[lang][tone.value];
+        const formatIntro={
+            ru:{
+                explainer:'Цель: последовательно раскрыть сложную тему простым визуальным языком.',
+                lesson:'Цель: провести зрителя от исходного понятия к самостоятельной проверке понимания.',
+                trailer:'Цель: создать эмоциональный ритм, обозначить конфликт идей и оставить сильный финальный образ.',
+                presentation:'Цель: разделить материал на ясные визуальные тезисы, которые можно обсуждать по отдельности.'
+            },
+            en:{
+                explainer:'Goal: explain a complex topic step by step through accessible visual language.',
+                lesson:'Goal: guide the viewer from an initial concept to an independent comprehension check.',
+                trailer:'Goal: create an emotional rhythm, introduce a conceptual tension, and leave a strong closing image.',
+                presentation:'Goal: divide the material into clear visual points that can be discussed independently.'
+            }
+        }[lang][format.value];
+        const sections=[
+            lang==='en'?'AEON CORE STORYBOARD':'РАСКАДРОВКА AEON CORE',
+            subject,
+            (lang==='en'?'Format: ':'Формат: ')+formatLabel,
+            (lang==='en'?'Visual direction: ':'Визуальное направление: ')+toneText,
+            formatIntro,
+            ''
+        ];
+        for(let index=0;index<sceneCount;index++){
+            const beat=sequence[(start+index)%sequence.length];
+            const number=String(index+1).padStart(2,'0');
+            sections.push(
+                (lang==='en'?'SCENE ':'СЦЕНА ')+number+' · '+beat[0],
+                (lang==='en'?'Frame and composition: ':'Кадр и композиция: ')+beat[1],
+                (lang==='en'?'Camera and motion: ':'Камера и движение: ')+beat[2],
+                (lang==='en'?'Narration or caption: ':'Текст или дикторская реплика: ')+beat[3],
+                (lang==='en'?'Sound and transition: ':'Звук и переход: ')+beat[4],
+                (lang==='en'?'Accessibility: ':'Доступность: ')+(lang==='en'?'Keep on-screen text readable, provide captions, and describe essential visual information in narration.':'Сохраняйте читаемость экранного текста, добавляйте субтитры и проговаривайте важную визуальную информацию.'),
+                ''
+            );
+        }
+        sections.push(
+            l.production,
+            (lang==='en'?'Colour and contrast: ':'Цвет и контраст: ')+(lang==='en'?'Use one primary accent, a quiet background, and sufficient contrast for captions.':'Используйте один основной акцент, спокойный фон и достаточный контраст подписей.'),
+            (lang==='en'?'Typography: ':'Типографика: ')+(lang==='en'?'Use no more than two type families and keep headings visually distinct from supporting text.':'Используйте не более двух гарнитур и визуально отделяйте заголовки от пояснений.'),
+            (lang==='en'?'Pacing: ':'Темп: ')+(lang==='en'?'Vary wide, medium, and close frames; allow each key idea time to register.':'Чередуйте общие, средние и крупные планы; оставляйте время на восприятие каждой важной мысли.'),
+            (lang==='en'?'Sound: ':'Звук: ')+(lang==='en'?'Keep narration clear, music below speech, and transitions consistent.':'Сохраняйте разборчивость речи, размещайте музыку тише голоса и выдерживайте единый характер переходов.'),
+            (lang==='en'?'Final review: ':'Финальная проверка: ')+(lang==='en'?'Check factual claims, captions, reading speed, contrast, rights to media, and the duration of each scene.':'Проверьте фактические утверждения, субтитры, скорость чтения, контраст, права на медиаматериалы и длительность сцен.'),
+            '',
+            l.note
+        );
+        output.value=sections.join('\n');
+        status.textContent=l.generated;
+        variation++;
+        save();
+    };
+    const copyText=async()=>{
+        if(!output.value.trim()){status.textContent=current().empty;return;}
+        try{await navigator.clipboard.writeText(output.value);status.textContent=current().copied;}
+        catch(error){output.focus();output.select();const ok=document.execCommand('copy');status.textContent=ok?current().copied:current().copyFailed;}
+    };
+    const download=()=>{
+        if(!output.value.trim()){status.textContent=current().empty;return;}
+        const blob=new Blob([output.value],{type:'text/plain;charset=utf-8'});
+        const url=URL.createObjectURL(blob);
+        const link=document.createElement('a');
+        link.href=url;link.download='AEON_CORE_STORYBOARD.txt';
+        document.body.append(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+    };
+    const restore=()=>{
+        try{
+            const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
+            if(saved&&typeof saved==='object'){
+                if(typeof saved.topic==='string')topic.value=saved.topic.slice(0,240);
+                if(typeof saved.format==='string')format.value=saved.format;
+                if(typeof saved.tone==='string')tone.value=saved.tone;
+                if(typeof saved.count==='string')count.value=saved.count;
+                if(typeof saved.output==='string')output.value=saved.output.slice(0,180000);
+                if(Number.isFinite(saved.variation))variation=Math.max(0,Math.min(10000,saved.variation));
+            }
+        }catch(error){}
+    };
+    topic.addEventListener('input',save);
+    format.addEventListener('change',save);
+    tone.addEventListener('change',save);
+    count.addEventListener('change',save);
+    output.addEventListener('input',save);
+    get('aeon-storyboard-generate').addEventListener('click',create);
+    get('aeon-storyboard-variation').addEventListener('click',create);
+    get('aeon-storyboard-copy').addEventListener('click',copyText);
+    get('aeon-storyboard-download').addEventListener('click',download);
+    get('aeon-storyboard-clear').addEventListener('click',()=>{
+        topic.value='';output.value='';variation=0;status.textContent=current().cleared;save();topic.focus();
+    });
+    render();
+    restore();
+    window.addEventListener('aeon:languagechange',render);
+})();

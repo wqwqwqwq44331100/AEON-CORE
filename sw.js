@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aeon-core-shell-v24';
+const CACHE_NAME = 'aeon-core-shell-v25';
 const BASE_PATH = new URL('./', self.location.href).pathname;
 const APP_FILES = [
     BASE_PATH,
@@ -21,6 +21,7 @@ const APP_FILES = [
     BASE_PATH + 'assets/css/09-generated-content.css',
     BASE_PATH + 'assets/css/10-toolbox-local-features.css',
     BASE_PATH + 'assets/css/11-ambient-engine.css',
+    BASE_PATH + 'assets/css/12-research-storyboard.css',
     BASE_PATH + 'assets/js/01-core-engine.js',
     BASE_PATH + 'assets/js/02-studio-engine.js',
     BASE_PATH + 'assets/js/03-copyright-data.js',
@@ -48,7 +49,9 @@ const APP_FILES = [
     BASE_PATH + 'assets/js/25-generation-context.js',
     BASE_PATH + 'assets/js/26-local-customization.js',
     BASE_PATH + 'assets/js/27-prompt-library.js',
-    BASE_PATH + 'assets/js/28-ambient-engine.js'
+    BASE_PATH + 'assets/js/28-ambient-engine.js',
+    BASE_PATH + 'assets/js/29-research-lab.js',
+    BASE_PATH + 'assets/js/30-storyboard-studio.js'
 ];
 
 self.addEventListener('install', event => {

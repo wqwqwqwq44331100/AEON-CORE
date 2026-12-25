@@ -320,6 +320,26 @@
             text('Обозначены альтернативные объяснения и ограничения.','Alternative explanations and limitations are stated.'),
             text('Вывод не выходит за пределы доступных оснований.','The conclusion does not exceed the available support.')
         ].map(item=>'□ '+item).join('\n'));
+        sections.push(text('ПРИЧИННО-СЛЕДСТВЕННАЯ КАРТА','CAUSAL PATHWAY MAP')+'\n'+[
+            text('Исходные условия: какие обстоятельства предшествуют рассматриваемому изменению?','Baseline conditions: which circumstances precede the change being examined?'),
+            text('Механизм: через какие действия, процессы или стимулы может возникать результат?','Mechanism: through which actions, processes, or incentives might the outcome emerge?'),
+            text('Промежуточные звенья: какие события связывают исходное условие с наблюдаемым результатом?','Intermediate links: which events connect the initial condition with the observed outcome?'),
+            text('Обратная связь: как полученный результат может изменить дальнейшее поведение системы?','Feedback: how could the outcome change the subsequent behaviour of the system?'),
+            text('Альтернативы: какие другие причины способны объяснить ту же картину?','Alternatives: which other causes could explain the same pattern?')
+        ].map((item,index)=>(index+1)+'. '+item).join('\n'));
+        if(settings.scenarios)sections.push(text('ПРОВЕРКА ЧУВСТВИТЕЛЬНОСТИ СЦЕНАРИЕВ','SCENARIO SENSITIVITY CHECK')+'\n'+[
+            text('Измените одно ключевое допущение и проследите, сохраняется ли основной вывод.','Change one key assumption and check whether the main conclusion still holds.'),
+            text('Проверьте, меняется ли результат при другой группе, временном масштабе или контексте.','Test whether the result changes for another group, time scale, or context.'),
+            text('Отметьте условия, при которых выбранный подход перестаёт работать.','Identify the conditions under which the chosen approach no longer works.'),
+            text('Разделите устойчивые наблюдения, чувствительные оценки и спекулятивные сценарии.','Separate robust observations, sensitive estimates, and speculative scenarios.')
+        ].map((item,index)=>(index+1)+'. '+item).join('\n'));
+        if(settings.metrics)sections.push(text('ШКАЛА КАЧЕСТВА РЕЗУЛЬТАТА','OUTPUT QUALITY RUBRIC')+'\n'+[
+            text('Точность: утверждения соответствуют доступным сведениям и не расширяют их смысл.','Accuracy: claims match available information and do not overstate it.'),
+            text('Прослеживаемость: видно, какие основания поддерживают каждый важный вывод.','Traceability: the grounds supporting each important conclusion are visible.'),
+            text('Полнота: рассмотрены существенные альтернативы, ограничения и затронутые стороны.','Coverage: material alternatives, limitations, and affected parties are considered.'),
+            text('Практичность: следующий шаг конкретен, соразмерен и допускает проверку.','Practicality: the next step is concrete, proportionate, and testable.'),
+            text('Калибровка: уровень уверенности соответствует качеству и объёму свидетельств.','Calibration: confidence matches the quality and amount of evidence.')
+        ].map((item,index)=>(index+1)+'. '+item).join('\n'));
         return sections.join('\n\n');
     };
     window.AEON_BUILD_CONTEXT=(topic,category,variation)=>build(topic,category,variation);

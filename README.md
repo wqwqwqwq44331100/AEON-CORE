@@ -63,6 +63,8 @@ The Tools workspace includes:
 - **Outline generator:** outlines for essays, research, projects, articles, and presentations.
 - **Thesis generator:** structured key points based on a supplied topic.
 - **Question generator:** prompts for reflection and analysis.
+- **Research laboratory:** local research briefs, methodology matrices, and literature-review maps.
+- **Storyboard studio:** 4-, 6-, or 8-scene scripts with framing, camera direction, narration, sound, transitions, and accessibility notes.
 - **Text editor:** live word, character, paragraph, and sentence counts, plus a reading-time estimate; whitespace cleanup; paragraph normalization; case conversion; search and replace.
 - **Word frequency:** counts and displays frequently used words in the current text.
 - **Draft autosave:** stores the editor draft in the current browser profile.
@@ -244,4 +246,4 @@ Third-party components and materials remain subject to their respective licenses
 
 The language gateway is at the repository root. The Russian and English site pages are separate in `ru/` and `en/`. Shared styles live in `assets/css/`; numbered browser scripts live in `assets/js/` and preserve the original execution order and globals.
 
-The toolbox includes local text-version comparison, SHA-256 file integrity checking, autosaved notes and drafts, a persistent focus timer, and a local backup manager. Selected files are processed in the browser and are not uploaded.
+The toolbox also includes a research laboratory, a storyboard studio, local text-version comparison, SHA-256 file integrity checking, autosaved notes and drafts, a persistent focus timer, and a local backup manager. The visual motion engine provides eight procedural scenes with locally saved controls. Selected files are processed in the browser and are not uploaded.

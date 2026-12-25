@@ -4,10 +4,10 @@
     if(!stage||!intro||document.getElementById('aeon-motion-deck'))return;
     const storageKey='aeon_core_motion_engine_v1';
     const defaults={scene:'aurora',intensity:64,speed:100,particles:72,pointer:true,enabled:true,collapsed:false};
-    const scenes=['aurora','orbit','tide','pulse','nebula'];
+    const scenes=['aurora','orbit','tide','pulse','nebula','spiral','constellation','ribbons'];
     const locales={
-        ru:{kicker:'AEON / АТМОСФЕРНЫЙ ДВИЖОК',title:'ДВИЖОК ВИЗУАЛЬНОГО ДВИЖЕНИЯ',description:'Настройте живую сцену: частицы, скорость, свечение и реакцию фона на курсор. Профиль сохраняется локально.',scene:'СЦЕНА',intensity:'ИНТЕНСИВНОСТЬ',speed:'СКОРОСТЬ',particles:'ЧАСТИЦЫ',pointer:'РЕАГИРОВАТЬ НА ДВИЖЕНИЕ КУРСОРА',randomize:'СЛУЧАЙНАЯ СЦЕНА',pause:'ПРИОСТАНОВИТЬ',resume:'ВОЗОБНОВИТЬ',reset:'СБРОСИТЬ',collapse:'СВЕРНУТЬ',expand:'РАЗВЕРНУТЬ',active:'ДВИЖОК АКТИВЕН',paused:'ДВИЖЕНИЕ ПРИОСТАНОВЛЕНО',sceneNames:[['aurora','АВРОРА'],['orbit','ОРБИТА'],['tide','ПРИЛИВ'],['pulse','ИМПУЛЬС'],['nebula','ТУМАННОСТЬ']]},
-        en:{kicker:'AEON / AMBIENT ENGINE',title:'VISUAL MOTION ENGINE',description:'Shape a living scene with particles, speed, glow, and pointer response. Your motion profile is saved locally.',scene:'SCENE',intensity:'INTENSITY',speed:'SPEED',particles:'PARTICLES',pointer:'RESPOND TO POINTER MOVEMENT',randomize:'RANDOMIZE SCENE',pause:'PAUSE MOTION',resume:'RESUME MOTION',reset:'RESET',collapse:'COLLAPSE',expand:'EXPAND',active:'ENGINE ACTIVE',paused:'MOTION PAUSED',sceneNames:[['aurora','AURORA'],['orbit','ORBIT'],['tide','TIDE'],['pulse','PULSE'],['nebula','NEBULA']]}
+        ru:{kicker:'AEON / АТМОСФЕРНЫЙ ДВИЖОК',title:'ДВИЖОК ВИЗУАЛЬНОГО ДВИЖЕНИЯ',description:'Настройте живую сцену: частицы, скорость, свечение и реакцию фона на курсор. Профиль сохраняется локально.',scene:'СЦЕНА',intensity:'ИНТЕНСИВНОСТЬ',speed:'СКОРОСТЬ',particles:'ЧАСТИЦЫ',pointer:'РЕАГИРОВАТЬ НА ДВИЖЕНИЕ КУРСОРА',randomize:'СЛУЧАЙНАЯ СЦЕНА',pause:'ПРИОСТАНОВИТЬ',resume:'ВОЗОБНОВИТЬ',reset:'СБРОСИТЬ',collapse:'СВЕРНУТЬ',expand:'РАЗВЕРНУТЬ',active:'ДВИЖОК АКТИВЕН',paused:'ДВИЖЕНИЕ ПРИОСТАНОВЛЕНО',sceneNames:[['aurora','АВРОРА'],['orbit','ОРБИТА'],['tide','ПРИЛИВ'],['pulse','ИМПУЛЬС'],['nebula','ТУМАННОСТЬ'],['spiral','СПИРАЛЬ'],['constellation','СОЗВЕЗДИЕ'],['ribbons','ЛЕНТЫ']]},
+        en:{kicker:'AEON / AMBIENT ENGINE',title:'VISUAL MOTION ENGINE',description:'Shape a living scene with particles, speed, glow, and pointer response. Your motion profile is saved locally.',scene:'SCENE',intensity:'INTENSITY',speed:'SPEED',particles:'PARTICLES',pointer:'RESPOND TO POINTER MOVEMENT',randomize:'RANDOMIZE SCENE',pause:'PAUSE MOTION',resume:'RESUME MOTION',reset:'RESET',collapse:'COLLAPSE',expand:'EXPAND',active:'ENGINE ACTIVE',paused:'MOTION PAUSED',sceneNames:[['aurora','AURORA'],['orbit','ORBIT'],['tide','TIDE'],['pulse','PULSE'],['nebula','NEBULA'],['spiral','SPIRAL'],['constellation','CONSTELLATION'],['ribbons','RIBBONS']]}
     };
     const language=()=>window.AEON_LANG==='en'?'en':'ru';
     const normalize=value=>{
@@ -74,10 +74,17 @@
                 p.angle+=.0015*speed;
                 p.x=centerX+Math.cos(p.angle+p.phase*.14)*p.radius;
                 p.y=centerY+Math.sin(p.angle+p.phase*.14)*p.radius*.62;
+            }else if(settings.scene==='spiral'){
+                p.angle+=.0019*speed;
+                const radius=p.radius*(.7+.28*(.5+.5*Math.sin(p.phase*.38)));
+                p.x=centerX+Math.cos(p.angle+p.phase*.12)*radius;
+                p.y=centerY+Math.sin(p.angle+p.phase*.12)*radius*.66;
             }else{
-                p.x+=p.vx*speed;
-                p.y+=p.vy*speed;
+                const drift=settings.scene==='constellation' ? .42 : 1;
+                p.x+=p.vx*speed*drift;
+                p.y+=p.vy*speed*drift;
                 if(settings.scene==='tide')p.y=p.baseY+Math.sin(p.x*.0022+p.phase)*18;
+                if(settings.scene==='ribbons')p.y=p.baseY+Math.sin(p.x*.0018+p.phase)*32+Math.cos(p.x*.0009+p.phase*.7)*13;
                 if(settings.scene==='pulse'){
                     const pulse=1+Math.sin(time*.00055*speed+p.phase)*.14;
                     p.x+=((p.x-centerX)*.00015)*(pulse-1);
@@ -95,7 +102,7 @@
                 if(distance>0&&distance<150){const force=(150-distance)/150*.12;p.x+=dx/distance*force*speed;p.y+=dy/distance*force*speed;}
             }
         });
-        const linkDistance=settings.scene==='orbit'?132:settings.scene==='nebula'?118:104;
+        const linkDistance=settings.scene==='orbit'?132:settings.scene==='nebula'?118:settings.scene==='constellation'?158:settings.scene==='spiral'?126:settings.scene==='ribbons'?112:104;
         for(let i=0;i<particles.length;i++){
             const a=particles[i];
             context.beginPath();

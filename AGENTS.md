@@ -35,11 +35,12 @@
 
 ## Documentation and validation
 
-- The ordered browser modules now extend through `28-ambient-engine.js`; keep `ru/index.html`, `en/index.html`, `sw.js`, quality checks, and browser smoke tests synchronized when adding modules.
+- The ordered browser modules now extend through `30-storyboard-studio.js`; keep `ru/index.html`, `en/index.html`, `sw.js`, quality checks, and browser smoke tests synchronized when adding modules.
 - New customization and prompt-library UI must be bilingual and persist only approved non-secret preferences locally. Cross-device profile transfer is explicit JSON export/import with checksum validation; do not add background cloud synchronization or transfer credentials.
 
 - Keep `README.md` and `README.ru.md` aligned in meaning and feature coverage.
 - Keep `SECURITY.md` and `SECURITY.ru.md` aligned in security claims and limitations.
+- Keep the Research Lab and Storyboard Studio modules bilingual, local-only, and included in the page bundles and service-worker cache.
 - Run `node scripts/quality-check.mjs` after modifying application or validation code.
 - Review GitHub Actions, Dependabot, CodeQL, and Lighthouse results before treating a change as complete.
 - Lighthouse measures performance and accessibility; it does not automatically optimize the application.
