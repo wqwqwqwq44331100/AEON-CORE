@@ -50,6 +50,7 @@
         en:{title:'IDEA AND QUESTION LIBRARY',description:'Choose a field, search for a subject, or use a ready-made research question. Recently selected topics are stored locally.',search:'Search topics, fields, or keywords',all:'All fields',recent:'Recent topics',empty:'No topics match your search.',selected:'Topic added to the Studio.',categories:[['all','All fields'],['technology','Technology'],['science','Science'],['education','Education'],['business','Business'],['finance','Economics'],['law','Law'],['society','Society'],['ecology','Ecology'],['art','Art'],['culture','Culture'],['history','History'],['psychology','Psychology'],['nature','Nature'],['engineering','Engineering'],['lifestyle','Everyday life'],['philosophy','Philosophy']]}
     };
     const english=()=>window.AEON_LANG==='en';
+    const localize=value=>window.AEON_LANG==='uk'&&typeof window.AEON_TRANSLATE==='function'?window.AEON_TRANSLATE(value,'uk'):value;
     const l=()=>copy[english()?'en':'ru'];
     const historyKey='aeon_core_prompt_history_v1';
     const history=()=>{
@@ -120,12 +121,12 @@
             const button=document.createElement('button');
             button.type='button';
             button.className='aeon-prompt-card';
-            button.dataset.promptTopic=english()?item[3]:item[4];
+            button.dataset.promptTopic=english()?item[3]:localize(item[4]);
             const categoryLabel=l().categories.find(entry=>entry[0]===item[0])?.[1]||item[0];
             const tag=document.createElement('span');
             tag.textContent=categoryLabel;
             const title=document.createElement('strong');
-            title.textContent=english()?item[3]:item[4];
+            title.textContent=english()?item[3]:localize(item[4]);
             button.append(tag,title);
             button.addEventListener('click',()=>choose(button.dataset.promptTopic,item[0],item[1]));
             results.append(button);
