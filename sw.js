@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aeon-core-shell-v39';
+const CACHE_NAME = 'aeon-core-shell-v40';
 const BASE_PATH = new URL('./', self.location.href).pathname;
 const APP_FILES = [
     BASE_PATH,
@@ -29,7 +29,7 @@ const APP_FILES = [
     BASE_PATH + 'assets/js/02-studio-engine.js',
     BASE_PATH + 'assets/js/03-copyright-data.js',
     BASE_PATH + 'assets/js/04-audio-engine.js',
-    BASE_PATH + 'assets/js/05-core-renderer.js?v=20261225-uk-studio-v2',
+    BASE_PATH + 'assets/js/05-core-renderer.js?v=20261225-uk-studio-v3',
     BASE_PATH + 'assets/js/06-navigation.js',
     BASE_PATH + 'assets/js/07-reading-tools.js',
     BASE_PATH + 'assets/js/08-launch-controller.js',
