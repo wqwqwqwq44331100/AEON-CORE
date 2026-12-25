@@ -406,7 +406,7 @@
             remove.type = 'button';
             remove.className = 'aeon-toolbox-note-delete';
             remove.textContent = '×';
-            remove.setAttribute('aria-label',(local('Удалить ','Delete ','Видалити ')) + (note.title || (local('заметку','note','нотатк'))));
+            remove.setAttribute('aria-label',(local('Удалить ','Delete ','Видалити ')) + (note.title || (local('заметку','note','нотатки'))));
             remove.addEventListener('click',() => deleteNote(note.id));
             row.append(open,remove);
             notesList.append(row);
@@ -438,7 +438,7 @@
             return;
         }
         const now = Date.now();
-        const title = noteTitle.value.trim() || (local('Заметка ','Note ','Нотатка ')) + new Date(now).toLocaleDateString(english() ? 'en-US' : 'ru-RU');
+        const title = noteTitle.value.trim() || (local('Заметка ','Note ','Нотатка ')) + new Date(now).toLocaleDateString(language()==='en'?'en-US':language()==='uk'?'uk-UA':'ru-RU');
         if (activeNote) {
             const existing = notes.find(item => item.id === activeNote);
             if (existing) Object.assign(existing, {title, text, updatedAt:now});
@@ -610,9 +610,12 @@
         notify((local('Замен выполнено: ','Replacements made: ','Виконано замін: ')) + matches);
     });
     $('#aeon-toolbox-frequency').addEventListener('click', () => {
-        const stop = new Set((english()
+        const stopWords=english()
             ? 'the and for are but not you all any can had her was one our out day get has him his how its may new now old see that this with use your from have were they will each make like time just into over such take than them then some more very what when where who why also only other about after before'
-            : 'это как что для при или если уже еще ещё такой такая такие быть было были будет можно нужно всех всем себя себя этот эта эти того также когда где почему который которая которые между после перед через может могут является являются есть нет она они оно его её их мы вы они очень только').split(' '));
+            : ukrainian()
+                ? 'і й та а але або чи не ні це цей ця ці того також щоб якщо коли як або для над під між після перед через може можуть є був була було були бути буде будуть вона вони воно його її їх ми ви що де вже ще лише тільки дуже більш менш який яка які себе усі всі від до з із у на при без про за якого яким'
+                : 'это как что для при или если уже еще ещё такой такая такие быть было были будет можно нужно всех всем себя этот эта эти того также когда где почему который которая которые между после перед через может могут является являются есть нет она они оно его её их мы вы они очень только';
+        const stop = new Set(stopWords.split(' '));
         const counts = new Map();
         const tokens = editor.value.toLocaleLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [];
         tokens.forEach(word => { if (!stop.has(word)) counts.set(word,(counts.get(word) || 0) + 1); });
