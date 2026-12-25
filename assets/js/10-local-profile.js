@@ -1,5 +1,7 @@
 
 (() => {
+    const language=()=>document.documentElement.lang==='en'?'en':document.documentElement.lang==='uk'?'uk':'ru';
+    const t=(ru,en,uk)=>language()==='en'?en:language()==='uk'?uk:ru;
     const CONSENT_KEY = 'aeonCoreCopyrightConsent_v1';
     const CONSENT_VERSION = 'aeon-core-rights-2026-12';
     const SETTINGS_KEY = 'aeonCorePreferences_v1';
@@ -66,9 +68,15 @@
         startButton.setAttribute('aria-disabled',String(!consentExists));
         if (consentExists) {
             gate?.classList.add('is-previously-accepted');
-            startButton.textContent = 'ПРОДОЛЖИТЬ В AEON CORE';
+            startButton.textContent = t('ПРОДОЛЖИТЬ В AEON CORE','CONTINUE TO AEON CORE','ПРОДОВЖИТИ В AEON CORE');
         }
     }
+    const refreshProfileLanguage=()=>{
+        if(allowedConsent()&&startButton)startButton.textContent=t('ПРОДОЛЖИТЬ В AEON CORE','CONTINUE TO AEON CORE','ПРОДОВЖИТИ В AEON CORE');
+        const available=!status.classList.contains('is-warning');
+        setStorageStatus(available);
+    };
+    window.addEventListener('aeon:languagechange',refreshProfileLanguage);
     const originalInit = window.initSystem;
     if (typeof originalInit === 'function') {
         window.initSystem = function () {
