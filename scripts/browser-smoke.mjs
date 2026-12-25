@@ -27,6 +27,12 @@ const server=http.createServer((request,response)=>{
         response.writeHead(200,{'Content-Type':mime[path.extname(target)]||'application/octet-stream','Cache-Control':'no-store'});
         response.end(data);
     }catch(error){
+        const notFound=path.join(root,'404.html');
+        if(fs.existsSync(notFound)){
+            response.writeHead(404,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+            response.end(fs.readFileSync(notFound));
+            return;
+        }
         response.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'}).end('Not found');
     }
 });
@@ -631,6 +637,15 @@ try{
     await ukrainianPage.setViewportSize({width:390,height:844});
     assert.equal(await ukrainianPage.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'Ukrainian interface should not overflow a narrow mobile viewport.');
     await ukrainianPage.close();
+
+    const recoveryPage=await browser.newPage();
+    const recoveryResponse=await recoveryPage.goto('http://127.0.0.1:4173/missing-route-ua-check',{waitUntil:'networkidle'});
+    assert.equal(recoveryResponse.status(),404);
+    assert.equal(await recoveryPage.evaluate(()=>document.documentElement.lang),'uk');
+    assert.ok((await recoveryPage.locator('h1').textContent()).includes('Сторінку не знайдено'));
+    assert.equal(await recoveryPage.locator('a.primary').getAttribute('href'),'https://wqwqwqwq44331100.github.io/AEON-CORE/uk/');
+    await recoveryPage.close();
+
     if(failures.length)throw new Error(failures.join('\n'));
     process.stdout.write('Browser smoke checks passed: editor and note persistence, research laboratory, storyboard generation, eight visual scenes, focus timer restore, generator persistence, IndexedDB restore points, validated backup import, SHA-256 verification, and three-language PWA configuration.\n');
 }finally{
