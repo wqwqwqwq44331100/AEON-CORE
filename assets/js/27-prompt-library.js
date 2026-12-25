@@ -107,7 +107,7 @@
         const results=get('aeon-prompt-library-results');
         results.replaceChildren();
         const items=data.filter(item=>{
-            const text=english()?item[3]:item[4];
+            const text=english()?item[3]:localize(item[4]);
             const search=(text+' '+item[0]+' '+item[1]+' '+item[2]).toLocaleLowerCase();
             return (category==='all'||item[0]===category)&&(!query||search.includes(query));
         }).slice(0,40);
