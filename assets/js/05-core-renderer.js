@@ -548,9 +548,9 @@
         if (mainCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(mainCanvas, visualData);
         if (previewCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(previewCanvas, visualData);
         output.value = result.text + `\n\n${english ? 'INTERNAL ATTRIBUTION' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\nID: ${q.id}\nSIG: ${q.sig}`;
+        const wordCount=(result.text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[]).length;
         window.dispatchEvent(new CustomEvent('aeon:studio-generated',{detail:{topic,language:english?'en':'ru',words:wordCount}}));
         const status = $('#studio-output-status');
-        const wordCount=(result.text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[]).length;
         if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${wordCount} WORDS • ${result.text.length} CHARACTERS` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${wordCount} СЛОВ • ${result.text.length} СИМВОЛОВ`;
         const save = $('.btn-save');
         if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? (english ? '★ IN VAULT' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : '☆ СОХРАНИТЬ');
