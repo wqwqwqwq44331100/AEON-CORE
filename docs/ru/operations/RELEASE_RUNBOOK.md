@@ -1,6 +1,6 @@
 # Регламент выпуска версии
 
-[Українська](RELEASE_RUNBOOK.uk.md) | [English](RELEASE_RUNBOOK.md) | **Русский**
+[Українська](../../uk/operations/RELEASE_RUNBOOK.md) | [English](../../en/operations/RELEASE_RUNBOOK.md) | **Русский**
 
 ## Модель выпуска
 

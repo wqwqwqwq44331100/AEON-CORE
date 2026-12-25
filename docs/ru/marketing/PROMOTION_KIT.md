@@ -1,6 +1,6 @@
 # Комплект материалов для продвижения AEON CORE
 
-[Українська](PROMOTION_KIT.uk.md) | [English](PROMOTION_KIT.md) | **Русский**
+[Українська](../../uk/marketing/PROMOTION_KIT.md) | [English](../../en/marketing/PROMOTION_KIT.md) | **Русский**
 
 ## Позиционирование
 

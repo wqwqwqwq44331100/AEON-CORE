@@ -1,6 +1,6 @@
 # Контрольный список распространения и запуска
 
-[Українська](DISTRIBUTION_CHECKLIST.uk.md) | [English](DISTRIBUTION_CHECKLIST.md) | **Русский**
+[Українська](../../uk/marketing/DISTRIBUTION_CHECKLIST.md) | [English](../../en/marketing/DISTRIBUTION_CHECKLIST.md) | **Русский**
 
 Это план подготовки. Он не означает, что заявки уже отправлены или что сторонние каталоги одобрили проект.
 

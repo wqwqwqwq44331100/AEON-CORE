@@ -1,6 +1,6 @@
 # Руководство по хостингу и развёртыванию
 
-[Українська](HOSTING_AND_DEPLOYMENT.uk.md) | [English](HOSTING_AND_DEPLOYMENT.md) | **Русский**
+[Українська](../../uk/operations/HOSTING_AND_DEPLOYMENT.md) | [English](../../en/operations/HOSTING_AND_DEPLOYMENT.md) | **Русский**
 
 ## Официальное размещение
 
