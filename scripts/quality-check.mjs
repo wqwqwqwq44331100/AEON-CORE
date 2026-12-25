@@ -228,7 +228,7 @@ for(const page of pages){
         }
     }
     for(const name of jsFiles){
-        const expectedSource=name==='05-core-renderer.js'?'../assets/js/05-core-renderer.js?v=20261225-uk-localization':'../assets/js/'+name;
+        const expectedSource=name==='05-core-renderer.js'?'../assets/js/05-core-renderer.js?v=20261225-uk-localization':name==='21-language.js'?'../assets/js/21-language.js?v=20261225-uk-localization':'../assets/js/'+name;
         if(!parsed.scripts.some(script=>script.attributes.src===expectedSource))errors.push(page+': missing script '+name+'.');
     }
     const ids=parsed.tags.map(tag=>tag.attributes.id).filter(value=>typeof value==='string'&&!value.includes(String.fromCharCode(36)));
