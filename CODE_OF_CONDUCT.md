@@ -1,6 +1,6 @@
 # Code of Conduct
 
-[Русский](CODE_OF_CONDUCT.ru.md) | **English**
+[Українська](CODE_OF_CONDUCT.uk.md) | [Русский](CODE_OF_CONDUCT.ru.md) | **English**
 
 The AEON CORE project aims to maintain a respectful, safe, and constructive space for users and contributors.
 
