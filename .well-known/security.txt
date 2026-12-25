@@ -1,0 +1,5 @@
+Contact: mailto:exmoril.one@gmail.com
+Canonical: https://wqwqwqwq44331100.github.io/AEON-CORE/.well-known/security.txt
+Policy: https://wqwqwqwq44331100.github.io/AEON-CORE/SECURITY.md
+Preferred-Languages: uk, ru, en
+Expires: 2027-12-25T23:59:59Z
