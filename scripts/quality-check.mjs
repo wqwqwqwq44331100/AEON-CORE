@@ -393,7 +393,7 @@ for(const page of pages)if(!read(page).includes('25-generation-context.js'))erro
 if(!read('assets/js/05-core-renderer.js').includes('window.AEON_BUILD_CONTEXT'))errors.push('Core generator is not connected to the extended context module.');
 if(!read('assets/js/01-core-engine.js').includes('if (!currentBlock) draw();'))errors.push('Core generator does not initialize a missing current block synchronously.');
 if(!read('assets/js/05-core-renderer.js').includes('window.AEON_GENERATE_STUDIO = renderWithFormat'))errors.push('Studio generator entry point is missing.');
-if(!read('assets/js/02-studio-engine.js').includes("window.AEON_TRANSLATE(value,'uk')"))errors.push('Primary Studio output must support Ukrainian generated content.');
+if(!read('assets/js/02-studio-engine.js').includes("if (window.AEON_LANG === 'uk') {")||!read('assets/js/02-studio-engine.js').includes("ВНУТРІШНЯ АТРИБУЦІЯ")||!read('assets/js/02-studio-engine.js').includes("ГОТОВО • ${studioWordCount} СЛІВ"))errors.push('Primary Studio output must generate native Ukrainian text, attribution, and status labels.');
 if(!researchLab.includes("window.AEON_TRANSLATE(output.value,'uk')")||!storyboardStudio.includes("window.AEON_TRANSLATE(output.value,'uk')"))errors.push('Research and storyboard exports must be translated for Ukrainian users.');
 if(!read('assets/js/19-toolbox.js').includes("window.AEON_TRANSLATE(value,'uk')")||!read('assets/js/27-prompt-library.js').includes("window.AEON_TRANSLATE(value,'uk')"))errors.push('Personal tools and prompt library must support Ukrainian output.');
 if(!read('assets/js/02-studio-engine.js').includes('window.AEON_BUILD_CONTEXT(topic, key, studio.variation)'))errors.push('Studio generator is not connected to the extended context module.');
