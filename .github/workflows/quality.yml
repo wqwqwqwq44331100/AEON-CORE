@@ -37,6 +37,7 @@ on:
       - "index.html"
       - "ru/**"
       - "en/**"
+      - "uk/**"
       - "assets/**"
       - "scripts/**"
       - "sw.js"
