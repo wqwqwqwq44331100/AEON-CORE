@@ -262,7 +262,7 @@
             <button class="btn" onclick="exportEncryptedVault()">Export encrypted vault</button>
             <button class="btn" onclick="exportJSON()">Export JSON</button>
             <button class="btn" onclick="exportMarkdown()">Export essay (MD)</button>
-            <label class="btn"><input type="file" style="display:none" onchange="importJSON(event)" accept=".json,.aeon">Import</label>
+            <label class="btn"><input type="file" id="archive-import-file" aria-label="Import backup file" style="display:none" onchange="importJSON(event)" accept=".json,.aeon">Import</label>
             <button class="btn btn-danger" onclick="clearArchive()" id="clear-arc-btn">Delete all</button>
         </div>
     </div>

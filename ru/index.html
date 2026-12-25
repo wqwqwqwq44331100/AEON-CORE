@@ -262,7 +262,7 @@
             <button class="btn" onclick="exportEncryptedVault()">Экспорт Шифр-Сейфа</button>
             <button class="btn" onclick="exportJSON()">Экспорт JSON</button>
             <button class="btn" onclick="exportMarkdown()">Экспорт Трактата (MD)</button>
-            <label class="btn"><input type="file" style="display:none" onchange="importJSON(event)" accept=".json,.aeon">Импорт</label>
+            <label class="btn"><input type="file" id="archive-import-file" aria-label="Импорт файла резервной копии" style="display:none" onchange="importJSON(event)" accept=".json,.aeon">Импорт</label>
             <button class="btn btn-danger" onclick="clearArchive()" id="clear-arc-btn">Стереть всё</button>
         </div>
     </div>
