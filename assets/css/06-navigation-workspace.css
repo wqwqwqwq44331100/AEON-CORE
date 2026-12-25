@@ -468,4 +468,19 @@ button, .btn, .site-nav-links a, .site-nav-cta, .legal-links a {
 }
 .header-bar, .site-nav-inner, .workspace-intro, .main-wrapper, .studio-sec, .archive-sec, .security-sec, .app-footer {
     box-sizing: border-box;
-}
+}
+
+.workspace-eyebrow {
+    color: var(--tx);
+}
+.workspace-intro h2 {
+    color: var(--tx);
+}
+.workspace-intro p {
+    color: var(--tx);
+    opacity: .84;
+}
+.workspace-meta {
+    color: var(--tx);
+    opacity: .82;
+}
