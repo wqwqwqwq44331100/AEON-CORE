@@ -208,6 +208,7 @@
             l.note
         );
         output.value=sections.join('\n');
+        if(window.AEON_LANG==='uk'&&typeof window.AEON_TRANSLATE==='function')output.value=window.AEON_TRANSLATE(output.value,'uk');
         status.textContent=l.generated;
         variation++;
         save();
