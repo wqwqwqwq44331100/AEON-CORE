@@ -2195,6 +2195,7 @@ const ensureZenReader=()=>{
     const body=document.createElement('div');
     body.className='aeon-zen-reader-body';
     const article=document.createElement('article');
+    article.id='aeon-zen-reader-content';
     article.className='aeon-zen-reader-content';
     article.tabIndex=0;
     article.setAttribute('role','document');
