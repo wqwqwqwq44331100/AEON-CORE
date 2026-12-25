@@ -32,8 +32,9 @@ for(const [file,locale] of pages){
         const tag=match[1].toLowerCase(),attrs=attributes(match[2]);
         if(tag==='input'&&String(attrs.type||'').toLowerCase()==='hidden')continue;
         if(attrs.hidden!==undefined||attrs['aria-hidden']==='true')continue;
-        if(!attrs.id){errors.push(file+': '+tag+' control has no stable id or label target.');continue;}
-        if(!hasLabel(html,String(attrs.id))&&!attrs['aria-label']&&!attrs['aria-labelledby']&&!attrs.title)errors.push(file+': '+tag+'#'+attrs.id+' has no associated label or accessible name.');
+        const nestedLabel=html.lastIndexOf('<label',match.index)>html.lastIndexOf('</label',match.index)&&html.indexOf('</label',match.index)>=0;
+        const associated=attrs.id?hasLabel(html,String(attrs.id)):nestedLabel;
+        if(!associated&&!attrs['aria-label']&&!attrs['aria-labelledby']&&!attrs.title)errors.push(file+': '+tag+(attrs.id?'#'+attrs.id:' control')+' has no associated label or accessible name.');
     }
     for(const match of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button\s*>/gi)){
         const attrs=attributes(match[1]),text=plainText(match[2]);
