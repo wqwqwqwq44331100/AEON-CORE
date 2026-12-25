@@ -4,7 +4,7 @@
     const panels=dialog?.querySelector('.aeon-toolbox-content');
     if(!dialog||!tabs||!panels||dialog.querySelector('[data-tool-tab="research"]'))return;
     const storageKey='aeon_core_research_lab_v1';
-    const language=()=>window.AEON_LANG==='en'?'en':'ru';
+    const language=()=>window.AEON_LANG==='en'?'en':window.AEON_LANG==='uk'?'uk':'ru';
     const copy={
         ru:{
             tab:'ИССЛЕДОВАНИЯ',
@@ -65,6 +65,36 @@
             empty:'Generate research material first.',
             cleared:'Fields cleared.',
             note:'This generator creates a structure and working hypotheses. It does not search for sources, collect data, or verify conclusions.'
+        },
+        uk:{
+            tab:'ДОСЛІДЖЕННЯ',
+            kicker:'AEON / ДОСЛІДНИЦЬКА ЛАБОРАТОРІЯ',
+            title:'ДОСЛІДНИЦЬКА ЛАБОРАТОРІЯ',
+            intro:'Створюйте плани досліджень, методологічні матриці та карти огляду літератури. Генерація відбувається локально й не видає шаблон за завершене дослідження.',
+            topic:'ТЕМА ДОСЛІДЖЕННЯ',
+            topicPlaceholder:'Наприклад: вплив цифрового середовища на навчальну мотивацію',
+            goal:'МЕТА ДОСЛІДЖЕННЯ',
+            goalPlaceholder:'Що саме потрібно з’ясувати або порівняти?',
+            method:'МЕТОДОЛОГІЧНИЙ ПІДХІД',
+            methods:[['qualitative','Якісний'],['quantitative','Кількісний'],['mixed','Змішаний'],['design','Проєктний та експериментальний']],
+            scope:'МАСШТАБ ДОСЛІДЖЕННЯ',
+            scopes:[['focused','Вузька предметна область'],['comparative','Порівняльне дослідження'],['longitudinal','Зміни в часі'],['exploratory','Розвідувальний аналіз']],
+            generate:'СТВОРИТИ ПЛАН ДОСЛІДЖЕННЯ',
+            matrix:'ПОБУДУВАТИ МАТРИЦЮ МЕТОДІВ',
+            review:'СТВОРИТИ КАРТУ ОГЛЯДУ ЛІТЕРАТУРИ',
+            random:'ВИПАДКОВА ТЕМА',
+            copy:'КОПІЮВАТИ',
+            download:'ЗАВАНТАЖИТИ TXT',
+            clear:'ОЧИСТИТИ',
+            output:'РЕЗУЛЬТАТ ДОСЛІДНИЦЬКОЇ ЛАБОРАТОРІЇ',
+            outputPlaceholder:'Оберіть тип генерації та створіть дослідницький матеріал.',
+            ready:'Лабораторія готова до роботи.',
+            generated:'Дослідницький матеріал створено локально.',
+            copied:'Матеріал скопійовано.',
+            copyFailed:'Не вдалося скопіювати матеріал.',
+            empty:'Спочатку створіть дослідницький матеріал.',
+            cleared:'Поля очищено.',
+            note:'Генератор створює структуру та робочі гіпотези. Він не шукає джерела, не збирає дані й не перевіряє висновки.'
         }
     };
     const button=document.createElement('button');
@@ -92,33 +122,39 @@
     const words={
         qualitative:{
             ru:'Интервью, наблюдения, анализ документов и тематическое кодирование помогают раскрыть мотивы и контекст. Определите критерии отбора участников и процедуру сопоставления интерпретаций.',
-            en:'Interviews, observations, document analysis, and thematic coding can reveal motives and context. Define participant selection criteria and a procedure for comparing interpretations.'
+            en:'Interviews, observations, document analysis, and thematic coding can reveal motives and context. Define participant selection criteria and a procedure for comparing interpretations.',
+            uk:'Інтерв’ю, спостереження, аналіз документів і тематичне кодування допомагають розкрити мотиви та контекст. Визначте критерії добору учасників і процедуру зіставлення інтерпретацій.'
         },
         quantitative:{
             ru:'Операционализируйте переменные, определите измерительную шкалу, объём выборки и статистический метод. Заранее укажите критерии исключения и обработку пропущенных значений.',
-            en:'Operationalize variables, define measurement scales, sample size, and statistical methods. State exclusion criteria and missing-data handling in advance.'
+            en:'Operationalize variables, define measurement scales, sample size, and statistical methods. State exclusion criteria and missing-data handling in advance.',
+            uk:'Операціоналізуйте змінні, визначте шкалу вимірювання, обсяг вибірки та статистичний метод. Заздалегідь зазначте критерії виключення й спосіб обробки пропущених значень.'
         },
         mixed:{
             ru:'Объедините количественный этап для выявления закономерностей с качественным этапом для объяснения механизмов. Укажите порядок этапов и способ объединения результатов.',
-            en:'Combine a quantitative phase to identify patterns with a qualitative phase to explain mechanisms. State the phase order and how the findings will be integrated.'
+            en:'Combine a quantitative phase to identify patterns with a qualitative phase to explain mechanisms. State the phase order and how the findings will be integrated.',
+            uk:'Поєднайте кількісний етап для виявлення закономірностей із якісним етапом для пояснення механізмів. Укажіть послідовність етапів і спосіб об’єднання результатів.'
         },
         design:{
             ru:'Опишите прототип или вмешательство, исходную точку, контрольные условия, критерии приёмки и цикл итераций. Отделите техническую проверку от оценки воздействия на участников.',
-            en:'Describe the prototype or intervention, baseline, control conditions, acceptance criteria, and iteration cycle. Separate technical validation from assessment of participant impact.'
+            en:'Describe the prototype or intervention, baseline, control conditions, acceptance criteria, and iteration cycle. Separate technical validation from assessment of participant impact.',
+            uk:'Опишіть прототип або втручання, початковий стан, контрольні умови, критерії приймання та цикл ітерацій. Відокремте технічну перевірку від оцінювання впливу на учасників.'
         }
     };
     const titles={
         ru:['Постановка задачи','Теоретическая рамка','Метод и процедура','Материалы и данные','План анализа','Качество и воспроизводимость','Этика и защита участников','Ограничения и риски','Ожидаемые результаты','Этапы и контрольные точки'],
-        en:['Problem statement','Theoretical framework','Method and procedure','Materials and data','Analysis plan','Quality and reproducibility','Ethics and participant protection','Limitations and risks','Expected outputs','Stages and checkpoints']
+        en:['Problem statement','Theoretical framework','Method and procedure','Materials and data','Analysis plan','Quality and reproducibility','Ethics and participant protection','Limitations and risks','Expected outputs','Stages and checkpoints'],
+        uk:['Постановка проблеми','Теоретичні засади','Метод і процедура','Матеріали та дані','План аналізу','Якість і відтворюваність','Етика та захист учасників','Обмеження й ризики','Очікувані результати','Етапи та контрольні точки']
     };
     const randomTopics={
         ru:['Влияние интерфейсов на концентрацию внимания','Доступность цифровых образовательных материалов','Устойчивость городских общественных пространств','Принятие решений в условиях информационной перегрузки','Визуальная грамотность в интерактивной среде'],
-        en:['How interfaces influence attention','Accessibility of digital learning materials','Resilience of urban public spaces','Decision-making under information overload','Visual literacy in interactive environments']
+        en:['How interfaces influence attention','Accessibility of digital learning materials','Resilience of urban public spaces','Decision-making under information overload','Visual literacy in interactive environments'],
+        uk:['Вплив інтерфейсів на концентрацію уваги','Доступність цифрових навчальних матеріалів','Стійкість міських громадських просторів','Ухвалення рішень за умов інформаційного перевантаження','Візуальна грамотність в інтерактивному середовищі']
     };
     const current=()=>copy[language()];
     const save=()=>{
         try{localStorage.setItem(storageKey,JSON.stringify({topic:topic.value.slice(0,240),goal:goal.value.slice(0,1200),method:method.value,scope:scope.value,output:output.value.slice(0,180000)}));}
-        catch(error){status.textContent=language()==='en'?'Draft could not be saved in this browser.':'Не удалось сохранить черновик в этом браузере.';}
+        catch(error){status.textContent=language()==='en'?'Draft could not be saved in this browser.':language()==='uk'?'Не вдалося зберегти чернетку в цьому браузері.':'Не удалось сохранить черновик в этом браузере.';}
     };
     const setOptions=(select,items,selected)=>{
         const currentValue=selected||select.value;
@@ -155,11 +191,12 @@
     const clean=value=>value.trim().replace(/\s+/g,' ').slice(0,1200);
     const build=(mode)=>{
         const lang=language(),l=current(),subject=clean(topic.value)|| (lang==='en'?'A study of a selected topic':'Исследование выбранной темы');
-        const objective=clean(goal.value)||(lang==='en'?'Identify the main mechanisms, conditions, and measurable outcomes related to the topic.':'Выявить основные механизмы, условия и измеримые результаты, связанные с темой.');
+        const objective=clean(goal.value)||(lang==='en'?'Identify the main mechanisms, conditions, and measurable outcomes related to the topic.':lang==='uk'?'Визначити основні механізми, умови та вимірювані результати, пов’язані з темою.':'Выявить основные механизмы, условия и измеримые результаты, связанные с темой.');
         const approach=words[method.value][lang];
         const scopeText={
             ru:{focused:'Ограничьте работу одним явлением, контекстом и чётко заданной группой или единицей анализа.',comparative:'Сопоставьте не менее двух случаев по одинаковым критериям и объясните, почему сравнение корректно.',longitudinal:'Зафиксируйте временные точки, стабильные показатели и возможные внешние изменения.',exploratory:'Сначала уточните карту понятий и неопределённости; не делайте широких выводов по ограниченным наблюдениям.'},
-            en:{focused:'Limit the work to one phenomenon, context, and clearly defined group or unit of analysis.',comparative:'Compare at least two cases using shared criteria and explain why the comparison is valid.',longitudinal:'Define time points, stable indicators, and possible external changes.',exploratory:'First map concepts and uncertainty; do not draw broad conclusions from limited observations.'}
+            en:{focused:'Limit the work to one phenomenon, context, and clearly defined group or unit of analysis.',comparative:'Compare at least two cases using shared criteria and explain why the comparison is valid.',longitudinal:'Define time points, stable indicators, and possible external changes.',exploratory:'First map concepts and uncertainty; do not draw broad conclusions from limited observations.'},
+            uk:{focused:'Обмежте роботу одним явищем, контекстом і чітко визначеною групою або одиницею аналізу.',comparative:'Порівняйте щонайменше два випадки за однаковими критеріями та поясніть коректність порівняння.',longitudinal:'Визначте часові точки, сталі показники та можливі зовнішні зміни.',exploratory:'Спочатку окресліть поняття й невизначеність; не робіть широких висновків з обмежених спостережень.'}
         }[lang][scope.value];
         const section=(title,body)=>title+'\n'+body;
         let documentTitle='',sections=[];
@@ -245,7 +282,7 @@
     get('aeon-research-random').addEventListener('click',()=>{
         const list=randomTopics[language()];
         topic.value=list[Math.floor(Math.random()*list.length)];
-        goal.value=language()==='en'?'Compare the main mechanisms and identify the conditions that change the outcome.':'Сопоставить основные механизмы и определить условия, меняющие результат.';
+        goal.value=language()==='en'?'Compare the main mechanisms and identify the conditions that change the outcome.':language()==='uk'?'Порівняти основні механізми та визначити умови, що змінюють результат.':'Сопоставить основные механизмы и определить условия, меняющие результат.';
         save();
     });
     get('aeon-research-copy').addEventListener('click',copyText);
