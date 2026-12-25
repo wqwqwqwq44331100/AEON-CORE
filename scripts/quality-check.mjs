@@ -403,6 +403,22 @@ for(const file of ['.github/workflows/static.yml','.github/workflows/quality.yml
 if(!read('.github/workflows/static.yml').includes('upload-pages-artifact@v5.0.1'))errors.push('Pages artifact upload action is missing.');
 if(!read('.github/workflows/static.yml').includes('deploy-pages@v5.0.1'))errors.push('Pages deployment action is missing.');
 
+
+const writingRenderer=read('assets/js/05-core-renderer.js');
+const studioEngine=read('assets/js/02-studio-engine.js');
+const zenCore=read('assets/js/01-core-engine.js');
+for(const marker of ['toneModules','architectureModules','generationMemoryKey','makeDistinctMaterial','length===\'deep\'','length===\'treatise\'','STYLE LENS','СМЫСЛОВОЙ РАКУРС','18. Limits and research agenda','18. Ограничения и план исследования'])if(!writingRenderer.includes(marker))errors.push('Expanded writing engine is missing: '+marker+'.');
+if(!studioEngine.includes('advanceStudioVariation')||!studioEngine.includes('aeon_core_studio_variation_counter_v1'))errors.push('Studio must use a persistent unique variation seed.');
+if(!zenCore.includes('aeon-zen-reader')||!zenCore.includes('aeon:studio-generated')||!zenCore.includes('restoreFocus')&&!zenCore.includes('zenReturnFocus'))errors.push('Zen reader, Studio refresh, or keyboard focus restoration is missing.');
+if(!css.includes('.aeon-zen-reader-content')||!css.includes('.zen-mode .aeon-zen-reader'))errors.push('Zen reading workspace styles are missing.');
+if(!serviceWorker.includes('aeon-core-shell-v30'))errors.push('Service worker cache version was not updated for the Zen reader and writing controls.');
+for(const page of pages){
+    const source=read(page);
+    for(const marker of ['id="studio-architecture"','id="studio-variation-level"','id="studio-variation-level-value"','id="zen-toggle"','value="deep"','value="treatise"'])if(!source.includes(marker))errors.push(page+': missing '+marker+'.');
+}
+if(!read('README.md').includes('complete-treatise')||!read('README.ru.md').includes('полный объём'))errors.push('Bilingual documentation is missing the advanced writing modes.');
+if(!read('README.md').includes('Zen focus mode now includes a dedicated reader')||!read('README.ru.md').includes('отдельную читалку'))errors.push('Bilingual documentation is missing the complete Zen reader features.');
+
 if(errors.length){
     for(const error of errors)console.error('FAIL '+error);
     process.exitCode=1;

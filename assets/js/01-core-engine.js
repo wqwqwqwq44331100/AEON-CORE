@@ -2070,12 +2070,221 @@ window.downloadPoster = () => {
     showToast('Подписанный постер PNG сохранён');
 };
 
-window.toggleZen = () => {
-    zen = !zen;
+const zenReaderStorageKey='aeon_core_zen_reader_preferences_v1';
+const zenReaderPreferences=(()=>{
+    try{
+        const value=JSON.parse(localStorage.getItem(zenReaderStorageKey)||'{}');
+        return {
+            fontSize:Number.isFinite(value.fontSize)?Math.min(30,Math.max(16,value.fontSize)):21,
+            lineHeight:Number.isFinite(value.lineHeight)?Math.min(2.15,Math.max(1.45,value.lineHeight)):1.78,
+            width:Number.isFinite(value.width)?Math.min(1040,Math.max(620,value.width)):820
+        };
+    }catch(error){return {fontSize:21,lineHeight:1.78,width:820};}
+})();
+let zenReaderPanel=null;
+let zenReaderContent=null;
+let zenReaderStatus=null;
+const zenReaderText=()=>{
+    const studioText=document.getElementById('studio-output')?.value?.trim();
+    if(studioText)return studioText;
+    if(!currentBlock)return window.AEON_LANG==='en'?'Create a text block or a Studio material to read it here.':'Создайте смысловой блок или материал Студии, чтобы читать его здесь.';
+    const q=currentBlock;
+    return [q.text,q.explanation,q.dialectic,q.phenomenology,q.corollary,q.axiom,q.manifest,typeof philosophyContextPlainText==='function'?philosophyContextPlainText(q):''].filter(Boolean).join('\n\n');
+};
+const saveZenReaderPreferences=()=>{
+    try{localStorage.setItem(zenReaderStorageKey,JSON.stringify(zenReaderPreferences));}catch(error){}
+};
+const applyZenReaderPreferences=()=>{
+    if(!zenReaderPanel)return;
+    zenReaderPanel.style.setProperty('--zen-reader-font',zenReaderPreferences.fontSize+'px');
+    zenReaderPanel.style.setProperty('--zen-reader-line',String(zenReaderPreferences.lineHeight));
+    zenReaderPanel.style.setProperty('--zen-reader-width',zenReaderPreferences.width+'px');
+    const sizeLabel=zenReaderPanel.querySelector('[data-zen-reader-size]');
+    const lineLabel=zenReaderPanel.querySelector('[data-zen-reader-line]');
+    if(sizeLabel)sizeLabel.textContent=zenReaderPreferences.fontSize+' px';
+    if(lineLabel)lineLabel.textContent=zenReaderPreferences.lineHeight.toFixed(2);
+};
+const updateZenReaderLanguage=()=>{
+    if(!zenReaderPanel)return;
+    const english=window.AEON_LANG==='en';
+    const labels=english?{
+        title:'ZEN READING SPACE',subtitle:'A quiet page for focused reading',
+        smaller:'Smaller type',larger:'Larger type',line:'Line spacing',width:'Reading width',
+        copy:'Copy text',download:'Download TXT',exit:'Return to workspace',
+        status:'Local reading view • Your text stays in this browser'
+    }:{
+        title:'ПРОСТРАНСТВО ДЗЕН-ЧТЕНИЯ',subtitle:'Спокойная страница для сосредоточенного чтения',
+        smaller:'Уменьшить шрифт',larger:'Увеличить шрифт',line:'Межстрочный интервал',width:'Ширина чтения',
+        copy:'Копировать текст',download:'Скачать TXT',exit:'Вернуться в рабочее пространство',
+        status:'Локальный режим чтения • Текст остаётся в этом браузере'
+    };
+    zenReaderPanel.querySelector('#aeon-zen-reader-title').textContent=labels.title;
+    zenReaderPanel.querySelector('#aeon-zen-reader-subtitle').textContent=labels.subtitle;
+    for(const [action,label] of Object.entries({smaller:labels.smaller,larger:labels.larger,line:labels.line,width:labels.width})){
+        const button=zenReaderPanel.querySelector('[data-zen-reader-action="'+action+'"]');
+        if(button)button.setAttribute('aria-label',label);
+    }
+    for(const [action,label] of Object.entries({copy:labels.copy,download:labels.download,exit:labels.exit})){
+        const button=zenReaderPanel.querySelector('[data-zen-reader-action="'+action+'"]');
+        if(button)button.textContent=label;
+    }
+    if(zenReaderStatus&&!zenReaderStatus.dataset.message)zenReaderStatus.textContent=labels.status;
+};
+const refreshZenReader=()=>{
+    if(!zenReaderPanel)return;
+    zenReaderContent.textContent=zenReaderText();
+    applyZenReaderPreferences();
+    updateZenReaderLanguage();
+};
+const setZenReaderStatus=message=>{
+    if(!zenReaderStatus)return;
+    zenReaderStatus.dataset.message='true';
+    zenReaderStatus.textContent=message;
+    clearTimeout(setZenReaderStatus.timer);
+    setZenReaderStatus.timer=setTimeout(()=>{
+        if(!zenReaderStatus)return;
+        delete zenReaderStatus.dataset.message;
+        updateZenReaderLanguage();
+    },2800);
+};
+const ensureZenReader=()=>{
+    if(zenReaderPanel)return zenReaderPanel;
+    const english=window.AEON_LANG==='en';
+    const panel=document.createElement('section');
+    panel.id='aeon-zen-reader';
+    panel.className='aeon-zen-reader';
+    panel.setAttribute('role','region');
+    panel.setAttribute('aria-labelledby','aeon-zen-reader-title');
+    panel.setAttribute('aria-hidden','true');
+    const toolbar=document.createElement('div');
+    toolbar.className='aeon-zen-reader-toolbar';
+    const heading=document.createElement('div');
+    heading.className='aeon-zen-reader-heading';
+    const title=document.createElement('strong');
+    title.id='aeon-zen-reader-title';
+    const subtitle=document.createElement('span');
+    subtitle.id='aeon-zen-reader-subtitle';
+    heading.append(title,subtitle);
+    const controls=document.createElement('div');
+    controls.className='aeon-zen-reader-controls';
+    const makeButton=(action,label,aria)=>{
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='aeon-zen-reader-button';
+        button.dataset.zenReaderAction=action;
+        button.textContent=label;
+        button.setAttribute('aria-label',aria||label);
+        controls.append(button);
+        return button;
+    };
+    makeButton('smaller','A−',english?'Smaller type':'Уменьшить шрифт');
+    makeButton('larger','A+',english?'Larger type':'Увеличить шрифт');
+    makeButton('line','↕',english?'Change line spacing':'Изменить межстрочный интервал');
+    makeButton('width','↔',english?'Change reading width':'Изменить ширину чтения');
+    makeButton('copy',english?'Copy text':'Копировать текст');
+    makeButton('download',english?'Download TXT':'Скачать TXT');
+    makeButton('exit',english?'Return to workspace':'Вернуться в рабочее пространство');
+    toolbar.append(heading,controls);
+    const metrics=document.createElement('div');
+    metrics.className='aeon-zen-reader-metrics';
+    const fontValue=document.createElement('span');
+    fontValue.dataset.zenReaderSize='true';
+    const lineValue=document.createElement('span');
+    lineValue.dataset.zenReaderLine='true';
+    metrics.append(fontValue,lineValue);
+    const body=document.createElement('div');
+    body.className='aeon-zen-reader-body';
+    const article=document.createElement('article');
+    article.className='aeon-zen-reader-content';
+    article.tabIndex=0;
+    article.setAttribute('role','document');
+    zenReaderContent=article;
+    const status=document.createElement('div');
+    status.className='aeon-zen-reader-status';
+    status.setAttribute('role','status');
+    status.setAttribute('aria-live','polite');
+    zenReaderStatus=status;
+    body.append(article,status);
+    panel.append(toolbar,metrics,body);
+    panel.addEventListener('click',async event=>{
+        const button=event.target.closest('[data-zen-reader-action]');
+        if(!button)return;
+        const action=button.dataset.zenReaderAction;
+        if(action==='smaller')zenReaderPreferences.fontSize=Math.max(16,zenReaderPreferences.fontSize-1);
+        if(action==='larger')zenReaderPreferences.fontSize=Math.min(30,zenReaderPreferences.fontSize+1);
+        if(action==='line')zenReaderPreferences.lineHeight=zenReaderPreferences.lineHeight>=2.1?1.45:Math.round((zenReaderPreferences.lineHeight+.15)*100)/100;
+        if(action==='width')zenReaderPreferences.width=zenReaderPreferences.width>=1000?620:zenReaderPreferences.width+140;
+        if(['smaller','larger','line','width'].includes(action)){
+            saveZenReaderPreferences();
+            applyZenReaderPreferences();
+            return;
+        }
+        if(action==='copy'){
+            const value=zenReaderContent.textContent||'';
+            const ok=await copyText(value,window.AEON_LANG==='en'?'Reading text copied':'Текст для чтения скопирован');
+            setZenReaderStatus(ok?(window.AEON_LANG==='en'?'Text copied to clipboard':'Текст скопирован в буфер'):(window.AEON_LANG==='en'?'Copy is unavailable':'Копирование недоступно'));
+            return;
+        }
+        if(action==='download'){
+            const value=zenReaderContent.textContent||'';
+            if(!value.trim())return;
+            const blob=new Blob([value],{type:'text/plain;charset=utf-8'});
+            const url=URL.createObjectURL(blob);
+            const link=document.createElement('a');
+            link.href=url;
+            link.download='AEON_CORE_ZEN_READING.txt';
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(()=>URL.revokeObjectURL(url),1000);
+            setZenReaderStatus(window.AEON_LANG==='en'?'Reading text exported':'Текст для чтения сохранён');
+            return;
+        }
+        if(action==='exit')window.toggleZen(false);
+    });
+    document.body.append(panel);
+    zenReaderPanel=panel;
+    applyZenReaderPreferences();
+    updateZenReaderLanguage();
+    refreshZenReader();
+    return panel;
+};
+window.addEventListener('aeon:studio-generated',refreshZenReader);
+window.addEventListener('aeon:core-rendered',refreshZenReader);
+window.addEventListener('aeon:languagechange',updateZenReaderLanguage);
+
+window.toggleZen = force => {
+    const next = typeof force === 'boolean' ? force : !zen;
+    if (next === zen) return;
+    if (next) zenReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (next) ensureZenReader();
+    zen = next;
     document.body.classList.toggle('zen-mode', zen);
+    document.documentElement.classList.toggle('aeon-zen-active', zen);
     const exit = document.getElementById('zen-exit');
-    if (exit) exit.setAttribute('aria-hidden', String(!zen));
-    showToast(zen ? 'Дзен-режим активирован • Z или Esc для выхода' : 'Полный интерфейс восстановлен');
+    const toggleButtons = document.querySelectorAll('[data-zen-toggle]');
+    if (exit) {
+        exit.setAttribute('aria-hidden', String(!zen));
+        exit.tabIndex = zen ? 0 : -1;
+    }
+    if (zenReaderPanel) zenReaderPanel.setAttribute('aria-hidden', String(!zen));
+    if (zen) refreshZenReader();
+    toggleButtons.forEach(button => {
+        button.setAttribute('aria-pressed', String(zen));
+        button.setAttribute('aria-label', window.AEON_LANG === 'en' ? (zen ? 'Exit Zen focus mode' : 'Enter Zen focus mode') : (zen ? 'Выйти из режима фокусировки' : 'Включить режим фокусировки'));
+    });
+    requestAnimationFrame(() => {
+        if (zen && exit) exit.focus({preventScroll:true});
+        if (!zen) {
+            const target = zenReturnFocus && zenReturnFocus.isConnected ? zenReturnFocus : document.querySelector('[data-zen-toggle]');
+            if (target && typeof target.focus === 'function') target.focus({preventScroll:true});
+            zenReturnFocus = null;
+        }
+    });
+    window.dispatchEvent(new CustomEvent('aeon:zenchange',{detail:{active:zen}}));
+    showToast(zen
+        ? (window.AEON_LANG === 'en' ? 'Zen focus mode enabled • Press Z or Escape to return' : 'Режим Дзен включён • Нажмите Z или Esc для возврата')
+        : (window.AEON_LANG === 'en' ? 'Full workspace restored' : 'Полный интерфейс восстановлен'));
 };
 
 window.toggleSave = async (id) => {

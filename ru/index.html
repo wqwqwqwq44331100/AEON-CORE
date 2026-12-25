@@ -117,7 +117,7 @@
             <label for="music-volume">ГРОМКОСТЬ <output id="music-volume-value" for="music-volume">58%</output></label>
             <input id="music-volume" type="range" min="0" max="100" step="1" value="58" aria-label="Громкость генеративной музыки">
         </div>
-        <button class="btn" onclick="toggleZen()" title="Дзен-режим (Z)">Дзен</button>
+        <button class="btn" id="zen-toggle" data-zen-toggle aria-pressed="false" onclick="toggleZen()" title="Дзен-режим (Z)">Дзен</button>
         <button class="btn" onclick="openModal('vault')" title="Сейф и многоуровневое шифрование">Сейф</button>
         <button class="btn" onclick="document.getElementById('archive').scrollIntoView({behavior: 'smooth'})">Архив: <span id="arc-counter">0</span></button>
     </div>
@@ -185,11 +185,25 @@
                 </div>
                 <div>
                     <label class="studio-label" for="studio-length">ОБЪЁМ ТЕКСТА</label>
-                    <select id="studio-length" class="studio-input">
-                        <option value="short">Краткий</option>
+                    <select id="studio-length" class="studio-input"><option value="short">Краткий</option>
                         <option value="medium" selected>Развёрнутый</option>
                         <option value="long">Большой трактат</option>
+                        <option value="deep">Глубокий анализ</option>
+                        <option value="treatise">Полный трактат</option></select>
+                </div>
+                <div>
+                    <label class="studio-label" for="studio-architecture">АРХИТЕКТУРА ТЕКСТА</label>
+                    <select id="studio-architecture" class="studio-input">
+                        <option value="balanced">Сбалансированный анализ</option>
+                        <option value="research">Исследовательская структура</option>
+                        <option value="dialectical">Диалектическая дискуссия</option>
+                        <option value="reflective">Рефлексивное эссе</option>
+                        <option value="practical">Практическая дорожная карта</option>
                     </select>
+                </div>
+                <div>
+                    <label class="studio-label" for="studio-variation-level">ВАРИАТИВНОСТЬ: <span id="studio-variation-level-value">3</span>/5</label>
+                    <input id="studio-variation-level" class="studio-range" type="range" min="1" max="5" value="3">
                 </div>
                 <div>
                     <label class="studio-label" for="studio-art-style">СТИЛЬ ИЗОБРАЖЕНИЯ</label>

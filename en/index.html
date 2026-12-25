@@ -119,7 +119,7 @@
             <label for="music-volume">VOLUME <output id="music-volume-value" for="music-volume">58%</output></label>
             <input id="music-volume" type="range" min="0" max="100" step="1" value="58" aria-label="Generative music volume">
         </div>
-        <button class="btn" onclick="toggleZen()" title="Zen mode (Z)">Zen</button>
+        <button class="btn" id="zen-toggle" data-zen-toggle aria-pressed="false" onclick="toggleZen()" title="Zen mode (Z)">Zen</button>
         <button class="btn" onclick="openModal('vault')" title="Vault and layered encryption">Vault</button>
         <button class="btn" onclick="document.getElementById('archive').scrollIntoView({behavior: 'smooth'})">Archive: <span id="arc-counter">0</span></button>
     </div>
@@ -187,11 +187,25 @@
                 </div>
                 <div>
                     <label class="studio-label" for="studio-length">TEXT LENGTH</label>
-                    <select id="studio-length" class="studio-input">
-                        <option value="short">Short</option>
+                    <select id="studio-length" class="studio-input"><option value="short">Short</option>
                         <option value="medium" selected>Expanded</option>
                         <option value="long">Long-form essay</option>
+                        <option value="deep">Deep analysis</option>
+                        <option value="treatise">Complete treatise</option></select>
+                </div>
+                <div>
+                    <label class="studio-label" for="studio-architecture">TEXT ARCHITECTURE</label>
+                    <select id="studio-architecture" class="studio-input">
+                        <option value="balanced">Balanced analysis</option>
+                        <option value="research">Research structure</option>
+                        <option value="dialectical">Dialectical debate</option>
+                        <option value="reflective">Reflective essay</option>
+                        <option value="practical">Practical roadmap</option>
                     </select>
+                </div>
+                <div>
+                    <label class="studio-label" for="studio-variation-level">VARIATION: <span id="studio-variation-level-value">3</span>/5</label>
+                    <input id="studio-variation-level" class="studio-range" type="range" min="1" max="5" value="3">
                 </div>
                 <div>
                     <label class="studio-label" for="studio-art-style">IMAGE STYLE</label>

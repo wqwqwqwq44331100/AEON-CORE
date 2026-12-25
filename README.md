@@ -31,7 +31,7 @@ Core blocks are generated locally. Their wording and visual output are based on 
 
 ### 2. Creative Studio
 
-The Creative Studio produces longer topic-based materials. Its settings include topic, subject area, audience, purpose, writing tone, length, visual style, detail level, and optional source notes.
+The Creative Studio produces longer topic-based materials. Its settings include topic, subject area, audience, purpose, five writing tones, five text architectures, five variation levels, short, expanded, long-form, deep-analysis, and complete-treatise lengths, visual style, detail level, and optional source notes.
 
 An extended context panel adds academic, social, technology, ethics, culture, environment, and other perspectives; audience selection; output format; reasoning structure; analysis depth; examples; counterarguments; reflection questions; practical steps; and a verification checklist. These preferences are stored in the local browser profile and included in JSON backups for manual transfer to another device.
 
@@ -53,6 +53,10 @@ Supported material formats include:
 - Presentation outline
 
 The Studio can generate a visual preview, save a result to the Core archive, copy the material, download it as a text file, and open a dedicated reading view.
+
+The writing engine builds tone-specific reasoning sections for contemplative, dialectical, existential, analytical, and poetic writing, with balanced, research, debate, reflection, and practical document architectures. Deep analysis and complete-treatise modes add scenario comparison, inference quality, conceptual mapping, stakeholder perspectives, limits, and a further-research agenda. A local history of recent output fingerprints helps avoid exact repeats and adds a new perspective when a recent result is encountered again. These are procedural browser-local generators, not a remote language model; outputs still require review and independent fact-checking.
+
+Zen focus mode now includes a dedicated reader with adjustable text size, line spacing, reading width, clipboard copy, TXT export, keyboard-focus restoration, and Z/Escape shortcuts.
 
 The built-in source-note field provides context to the local generator. It does not fetch, authenticate, or independently verify the supplied sources.
 

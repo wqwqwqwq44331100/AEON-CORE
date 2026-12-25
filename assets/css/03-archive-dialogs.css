@@ -185,4 +185,30 @@
 @keyframes fadeOut { to { opacity: 0; transform: translateY(-18px); } }
 @keyframes pulseAuto { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.35); } 70% { box-shadow: 0 0 0 10px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
 @keyframes progressAnim { from { width: 0%; } to { width: 100%; } }
-
+
+.zen-mode .main-wrapper{width:min(100%,1080px);margin-inline:auto;grid-template-columns:minmax(0,1fr);gap:0;min-height:82dvh;padding:clamp(44px,8vh,100px) clamp(18px,7vw,96px);align-items:center}
+.zen-mode .quote-content{max-width:820px;margin:0 auto;font-size:clamp(1.35rem,2.8vw,2.35rem);line-height:1.72;letter-spacing:.01em;text-wrap:pretty}
+.zen-mode .quote-author{max-width:760px;margin:28px auto 0;padding:12px 0 0;border-bottom:0;border-top:2px solid var(--ac);font-size:clamp(.75rem,1.2vw,.95rem);letter-spacing:.12em}
+.zen-mode .header-bar{min-height:58px;padding:10px 0;justify-content:center}
+.zen-mode .zen-exit{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.zen-exit:focus-visible,.zen-mode button:focus-visible{outline:3px solid var(--ac);outline-offset:4px;box-shadow:0 0 0 6px rgba(53,223,240,.12)}
+.zen-mode ::selection{background:var(--ac);color:#05070b}
+.aeon-zen-reader{position:fixed;inset:0;z-index:19000;display:none;overflow:auto;background:radial-gradient(ellipse at 50% 0,rgba(34,79,98,.24),transparent 55%),#06090f;color:#e9f1f7;padding:calc(16px + var(--safe-t)) max(16px,var(--safe-r)) calc(24px + var(--safe-b)) max(16px,var(--safe-l))}
+.zen-mode .aeon-zen-reader{display:block}
+.aeon-zen-reader-toolbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:16px clamp(12px,3vw,30px);border:1px solid rgba(142,193,207,.16);border-radius:14px;background:rgba(6,11,18,.92);backdrop-filter:blur(18px)}
+.aeon-zen-reader-heading{display:grid;gap:5px;min-width:220px}
+.aeon-zen-reader-heading strong{font:800 11px/1.4 var(--f-mono,monospace);letter-spacing:1.5px;color:var(--ac)}
+.aeon-zen-reader-heading span{font:450 11px/1.5 var(--f-main,system-ui);color:rgba(225,237,244,.58)}
+.aeon-zen-reader-controls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px}
+.aeon-zen-reader-button{min-height:38px;padding:8px 11px;border:1px solid rgba(146,196,207,.22);border-radius:8px;background:rgba(255,255,255,.045);color:#eaf4f8;font:750 9px/1.35 var(--f-mono,monospace);cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.aeon-zen-reader-button:hover{border-color:var(--ac);color:var(--ac);background:rgba(53,223,240,.08)}
+.aeon-zen-reader-button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.aeon-zen-reader-metrics{display:flex;justify-content:center;gap:18px;margin:14px auto;color:rgba(209,225,234,.48);font:750 9px/1.5 var(--f-mono,monospace);letter-spacing:.5px}
+.aeon-zen-reader-body{max-width:var(--zen-reader-width,820px);margin:clamp(34px,7vh,80px) auto 50px}
+.aeon-zen-reader-content{font:450 var(--zen-reader-font,21px)/var(--zen-reader-line,1.78) Georgia,'Times New Roman',serif;letter-spacing:.005em;white-space:pre-wrap;overflow-wrap:anywhere;color:rgba(238,245,249,.92);outline:none}
+.aeon-zen-reader-content:focus-visible{outline:1px solid rgba(53,223,240,.35);outline-offset:8px}
+.aeon-zen-reader-status{min-height:24px;margin-top:28px;color:rgba(53,223,240,.68);font:700 9px/1.5 var(--f-mono,monospace);letter-spacing:.55px;text-align:center}
+.zen-mode .zen-exit{z-index:20001;top:calc(10px + var(--safe-t));right:calc(10px + var(--safe-r))}
+@media(max-width:760px){.aeon-zen-reader-toolbar{align-items:flex-start;flex-direction:column}.aeon-zen-reader-controls{justify-content:flex-start;width:100%}.aeon-zen-reader-button{flex:1 1 calc(50% - 8px)}.aeon-zen-reader-body{margin:32px auto}.aeon-zen-reader-content{font-size:var(--zen-reader-font,19px)}}
+@media(max-width:680px){.zen-mode .main-wrapper{min-height:78dvh;padding:72px 18px 46px}.zen-mode .quote-content{font-size:clamp(1.25rem,6vw,1.75rem);line-height:1.68}.zen-mode .quote-author{margin-top:22px}}
+@media(prefers-reduced-motion:reduce){.zen-mode .main-wrapper,.zen-mode .quote-content,.aeon-zen-reader-button{scroll-behavior:auto;transition:none}}

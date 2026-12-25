@@ -8,6 +8,16 @@
         failedUnlocks: 0,
         blockedUntil: 0
     };
+    const studioVariationKey='aeon_core_studio_variation_counter_v1';
+    try {
+        const savedVariation=Number(localStorage.getItem(studioVariationKey)||0);
+        if(Number.isFinite(savedVariation))studio.variation=Math.max(0,Math.floor(savedVariation));
+    } catch(error) {}
+    const advanceStudioVariation=()=>{
+        studio.variation=Math.max(studio.variation+1,Date.now());
+        try{localStorage.setItem(studioVariationKey,String(studio.variation));}catch(error){}
+        return studio.variation;
+    };
 
     const topics = [
         'свобода в цифровом мире',
@@ -567,6 +577,7 @@
         }
         const result = composeText(topic, tone, length, q.id);
         Object.assign(q, result);
+        q.studioMaterial = result.text;
         q.subjectWord = topic;
         const english = window.AEON_LANG === 'en';
         q.domain = (english ? {meditative:'CONTEMPLATIVE PHILOSOPHY',dialectical:'DIALECTICS OF OPPOSITES',existential:'EXISTENTIAL ANALYSIS',analytical:'SYSTEMS ANALYSIS',poetic:'POETIC ONTOLOGY'} : {meditative:'ФИЛОСОФИЯ СОЗЕРЦАНИЯ',dialectical:'ДИАЛЕКТИКА ПРОТИВОПОЛОЖНОСТЕЙ',existential:'ЭКЗИСТЕНЦИАЛЬНЫЙ АНАЛИЗ',analytical:'СИСТЕМНЫЙ АНАЛИЗ',poetic:'ПОЭТИЧЕСКАЯ ОНТОЛОГИЯ'})[tone];
@@ -574,7 +585,14 @@
         q.philosophyContext = getPhilosophyContext(q.domain, topic, `${q.id}|${studio.variation}`);
         q.archetype = (english ? {orbital:'Orbital structure',fractal:'Fractal structure',architecture:'Cyber architecture',organic:'Organic form',neural:'Neural network'} : {orbital:'Орбитальная структура',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[document.getElementById('studio-art-style')?.value || 'orbital'];
         q.sig = computeSig(`${q.id}|${q.text}|${q.author}`);
-        studio.current = { topic, tone, length, artStyle: document.getElementById('studio-art-style')?.value || 'orbital' };
+        studio.current = {
+            topic,
+            tone,
+            length,
+            artStyle: document.getElementById('studio-art-style')?.value || 'orbital',
+            architecture: document.getElementById('studio-architecture')?.value || 'balanced',
+            variationLevel: Number(document.getElementById('studio-variation-level')?.value || 3)
+        };
         studio.active = true;
         const title = document.querySelector('.quote-content');
         const author = document.querySelector('.quote-author');
@@ -609,7 +627,9 @@
         const output = document.getElementById('studio-output');
         if (output) output.value = `«${q.text}»\n\n${q.explanation}\n\n${q.dialectic}\n\n${q.phenomenology}\n\n${q.corollary}\n\n${q.axiom}\n${q.manifest}\n\n${philosophyContextPlainText(q)}\n\n— ${q.author}\nID: ${q.id}\nSIG: ${q.sig}`;
         const status = document.getElementById('studio-output-status');
-        if (status) status.textContent = english ? `READY • ${q.text.length} CHARACTERS` : `ГОТОВО • ${q.text.length} СИМВОЛОВ`;
+        const studioWordCount=(q.studioMaterial||'').trim().split(/\s+/).filter(Boolean).length;
+        if (status) status.textContent = english ? `READY • ${studioWordCount} WORDS • ${q.text.length} CHARACTERS` : `ГОТОВО • ${studioWordCount} СЛОВ • ${q.text.length} СИМВОЛОВ`;
+        window.dispatchEvent(new CustomEvent('aeon:studio-generated',{detail:{topic,language:english?'en':'ru',words:studioWordCount}}));
         const save = document.querySelector('.btn-save');
         if (save) save.textContent = db.some(x => x.id === q.id) ? (english ? '★ IN VAULT' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : '☆ СОХРАНИТЬ');
         updateSecurityDashboard();
@@ -618,13 +638,19 @@
     const applyCurrentStudio = () => {
         if (studio.active && studio.current) {
             const input = document.getElementById('studio-topic');
-            if (input) input.value = studio.current.topic;
             const tone = document.getElementById('studio-tone');
             const length = document.getElementById('studio-length');
             const art = document.getElementById('studio-art-style');
+            const architecture = document.getElementById('studio-architecture');
+            const variationLevel = document.getElementById('studio-variation-level');
+            if (input) input.value = studio.current.topic;
             if (tone) tone.value = studio.current.tone;
             if (length) length.value = studio.current.length;
             if (art) art.value = studio.current.artStyle;
+            if (architecture) architecture.value = studio.current.architecture || 'balanced';
+            if (variationLevel) variationLevel.value = String(studio.current.variationLevel || 3);
+            const variationLabel = document.getElementById('studio-variation-level-value');
+            if (variationLabel && variationLevel) variationLabel.textContent = variationLevel.value;
             renderStudioResult();
         } else if (currentBlock) {
             drawAdvancedArt(document.getElementById('studio-preview-canvas'), currentBlock, true);
@@ -779,7 +805,7 @@
             input?.focus();
             return;
         }
-        studio.variation = 0;
+        advanceStudioVariation();
         window.generateNew();
         setTimeout(() => {
             if (currentBlock) renderStudioResult();
@@ -790,7 +816,7 @@
     document.getElementById('studio-random-topic')?.addEventListener('click', randomTopic);
     document.getElementById('studio-variation')?.addEventListener('click', () => {
         if (!currentBlock) return;
-        studio.variation++;
+        advanceStudioVariation();
         if (!studio.active) {
             const topic = safeTopic(document.getElementById('studio-topic')?.value) || currentBlock.subjectWord || 'смысл и реальность';
             document.getElementById('studio-topic').value = topic;
@@ -799,7 +825,9 @@
                 topic,
                 tone: document.getElementById('studio-tone').value,
                 length: document.getElementById('studio-length').value,
-                artStyle: document.getElementById('studio-art-style').value
+                artStyle: document.getElementById('studio-art-style').value,
+                architecture: document.getElementById('studio-architecture')?.value || 'balanced',
+                variationLevel: Number(document.getElementById('studio-variation-level')?.value || 3)
             };
         }
         renderStudioResult();
@@ -828,6 +856,12 @@
     document.getElementById('studio-art-style')?.addEventListener('change', () => {
         if (studio.active) renderStudioResult();
         else if (currentBlock) drawAdvancedArt(document.getElementById('studio-preview-canvas'), currentBlock, true);
+    });
+    document.getElementById('studio-architecture')?.addEventListener('change', () => {
+        if (studio.active) renderStudioResult();
+    });
+    document.getElementById('studio-variation-level')?.addEventListener('change', () => {
+        if (studio.active) renderStudioResult();
     });
     document.getElementById('studio-copy')?.addEventListener('click', () => {
         const value = document.getElementById('studio-output')?.value || '';

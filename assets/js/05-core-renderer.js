@@ -160,6 +160,82 @@
     let variation = 0;
     let lastResult = null;
     const choose = list => list[Math.floor(Math.random() * list.length)];
+
+    const toneModules = {
+        en: {
+            meditative:[['Attention before interpretation',['Before assigning meaning to “{topic}”, separate the event, the story told about it, and the response that follows. A pause makes those layers visible.','Notice where attention rests and which details it leaves outside the frame. Understanding changes when observation precedes judgement.']],['The inner landscape',['The experience of “{topic}” is shaped by memory, expectation, bodily state, and language. None of these elements should be mistaken for the whole phenomenon.','Personal experience can reveal what an external description misses, but it also has boundaries. It becomes more useful when described carefully and compared with other perspectives.']],['Working with uncertainty',['Uncertainty can mark the edge of current knowledge and show where a question deserves patient attention.','A calm approach does not accept every explanation. It leaves a claim provisional until its assumptions and consequences have been examined.']],['A grounded return',['Reflection becomes meaningful when it changes the quality of the next action. A small, reversible step can test an idea without pretending that every consequence is already known.','The practical measure of contemplation is whether it supports clearer attention, responsible choices, and a fair view of the people affected.']]],
+            dialectical:[['The first position',['State the strongest version of the first position and the conditions under which it appears reasonable.','A thesis should be specific enough to test; a vague claim can absorb every objection while explaining very little.']],['The counter-position',['A serious counter-position reveals costs, excluded interests, or facts the first account leaves unexplained. It should be understood rather than caricatured.','A strong objection exposes an assumption that had previously remained invisible.']],['Conditions of synthesis',['A synthesis must explain which parts of both positions remain valid, which conditions changed, and what new criterion can guide a decision.','When a contradiction cannot yet be resolved, map the unresolved tension and the evidence needed to clarify it.']]],
+            existential:[['The situated person',['People encounter “{topic}” with limited time, unequal resources, histories, relationships, and responsibilities. A useful analysis keeps those conditions in view.','A choice is not made in an empty space. It is shaped by what is possible, what is at stake, and which consequences can be accepted.']],['Freedom and constraint',['Freedom does not mean that every outcome is available. It concerns the capacity to recognise constraints and act within the space that remains.','Responsibility should not blame people for conditions they cannot control. It asks which decisions are genuinely theirs and who else bears the consequences.']],['Meaning through action',['Meaning becomes concrete through repeated actions, commitments, and the way a person responds when an initial choice proves incomplete.','Changing course after new evidence is not necessarily a failure of commitment; it can be an expression of responsibility.']]],
+            analytical:[['Operational definition',['Define “{topic}” in terms that can be observed, compared, or consistently interpreted. Separate the central concept from related concepts that require different measures.','State the unit of analysis, time scale, and boundary of the question. These choices determine which information can support the conclusion.']],['Causal structure',['Separate inputs, mechanisms, intermediate outcomes, and final effects. Correlation can suggest where to investigate, but it does not identify a causal pathway by itself.','List plausible confounders and alternative explanations. A model is stronger when it states what observation would count against it.']],['Evidence and uncertainty',['Assess source, date, method, sample, measurement quality, and limitations. Match evidence to the exact question being asked.','Distinguish measured results, estimates, interpretations, and assumptions. Confidence should match the quality and coverage of available information.']]],
+            poetic:[['Image and concept',['The image of “{topic}” can be approached as a pattern that becomes visible when separate fragments are placed together. The metaphor offers a way to look, not a substitute for explanation.','A symbol gains depth when its parts remain connected to recognisable experience. It should open a question rather than conceal a missing argument.']],['Contrast and movement',['Meaning can appear through contrast: visible and hidden, continuity and change, distance and closeness. Each side needs a clear place in the composition.','Imagery may carry attention, but the reader should still be able to identify the claim being made.']],['Metaphor and its limits',['A metaphor can make an abstract relation easier to perceive. It cannot establish a historical event, scientific mechanism, or numerical result without independent evidence.']]]
+        },
+        ru: {
+            meditative:[['Внимание до оценки',['Прежде чем придавать теме «{topic}» значение, различите само событие, рассказ о нём и последующую реакцию. Пауза помогает увидеть эти уровни отдельно.','Заметьте, на чём сосредоточено внимание и какие детали остаются за пределами картины. Понимание меняется, когда наблюдение предшествует оценке.']],['Внутренний ландшафт',['Переживание темы «{topic}» связано с памятью, ожиданиями, состоянием тела и языком. Ни один из этих элементов не следует принимать за явление целиком.','Личный опыт позволяет заметить то, что теряется во внешнем описании, но и у него есть границы. Он полезнее, когда описан точно и сопоставлен с другими перспективами.']],['Работа с неопределённостью',['Неопределённость обозначает границу нынешнего знания и показывает, где вопрос требует терпеливого внимания.','Спокойный подход не означает согласия с любым объяснением. Он позволяет оставить утверждение предварительным, пока не рассмотрены его допущения и последствия.']],['Возвращение к действию',['Размышление приобретает смысл, когда меняет качество следующего поступка. Небольшой обратимый шаг позволяет проверить идею, не притворяясь, будто последствия уже известны.','Практическая мера созерцания — помогает ли оно внимательнее смотреть, ответственнее выбирать и справедливее учитывать затронутых людей.']]],
+            dialectical:[['Исходная позиция',['Сформулируйте сильнейшую версию первой позиции и условия, при которых она выглядит разумной.','Тезис должен быть достаточно конкретным для проверки: расплывчатое утверждение способно поглотить любое возражение и почти ничего не объяснить.']],['Контрпозиция',['Контрпозиция показывает цену решения, исключённые интересы или факты, которые первая версия не объясняет. Её следует понять, а не превращать в карикатуру.','Сильное возражение обнаруживает допущение, которое прежде оставалось незаметным.']],['Условия синтеза',['Синтез должен объяснить, какие части обеих позиций сохраняют силу, какие условия изменились и какой новый критерий поможет принять решение.','Если противоречие пока неразрешимо, зафиксируйте его структуру и свидетельства, которые помогут прояснить вопрос.']]],
+            existential:[['Человек в обстоятельствах',['С темой «{topic}» сталкиваются люди с ограниченным временем, разными ресурсами, историей, отношениями и ответственностью. Анализ не должен терять эти условия из виду.','Выбор не совершается в пустоте. На него влияют доступные возможности, цена решения и последствия, которые человек готов принять.']],['Свобода и ограничения',['Свобода не означает, что доступен любой исход. Она проявляется в способности распознать ограничения и действовать в оставшемся пространстве.','Ответственность не должна обвинять человека за условия, которые он не контролирует. Она помогает определить, какие решения зависят от него и кто несёт последствия.']],['Смысл через поступок',['Смысл становится конкретным через действия, обязательства и реакцию человека, когда первоначальный выбор оказывается неполным.','Изменить направление после появления новых сведений не всегда значит отказаться от принципов; иногда это проявление ответственности.']]],
+            analytical:[['Операциональное определение',['Определите тему «{topic}» через признаки, которые можно наблюдать, сравнивать или одинаково интерпретировать. Отделите центральное понятие от близких терминов.','Укажите единицу анализа, временной масштаб и границу вопроса. Они определяют, какие данные смогут поддержать вывод.']],['Причинная структура',['Разделите исходные факторы, механизмы, промежуточные результаты и итоговые эффекты. Корреляция может подсказать направление поиска, но не доказывает причинный путь.','Перечислите возможные смешивающие факторы и альтернативные объяснения. Сильная модель указывает, какое наблюдение станет аргументом против неё.']],['Свидетельства и неопределённость',['Оцените источник, дату, метод, выборку, качество измерений и ограничения каждого важного утверждения. Свидетельство должно соответствовать конкретному вопросу.','Различайте измеренный результат, оценку, интерпретацию и допущение. Уровень уверенности должен соответствовать качеству информации.']]],
+            poetic:[['Образ за понятием',['Образ темы «{topic}» можно рассматривать как узор, который проявляется, когда отдельные фрагменты оказываются рядом. Метафора предлагает способ взглянуть, но не заменяет объяснение.','Символ становится глубже, когда связан с узнаваемым опытом. Он должен открывать вопрос, а не скрывать отсутствие аргумента.']],['Контраст и движение',['Смысл проявляется через контраст: видимое и скрытое, продолжение и изменение, дистанция и близость. Каждой стороне нужно ясное место в композиции.','Образность может направлять внимание, но читатель должен понимать, какое утверждение предлагается.']],['Метафора и границы',['Метафора помогает увидеть абстрактную связь. Но она не подтверждает историческое событие, научный механизм или количественный результат без свидетельств.']]]
+        }
+    };
+    const architectureModules = {
+        en:{
+            balanced:[['Alternative explanation','Test whether the same observation could be explained by a different cause, context, or sequence.'],['System boundary','State which people, processes, periods, and external conditions are included and which remain outside the analysis.'],['Practical synthesis','Connect the central idea to one proportionate next step and define how its result could be reviewed.']],
+            research:[['Research question and hypothesis','Turn the topic into a question that can be investigated. State a provisional hypothesis and identify what result would count against it.'],['Method and evidence','Match the method to the question. Define the sample or unit of analysis, measures, data source, and limits of inference.'],['Reproducibility and gaps','Record the steps and assumptions so another reader can understand how the conclusion was reached.']],
+            dialectical:[['Strongest thesis','Present the strongest reasonable version of the first position before evaluating its weaknesses.'],['Serious objection','Identify the strongest counterargument and the evidence or values that make it persuasive.'],['Conditional synthesis','Explain which position is stronger under which conditions and what remains unresolved.']],
+            reflective:[['Observation without judgement','Describe what is observed before assigning motives, meaning, or moral evaluation.'],['Personal assumptions','Name expectations that shape the interpretation and consider how another experience could produce a different reading.'],['Responsible next step','Choose a small action consistent with the stated values and open to correction.']],
+            practical:[['Starting conditions','Record resources, constraints, participants, and the result that would make the task worthwhile.'],['Sequence of action','Divide the work into steps with an observable result and a checkpoint for each stage.'],['Risk and review','Define a stop condition, fallback option, and way to review unintended effects before expanding the action.']]
+        },
+        ru:{
+            balanced:[['Альтернативное объяснение','Проверьте, может ли то же наблюдение объясняться другой причиной, контекстом или последовательностью событий.'],['Границы системы','Укажите, какие люди, процессы, периоды и внешние условия включены в анализ, а какие остаются за его пределами.'],['Практический синтез','Свяжите основную идею с соразмерным следующим шагом и определите, как оценить его результат.']],
+            research:[['Исследовательский вопрос и гипотеза','Преобразуйте тему в проверяемый вопрос. Сформулируйте предварительную гипотезу и обозначьте результат, который мог бы ей противоречить.'],['Метод и свидетельства','Соотнесите метод с вопросом. Определите выборку или единицу анализа, измерения, источник данных и границы выводов.'],['Воспроизводимость и пробелы','Зафиксируйте этапы и допущения, чтобы другой читатель мог понять, как получен вывод.']],
+            dialectical:[['Сильнейший тезис','Представьте наиболее убедительную версию первой позиции, а затем оценивайте её слабые места.'],['Серьёзное возражение','Определите сильнейший контраргумент и свидетельства или ценности, благодаря которым он убедителен.'],['Условный синтез','Объясните, какая позиция сильнее при каких условиях и какие вопросы остаются открытыми.']],
+            reflective:[['Наблюдение без оценки','Опишите то, что действительно наблюдается, прежде чем приписывать мотивы, смысл или моральную оценку.'],['Личные допущения','Назовите ожидания, влияющие на интерпретацию, и подумайте, как иной опыт мог бы привести к другому прочтению.'],['Ответственный следующий шаг','Выберите небольшое действие, согласованное с обозначенными ценностями и допускающее исправление.']],
+            practical:[['Исходные условия','Зафиксируйте ресурсы, ограничения, участников и результат, ради которого стоит выполнять задачу.'],['Последовательность действий','Разделите работу на шаги с наблюдаемым результатом и контрольной точкой каждого этапа.'],['Риски и пересмотр','Определите условие остановки, запасной вариант и способ оценить побочные эффекты до расширения действия.']]
+        }
+    };
+    const variationPerspectives = {
+        en:['Look at the issue from the position of a person who bears the cost but has little influence over the decision.','Reverse the sequence of events and ask whether the same conclusion would still follow.','Change the time scale: an immediate gain may produce a different long-term result.','Separate what is technically possible from what is socially acceptable and ethically defensible.','Ask which part of the argument depends on an unstated definition rather than evidence.','Compare a favourable case with a difficult but realistic case before generalising.','Identify the smallest observation that could change the current interpretation.','Consider whether the proposed solution transfers the cost to another group or period.'],
+        ru:['Рассмотрите ситуацию с позиции человека, который несёт издержки, но почти не влияет на решение.','Измените последовательность событий и проверьте, сохранится ли тот же вывод.','Измените временной масштаб: немедленная выгода может дать иной долгосрочный результат.','Разделите техническую возможность, общественную приемлемость и этическую обоснованность.','Проверьте, какая часть аргумента зависит от неоговорённого определения, а не от свидетельств.','Сопоставьте благоприятный случай со сложным, но реалистичным сценарием.','Определите минимальное наблюдение, способное изменить нынешнюю интерпретацию.','Проверьте, не переносит ли решение издержки на другую группу или период.']
+    };
+    const generationMemoryKey='aeon_core_studio_recent_materials_v2';
+    const hashMaterial=value=>{let hash=2166136261;for(let i=0;i<value.length;i++)hash=Math.imul(hash^value.charCodeAt(i),16777619);return(hash>>>0).toString(36);};
+    const makeDistinctMaterial=(value,topic,language)=>{
+        let output=value,history=[];
+        try{const stored=JSON.parse(localStorage.getItem(generationMemoryKey)||'[]');if(Array.isArray(stored))history=stored.filter(item=>typeof item==='string').slice(0,100);}catch(error){}
+        let fingerprint=hashMaterial(output);
+        if(history.includes(fingerprint)){
+            const label=language==='en'?'ADDITIONAL PERSPECTIVE':'ДОПОЛНИТЕЛЬНАЯ ПЕРСПЕКТИВА';
+            const pool=variationPerspectives[language];
+            for(let i=0;i<pool.length;i++){
+                const candidate=output+'\\n\\n'+label+'\\n'+pool[(i+Math.floor(Math.random()*pool.length))%pool.length].replaceAll('{topic}',topic);
+                const candidateHash=hashMaterial(candidate);
+                if(!history.includes(candidateHash)){output=candidate;fingerprint=candidateHash;break;}
+            }
+        }
+        history=[fingerprint,...history.filter(item=>item!==fingerprint)].slice(0,100);
+        try{localStorage.setItem(generationMemoryKey,JSON.stringify(history));}catch(error){}
+        return output;
+    };
+    const architectureSelect=$('#studio-architecture');
+    const variationLevelSelect=$('#studio-variation-level');
+    const preferenceKey='aeon_core_studio_writing_preferences_v1';
+    try{
+        const stored=JSON.parse(localStorage.getItem(preferenceKey)||'null');
+        if(stored&&typeof stored==='object'){
+            if(architectureSelect&&[...architectureSelect.options].some(item=>item.value===stored.architecture))architectureSelect.value=stored.architecture;
+            if(variationLevelSelect&&[...variationLevelSelect.options].some(item=>item.value===String(stored.variation)))variationLevelSelect.value=String(stored.variation);
+        }
+    }catch(error){}
+    const saveWritingPreferences=()=>{
+        try{localStorage.setItem(preferenceKey,JSON.stringify({architecture:architectureSelect?.value||'balanced',variation:Number(variationLevelSelect?.value||3)}));}catch(error){}
+    };
+    architectureSelect?.addEventListener('change',saveWritingPreferences);
+    variationLevelSelect?.addEventListener('change',saveWritingPreferences);
+    variationLevelSelect?.addEventListener('input',()=>{
+        const indicator=$('#studio-variation-level-value');
+        if(indicator)indicator.textContent=variationLevelSelect.value;
+    });
+
     const categoryFor = (topic, requested) => {
         if (requested && requested !== 'auto') return requested;
         for (const [key, pattern] of topicPatterns) if (pattern.test(topic)) return key;
@@ -214,10 +290,32 @@
             ];
             const selected = length === 'short' ? [0,1,3,4,6,7] : [0,1,2,3,4,5,6,7,8];
             let sections = selected.map(index => paragraphs[index][0] + '\n' + paragraphs[index][1]);
-            if (length === 'long') {
+            if (['long','deep','treatise'].includes(length)) {
                 sections.splice(3, 0, 'Additional analysis\nSeparate stable observations from conclusions that depend on location, time, method, or individual circumstances. A term may have different meanings across disciplines, so establish the context before comparing approaches.');
-                sections.splice(6, 0, 'Comparing approaches\nDescription, causal explanation, and evaluation are different tasks. A strong analysis keeps them distinct, makes assumptions visible, tests alternative explanations, and states a conclusion only after examining the evidence.');
-                sections.push('10. Summary\nThe topic “' + topic + '” should be assessed in its specific context, with attention to available evidence and the limits of the chosen method. The conclusion should be proportionate to the quality of the information.');
+                sections.splice(6, 0, 'Comparing approaches\nDescription, causal explanation, and evaluation are different tasks. Keep them distinct, make assumptions visible, test alternatives, and state a conclusion only after examining the evidence.');
+                sections.push('10. Summary\nThe topic “' + topic + '” should be assessed in its context, with attention to available evidence and the limits of the chosen method.');
+            }
+            const lang='en';
+            const toneBank=toneModules[lang][tone]||toneModules[lang].analytical;
+            const architecture=architectureSelect?.value||'balanced';
+            const structureBank=architectureModules[lang][architecture]||architectureModules[lang].balanced;
+            const variation=Math.max(1,Math.min(5,Number(variationLevelSelect?.value||3)));
+            const toneCount=length==='short'?1:length==='medium'?2:length==='long'?3:length==='deep'?4:5;
+            const toneSelected=toneBank.slice().sort(()=>Math.random()-.5).slice(0,Math.min(toneBank.length,Math.max(1,toneCount+(variation>=4?1:variation<=2?-1:0))));
+            toneSelected.forEach((item,index)=>sections.push('STYLE LENS '+(index+1)+' • '+item[0]+'\n'+choose(item[1]).replaceAll('{topic}',topic)));
+            const structureCount=length==='short'?0:length==='medium'?1:length==='long'?1:length==='deep'?2:3;
+            structureBank.slice().sort(()=>Math.random()-.5).slice(0,Math.min(structureCount,structureBank.length)).forEach((item,index)=>sections.push('ANALYSIS ARCHITECTURE '+(index+1)+' • '+item[0]+'\n'+item[1]));
+            if(['deep','treatise'].includes(length)){
+                sections.push('11. Scenario comparison\nCompare favourable, ordinary, and difficult scenarios. State which assumptions change and which outcomes remain stable.');
+                sections.push('12. Quality of inference\nSeparate direct observations, estimated relationships, interpretations, and open questions. Do not claim more than the method can support.');
+                sections.push('13. Practical synthesis\nIdentify a small reversible step, the resources it requires, the people it affects, and an indicator that could show whether it helped.');
+                sections.push('14. Questions for further work\nWhich missing evidence could change the conclusion? Which group or context is not represented? What would a careful replication need to preserve?');
+            }
+            if(length==='treatise'){
+                sections.push('15. Conceptual map\nMap the central idea, neighbouring concepts, mechanisms, and conditions. Explain where the boundaries between concepts are useful and where they remain contested.');
+                sections.push('16. Historical and contextual perspective\nIdentify how the meaning of the topic changes across periods, institutions, or communities. Do not project present-day categories onto earlier contexts without explanation.');
+                sections.push('17. Stakeholder perspectives\nDescribe the interests, responsibilities, resources, and vulnerabilities of groups affected by the issue. An aggregate result may conceal unequal consequences.');
+                sections.push('18. Limits and research agenda\nState what cannot be concluded from the current material and list the next observations, comparisons, or primary sources that could improve the analysis.');
             }
             const disclaimer = key === 'medicine'
                 ? 'Health information notice: this is general educational material, not a diagnosis or treatment plan. Do not start, stop, or change medication based on this generated text. Seek qualified medical help for urgent or worsening symptoms.'
@@ -289,13 +387,37 @@
         const addendum = {
             short:[0,1,3,4,6,7],
             medium:[0,1,2,3,4,5,6,7,8],
-            long:[0,1,2,3,4,5,6,7,8]
+            long:[0,1,2,3,4,5,6,7,8],
+            deep:[0,1,2,3,4,5,6,7,8],
+            treatise:[0,1,2,3,4,5,6,7,8]
         }[length] || [0,1,2,3,4,5,6,7,8];
-        let paragraphs = addendum.map(index => `${sections[index][0]}\n${sections[index][1]}`);
-        if (length === 'long') {
-            paragraphs.splice(3, 0, `Дополнительный разбор\nПри анализе «${topic}» полезно отделить устойчивые положения от тех, что зависят от места, времени, метода или индивидуальных условий. Один и тот же термин может использоваться в разных дисциплинах с разными значениями; поэтому сначала устанавливается контекст, а затем сравниваются подходы.`);
-            paragraphs.splice(6, 0, `Сопоставление подходов\nОписание явления, объяснение его причин и оценка его последствий — разные задачи. Сильный материал не смешивает их: он обозначает исходные наблюдения, показывает возможные механизмы, проверяет альтернативные объяснения и только после этого формулирует вывод.`);
-            paragraphs.push(`10. Краткое резюме\nГлавный результат разбора состоит в том, что «${topic}» следует оценивать в контексте конкретных условий, доступных доказательств и ограничений выбранного метода. Итоговый вывод должен быть соразмерен качеству исходной информации.`);
+        let paragraphs = addendum.map(index => sections[index][0]+'\n'+sections[index][1]);
+        if(['long','deep','treatise'].includes(length)){
+            paragraphs.splice(3,0,'Дополнительный разбор\nОтделите устойчивые положения от тех, что зависят от места, времени, метода или индивидуальных условий. Один и тот же термин может иметь разные значения в разных дисциплинах, поэтому сначала устанавливается контекст, а затем сравниваются подходы.');
+            paragraphs.splice(6,0,'Сопоставление подходов\nОписание явления, объяснение причин и оценка последствий — разные задачи. Не смешивайте их: обозначьте наблюдения, покажите возможные механизмы, проверьте альтернативные объяснения и лишь затем сформулируйте вывод.');
+            paragraphs.push('10. Краткое резюме\nТему «'+topic+'» следует оценивать в контексте конкретных условий, доступных свидетельств и ограничений выбранного метода.');
+        }
+        const lang='ru';
+        const toneBank=toneModules[lang][tone]||toneModules[lang].analytical;
+        const architecture=architectureSelect?.value||'balanced';
+        const structureBank=architectureModules[lang][architecture]||architectureModules[lang].balanced;
+        const variation=Math.max(1,Math.min(5,Number(variationLevelSelect?.value||3)));
+        const toneCount=length==='short'?1:length==='medium'?2:length==='long'?3:length==='deep'?4:5;
+        const toneSelected=toneBank.slice().sort(()=>Math.random()-.5).slice(0,Math.min(toneBank.length,Math.max(1,toneCount+(variation>=4?1:variation<=2?-1:0))));
+        toneSelected.forEach((item,index)=>paragraphs.push('СМЫСЛОВОЙ РАКУРС '+(index+1)+' • '+item[0]+'\n'+choose(item[1]).replaceAll('{topic}',topic)));
+        const structureCount=length==='short'?0:length==='medium'?1:length==='long'?1:length==='deep'?2:3;
+        structureBank.slice().sort(()=>Math.random()-.5).slice(0,Math.min(structureCount,structureBank.length)).forEach((item,index)=>paragraphs.push('АРХИТЕКТУРА АНАЛИЗА '+(index+1)+' • '+item[0]+'\n'+item[1]));
+        if(['deep','treatise'].includes(length)){
+            paragraphs.push('11. Сравнение сценариев\nСопоставьте благоприятный, обычный и сложный сценарии. Укажите, какие допущения меняются между ними и какие результаты остаются устойчивыми.');
+            paragraphs.push('12. Качество вывода\nРазделите прямые наблюдения, оценённые связи, интерпретации и открытые вопросы. Вывод не должен заявлять больше, чем позволяет применённый метод.');
+            paragraphs.push('13. Практический синтез\nОпределите небольшой обратимый шаг, необходимые ресурсы, затронутых людей и показатель, по которому можно оценить результат.');
+            paragraphs.push('14. Вопросы для дальнейшей работы\nКакие недостающие сведения могут изменить вывод? Какая группа или ситуация не представлена? Что необходимо сохранить при повторной проверке?');
+        }
+        if(length==='treatise'){
+            paragraphs.push('15. Карта понятий\nСвяжите центральную идею с соседними понятиями, механизмами и условиями. Объясните, где границы между терминами полезны, а где остаются предметом спора.');
+            paragraphs.push('16. Историческая и контекстная перспектива\nПокажите, как значение темы меняется в разные периоды, институтах или сообществах. Не переносите современные категории на прошлые контексты без пояснения.');
+            paragraphs.push('17. Перспективы затронутых сторон\nОпишите интересы, ответственность, ресурсы и уязвимости групп, которых касается проблема. Общий показатель может скрывать неравномерное распределение последствий.');
+            paragraphs.push('18. Ограничения и план исследования\nУкажите, какие выводы пока невозможны, и перечислите наблюдения, сравнения или первичные источники, которые улучшат анализ.');
         }
         const quality = [
             `Уровень подачи: ${audienceLabel()}. ${audienceText[audience] || audienceText.general}`,
@@ -426,8 +548,10 @@
         if (mainCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(mainCanvas, visualData);
         if (previewCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(previewCanvas, visualData);
         output.value = result.text + `\n\n${english ? 'INTERNAL ATTRIBUTION' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\nID: ${q.id}\nSIG: ${q.sig}`;
+        window.dispatchEvent(new CustomEvent('aeon:studio-generated',{detail:{topic,language:english?'en':'ru',words:wordCount}}));
         const status = $('#studio-output-status');
-        if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${result.text.length} CHARACTERS` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${result.text.length} СИМВОЛОВ`;
+        const wordCount=(result.text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[]).length;
+        if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${wordCount} WORDS • ${result.text.length} CHARACTERS` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${wordCount} СЛОВ • ${result.text.length} СИМВОЛОВ`;
         const save = $('.btn-save');
         if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? (english ? '★ IN VAULT' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : '☆ СОХРАНИТЬ');
         const counter = $('#studio-word-count');
@@ -441,7 +565,7 @@
     const formatText = (baseText, key, topic, profile) => {
         const format = $('#studio-format')?.value || 'article';
         if (window.AEON_LANG === 'en') {
-            const summary = 'TOPIC: ' + topic + '\nAREA: ' + profile.label + '\nPURPOSE: ' + ($('#studio-purpose')?.selectedOptions?.[0]?.textContent || 'Explanation') + '\nAUDIENCE: ' + ($('#studio-audience')?.selectedOptions?.[0]?.textContent || 'General audience');
+            const summary = 'TOPIC: ' + topic + '\nAREA: ' + profile.label + '\nPURPOSE: ' + ($('#studio-purpose')?.selectedOptions?.[0]?.textContent || 'Explanation') + '\nAUDIENCE: ' + ($('#studio-audience')?.selectedOptions?.[0]?.textContent || 'General audience') + '\nWRITING STYLE: ' + (toneText[toneSelect.value] || toneText.meditative) + '\nTEXT ARCHITECTURE: ' + ($('#studio-architecture')?.selectedOptions?.[0]?.textContent || 'Balanced');
             if (format === 'essay') return 'ESSAY\n' + summary + '\n\n' + baseText.replace('AEON CORE • UNIVERSAL CONTENT STUDIO\n','');
             if (format === 'report') return 'ANALYTICAL REPORT\n' + summary + '\n\nSUMMARY\nThis material organizes the key concepts, methods, examples, limitations, and ways to verify information about “' + topic + '”.\n\nMAIN CONTENT\n' + baseText + '\n\nCONCLUSION\nConclusions apply only within the stated conditions and should be checked against primary sources.';
             if (format === 'lesson') return 'LEARNING MATERIAL\n' + summary + '\n\nLEARNING OBJECTIVES\n1. Define the topic “' + topic + '”.\n2. Understand its key mechanisms and relationships.\n3. Provide an example and identify limitations.\n\nEXPLANATION\n' + baseText + '\n\nSELF-CHECK QUESTIONS\n1. How can the main concept be defined?\n2. Which factors influence the subject?\n3. Which example illustrates the principle?\n4. Which limitations should be considered?';
@@ -451,7 +575,7 @@
             if (format === 'presentation') return 'PRESENTATION OUTLINE\n' + summary + '\n\nSLIDE 1 • TITLE AND OBJECTIVE\n' + topic + '\n\nSLIDE 2 • CONTEXT\n' + profile.frame + '\n\nSLIDE 3 • MAIN IDEAS\n' + profile.method + '\n\nSLIDE 4 • EXAMPLE\n' + profile.example + '\n\nSLIDE 5 • LIMITATIONS\n' + profile.risk + '\n\nSLIDE 6 • CONCLUSION AND QUESTIONS\n' + profile.question + '\n\nSPEAKER NOTES\n' + baseText;
             return baseText;
         }
-        const summary = `ТЕМА: ${topic}\nОБЛАСТЬ: ${profile.label}\nЦЕЛЬ: ${purposeLabel()}\nАУДИТОРИЯ: ${audienceLabel()}`;
+        const summary = `ТЕМА: ${topic}\nОБЛАСТЬ: ${profile.label}\nЦЕЛЬ: ${purposeLabel()}\nАУДИТОРИЯ: ${audienceLabel()}\nСТИЛЬ ТЕКСТА: ${toneText[toneSelect.value] || toneText.meditative}\nАРХИТЕКТУРА ТЕКСТА: ${$('#studio-architecture')?.selectedOptions?.[0]?.textContent || 'Сбалансированная'}`;
         if (format === 'essay') return `ЭССЕ\n${summary}\n\n${baseText.replace('AEON CORE • УНИВЕРСАЛЬНАЯ СТУДИЯ ГЕНЕРАЦИИ\n','')}`;
         if (format === 'report') return `ДОКЛАД / АНАЛИТИЧЕСКИЙ ОТЧЁТ\n${summary}\n\nРЕЗЮМЕ\nМатериал систематизирует основные понятия, методы рассмотрения, пример, ограничения и способы проверки темы «${topic}».\n\nОСНОВНАЯ ЧАСТЬ\n${baseText}\n\nИТОГ\nВыводы действительны в пределах описанных условий и требуют проверки актуальных данных по первичным источникам.`;
         if (format === 'lesson') return `УЧЕБНЫЙ МАТЕРИАЛ\n${summary}\n\nЦЕЛИ ОБУЧЕНИЯ\n1. Дать определение теме «${topic}».\n2. Понять основные механизмы и связи.\n3. Уметь привести пример и обозначить ограничения.\n\nОБЪЯСНЕНИЕ\n${baseText}\n\nВОПРОСЫ ДЛЯ САМОПРОВЕРКИ\n1. Как определить ключевое понятие?\n2. Какие факторы влияют на рассматриваемое явление?\n3. Какой пример иллюстрирует принцип?\n4. Какие ограничения нужно учитывать?`;
@@ -473,7 +597,7 @@
         variation++;
         const key = categoryFor(topic, $('#studio-category')?.value || 'auto');
         const result = originalBuild(topic, key, variation);
-        result.text = formatText(result.text, key, topic, result.profile);
+        result.text = makeDistinctMaterial(formatText(result.text, key, topic, result.profile),topic,english?'en':'ru');
         const q = currentBlock;
         q.subjectWord = topic;
         q.text = result.lead;
