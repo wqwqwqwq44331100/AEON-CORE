@@ -90,8 +90,8 @@
         securityHeading.appendChild(actions);
         if (refresh) actions.insertBefore(refresh, exportButton);
         exportButton.addEventListener('click', () => {
-            const english = window.AEON_LANG === 'en';
-            const lines = [english ? 'AEON CORE — SECURITY STATUS REPORT' : 'AEON CORE — ОТЧЁТ СОСТОЯНИЯ БЕЗОПАСНОСТИ',`${english ? 'Check date: ' : 'Дата проверки: '}${new Date().toLocaleString(english ? 'en-US' : 'ru-RU')}`,'',english ? 'Browser indicators:' : 'Показатели браузера:'];
+            const lang=language();
+            const lines = [t('AEON CORE — ОТЧЁТ СОСТОЯНИЯ БЕЗОПАСНОСТИ','AEON CORE — SECURITY STATUS REPORT','AEON CORE — ЗВІТ ПРО СТАН БЕЗПЕКИ'),`${t('Дата проверки: ','Check date: ','Дата перевірки: ')}${new Date().toLocaleString(lang==='en'?'en-US':lang==='uk'?'uk-UA':'ru-RU')}`,'',t('Показатели браузера:','Browser indicators:','Показники браузера:')];
             security.querySelectorAll('.security-status-item').forEach(item => lines.push(`${item.querySelector('span')?.textContent || t('Показатель','Indicator','Показник')}: ${item.querySelector('strong')?.textContent || t('Не определено','Not determined','Не визначено')}`));
             lines.push('',t('Ограничения: этот отчёт фиксирует доступность браузерных возможностей и настройки интерфейса. Он не является независимым аудитом, тестом на проникновение или сертификатом безопасности.','Limitations: this report records browser capabilities and interface settings. It is not an independent audit, penetration test, or security certification.','Обмеження: цей звіт фіксує доступність можливостей браузера та налаштування інтерфейсу. Він не є незалежним аудитом, тестом на проникнення або сертифікатом безпеки.'),t('Хранение: данные сайта находятся в профиле текущего браузера. Резервные копии следует хранить отдельно.','Storage: site data is stored in the current browser profile. Keep backups separately.','Зберігання: дані сайту містяться у профілі поточного браузера. Резервні копії зберігайте окремо.'));
             const blob = new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
