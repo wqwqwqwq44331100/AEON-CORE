@@ -407,8 +407,9 @@ try{
     await englishPage.locator('#aeon-generation-action').check();
     await englishPage.locator('#aeon-generation-stakeholders').check();
     await englishPage.locator('#aeon-generation-evidence').check();
+    await englishPage.locator('#aeon-generation-summary').check();
     const contextPreferences=await englishPage.evaluate(()=>JSON.parse(localStorage.getItem('aeon_core_generation_options_v1')||'null'));
-    assert.ok(contextPreferences&&contextPreferences.context==='ethics'&&contextPreferences.audience==='research'&&contextPreferences.genre==='research'&&contextPreferences.perspective==='critical'&&contextPreferences.depth===5&&contextPreferences.action===true&&contextPreferences.stakeholders===true&&contextPreferences.evidence===true);
+    assert.ok(contextPreferences&&contextPreferences.context==='ethics'&&contextPreferences.audience==='research'&&contextPreferences.genre==='research'&&contextPreferences.perspective==='critical'&&contextPreferences.depth===5&&contextPreferences.action===true&&contextPreferences.summary===true&&contextPreferences.stakeholders===true&&contextPreferences.evidence===true);
     await englishPage.reload({waitUntil:'networkidle'});
     await launch(englishPage);
     assert.equal(await englishPage.locator('#aeon-generation-context-select').inputValue(),'ethics');
@@ -418,6 +419,7 @@ try{
     assert.equal(await englishPage.locator('#aeon-generation-action').isChecked(),true);
     assert.equal(await englishPage.locator('#aeon-generation-stakeholders').isChecked(),true);
     assert.equal(await englishPage.locator('#aeon-generation-evidence').isChecked(),true);
+    assert.equal(await englishPage.locator('#aeon-generation-summary').isChecked(),true);
     await englishPage.locator('#studio-topic').fill('Ethics of automated decision systems');
     await englishPage.locator('#studio-tone').selectOption('meditative');
     assert.equal(await englishPage.locator('#studio-tone').inputValue(),'meditative');
