@@ -407,7 +407,7 @@ if(!read('.github/workflows/static.yml').includes('deploy-pages@v5.0.1'))errors.
 const writingRenderer=read('assets/js/05-core-renderer.js');
 const studioEngine=read('assets/js/02-studio-engine.js');
 const zenCore=read('assets/js/01-core-engine.js');
-for(const marker of ['toneModules','architectureModules','generationMemoryKey','makeDistinctMaterial','length===\'deep\'','length===\'treatise\'','STYLE LENS','СМЫСЛОВОЙ РАКУРС','18. Limits and research agenda','18. Ограничения и план исследования'])if(!writingRenderer.includes(marker))errors.push('Expanded writing engine is missing: '+marker+'.');
+for(const marker of ["toneModules","architectureModules","generationMemoryKey","makeDistinctMaterial","['deep','treatise'].includes(length)","STYLE LENS","СМЫСЛОВОЙ РАКУРС","18. Limits and research agenda","18. Ограничения и план исследования"])if(!writingRenderer.includes(marker))errors.push('Expanded writing engine is missing: '+marker+'.');
 if(!studioEngine.includes('advanceStudioVariation')||!studioEngine.includes('aeon_core_studio_variation_counter_v1'))errors.push('Studio must use a persistent unique variation seed.');
 if(!zenCore.includes('aeon-zen-reader')||!zenCore.includes("article.id='aeon-zen-reader-content'")||!zenCore.includes('aeon:studio-generated')||!zenCore.includes('zenReturnFocus'))errors.push('Zen reader content, Studio refresh, or keyboard focus restoration is missing.');
 if(!css.includes('.aeon-zen-reader-content')||!css.includes('.zen-mode .aeon-zen-reader'))errors.push('Zen reading workspace styles are missing.');
