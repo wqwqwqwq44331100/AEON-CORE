@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aeon-core-shell-v34';
+const CACHE_NAME = 'aeon-core-shell-v35';
 const BASE_PATH = new URL('./', self.location.href).pathname;
 const APP_FILES = [
     BASE_PATH,
@@ -29,7 +29,7 @@ const APP_FILES = [
     BASE_PATH + 'assets/js/02-studio-engine.js',
     BASE_PATH + 'assets/js/03-copyright-data.js',
     BASE_PATH + 'assets/js/04-audio-engine.js',
-    BASE_PATH + 'assets/js/05-core-renderer.js?v=20261224-renderer-localization-fix',
+    BASE_PATH + 'assets/js/05-core-renderer.js?v=20261225-uk-localization',
     BASE_PATH + 'assets/js/06-navigation.js',
     BASE_PATH + 'assets/js/07-reading-tools.js',
     BASE_PATH + 'assets/js/08-launch-controller.js',
@@ -45,7 +45,7 @@ const APP_FILES = [
     BASE_PATH + 'assets/js/18-command-shortcuts.js',
     BASE_PATH + 'assets/js/19-toolbox.js',
     BASE_PATH + 'assets/js/20-service-worker.js',
-    BASE_PATH + 'assets/js/21-language.js',
+    BASE_PATH + 'assets/js/21-language.js?v=20261225-uk-localization',
     BASE_PATH + 'assets/js/22-text-comparison.js',
     BASE_PATH + 'assets/js/23-sha256-checker.js',
     BASE_PATH + 'assets/js/24-local-backup.js',
