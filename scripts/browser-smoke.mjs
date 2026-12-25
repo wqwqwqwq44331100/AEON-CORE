@@ -81,16 +81,17 @@ const launch=async page=>{
     await page.locator('#core-render .text-box').waitFor({state:'attached',timeout:15000});
 };
 const openToolbox=async page=>{
-    await page.locator('#aeon-toolbox-open').click();
-    await page.locator('#aeon-toolbox-dialog').waitFor({state:'visible'});
-    assert.equal(await page.locator('#aeon-toolbox-dialog').evaluate(dialog=>getComputedStyle(dialog).transform),'none','Toolbox entrance must not transform the pointer target geometry.');
-    const layout=await page.locator('#aeon-toolbox-dialog').evaluate(dialog=>{
-        const header=dialog.querySelector('.aeon-toolbox-head');
+    const dialog=page.locator('#aeon-toolbox-dialog');
+    if(!await dialog.isVisible())await page.locator('#aeon-toolbox-open').click();
+    await dialog.waitFor({state:'visible'});
+    assert.equal(await dialog.evaluate(element=>getComputedStyle(element).transform),'none','Toolbox entrance must not transform the pointer target geometry.');
+    const layout=await dialog.evaluate(element=>{
+        const header=element.querySelector('.aeon-toolbox-head');
         const head=header.getBoundingClientRect();
-        const tabs=dialog.querySelector('.aeon-toolbox-tabs');
+        const tabs=element.querySelector('.aeon-toolbox-tabs');
         const box=tabs.getBoundingClientRect();
         const style=getComputedStyle(tabs);
-        return {display:getComputedStyle(dialog).display,flexWrap:style.flexWrap,overflowX:style.overflowX,zIndex:style.zIndex,headPointerEvents:getComputedStyle(header).pointerEvents,closePointerEvents:getComputedStyle(header.querySelector('.aeon-toolbox-close')).pointerEvents,headBottom:head.bottom,tabsTop:box.top};
+        return {display:getComputedStyle(element).display,flexWrap:style.flexWrap,overflowX:style.overflowX,zIndex:style.zIndex,headPointerEvents:getComputedStyle(header).pointerEvents,closePointerEvents:getComputedStyle(header.querySelector('.aeon-toolbox-close')).pointerEvents,headBottom:head.bottom,tabsTop:box.top};
     });
     assert.equal(layout.display,'grid','Toolbox must use separate grid rows.');
     assert.equal(layout.flexWrap,'nowrap','Toolbox tabs must remain in one row.');
