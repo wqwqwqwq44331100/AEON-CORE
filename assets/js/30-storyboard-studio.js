@@ -4,7 +4,7 @@
     const panels=dialog?.querySelector('.aeon-toolbox-content');
     if(!dialog||!tabs||!panels||dialog.querySelector('[data-tool-tab="storyboard"]'))return;
     const storageKey='aeon_core_storyboard_studio_v1';
-    const language=()=>window.AEON_LANG==='en'?'en':'ru';
+    const language=()=>window.AEON_LANG==='en'?'en':window.AEON_LANG==='uk'?'uk':'ru';
     const copy={
         ru:{
             tab:'РАСКАДРОВКА',
@@ -63,6 +63,35 @@
             cleared:'Storyboard cleared.',
             production:'PRODUCTION MAP',
             note:'This is a creative layout. It is not a finished video, an exact technical plan, or documentary imagery of real events.'
+        },
+        uk:{
+            tab:'РОЗКАДРУВАННЯ',
+            kicker:'AEON / СТУДІЯ ВІЗУАЛЬНОГО СЦЕНАРІЮ',
+            title:'СТУДІЯ РОЗКАДРУВАННЯ',
+            intro:'Перетворюйте ідею на послідовність сцен із композицією кадру, рухом камери, текстом, звуком і переходами. Підходить для презентацій, коротких відео, уроків і візуальних пояснень.',
+            topic:'ІДЕЯ АБО ТЕМА',
+            topicPlaceholder:'Наприклад: як формується пам’ять і чому вона змінюється',
+            format:'ФОРМАТ ІСТОРІЇ',
+            formats:[['explainer','Пояснювальне відео'],['lesson','Навчальний матеріал'],['trailer','Кінематографічний тизер'],['presentation','Візуальна презентація']],
+            mood:'ВІЗУАЛЬНИЙ ТОН',
+            moods:[['cinematic','Кінематографічний'],['editorial','Редакційний'],['minimal','Мінімалістичний'],['documentary','Документальний']],
+            scenes:'КІЛЬКІСТЬ СЦЕН',
+            countOptions:[['4','4 сцени'],['6','6 сцен'],['8','8 сцен']],
+            generate:'СТВОРИТИ РОЗКАДРУВАННЯ',
+            variation:'НОВИЙ ВАРІАНТ',
+            copy:'КОПІЮВАТИ',
+            download:'ЗАВАНТАЖИТИ TXT',
+            clear:'ОЧИСТИТИ',
+            output:'СЦЕНАРІЙ І РОЗКАДРУВАННЯ',
+            outputPlaceholder:'Укажіть тему та створіть послідовність кадрів.',
+            ready:'Студія готова до роботи.',
+            generated:'Розкадрування створено локально.',
+            copied:'Розкадрування скопійовано.',
+            copyFailed:'Не вдалося скопіювати розкадрування.',
+            empty:'Спочатку створіть розкадрування.',
+            cleared:'Сценарій очищено.',
+            production:'ВИРОБНИЧА КАРТА',
+            note:'Це творчий макет. Він не є готовим відео, точною технічною схемою чи документальним зображенням реальних подій.'
         }
     };
     const beats={
@@ -85,6 +114,16 @@
             ['CONCLUSION','Bring the elements together and return to the opening visual motif.','A slow pull-back to a wide frame.','End with a clear thesis and a question for further reflection.','Fade the sound and hold a calm final frame.'],
             ['VERIFICATION','Separate observable information from interpretation and show what still needs checking.','Close-ups of labels, data, or documents without invented figures.','Name the type of evidence that could test the central claims.','Careful text overlays that keep the frame readable.'],
             ['OPEN ENDING','Leave room for an alternative scenario and a follow-up question.','A static or slowly moving closing motif.','State what remains unknown and which observation could change the conclusion.','Hold the final frame longer and end with a gentle fade.']
+        ],
+        uk:[
+            ['ВІДКРИТТЯ','Загальний початковий кадр задає простір і масштаб теми. Головний візуальний символ поступово з’являється в композиції.','Повільне наближення камери або плавне розкриття композиції.','Коротке запитання, що формулює центральну ідею.','М’який вступ звуку та спокійний перехід.'],
+            ['КОНТЕКСТ','Покажіть початкову ситуацію, середовище й умови, без яких тему важко зрозуміти.','Панорама з переходом до однієї деталі.','Поясніть, де та за яких умов виникає явище.','Поява підпису через плавне затемнення.'],
+            ['МЕХАНІЗМ','Розділіть складну ідею на пов’язані елементи й покажіть взаємодію між ними.','Паралакс, послідовне наближення або проста візуальна схема.','Поясніть причинно-наслідкову послідовність, не подаючи припущення як доведений факт.','Ритмічна зміна планів відповідно до смислових блоків.'],
+            ['ПОВОРОТНИЙ МОМЕНТ','Додайте контрастний приклад, альтернативну перспективу або зміну початкової умови.','Зміна ракурсу та коротка візуальна пауза.','Покажіть, що змінюється за іншої перспективи або припущення.','Контрастний перехід із короткою паузою.'],
+            ['НАСЛІДКИ','Покажіть практичне значення, різні погляди та можливі компроміси.','Серія середніх планів з акцентом на наслідках.','Поясніть, кого стосується результат і які обмеження слід врахувати.','Плавний перехід між візуальними шарами.'],
+            ['ВИСНОВОК','Об’єднайте основні елементи в цілісну композицію та поверніться до початкового символу.','Повільне віддалення камери до загального плану.','Завершіть чіткою тезою та запитанням для подальших роздумів.','Затухання звуку й спокійний фінальний кадр.'],
+            ['ПЕРЕВІРКА','Відокремте спостережувану інформацію від інтерпретації та покажіть, що ще потрібно перевірити.','Крупні плани підписів, даних або документів без вигаданих чисел.','Назвіть тип доказів, які допомогли б перевірити основні твердження.','Лаконічні текстові вставки, що не перевантажують кадр.'],
+            ['ВІДКРИТИЙ ФІНАЛ','Залиште місце для альтернативного сценарію та наступного запитання.','Статичний або повільно рухомий фінальний символ.','Укажіть, що досі невідомо та яке спостереження може змінити висновок.','Довше утримуйте фінальний кадр і завершіть плавним затемненням.']
         ]
     };
     const tones={
@@ -99,6 +138,12 @@
             editorial:'Clear typography, a modular grid, precise captions, and a readable hierarchy.',
             minimal:'Few objects, generous negative space, strong focal points, and short phrases.',
             documentary:'Observational framing, natural pacing, and a clear separation between facts and reconstruction.'
+        },
+        uk:{
+            cinematic:'Контрастне світло, виразна глибина, плавний рух камери й стримана палітра.',
+            editorial:'Чітка типографіка, модульна сітка, точні підписи та зрозуміла ієрархія.',
+            minimal:'Мінімум об’єктів, багато вільного простору, виразні акценти й короткі фрази.',
+            documentary:'Спостережлива композиція, природний темп і чітке відокремлення фактів від реконструкції.'
         }
     };
     const button=document.createElement('button');
@@ -128,7 +173,7 @@
     };
     const save=()=>{
         try{localStorage.setItem(storageKey,JSON.stringify({topic:topic.value.slice(0,240),format:format.value,tone:tone.value,count:count.value,output:output.value.slice(0,180000),variation}));}
-        catch(error){status.textContent=language()==='en'?'Could not save this draft in the browser.':'Не удалось сохранить черновик в браузере.';}
+        catch(error){status.textContent=language()==='en'?'Could not save this draft in the browser.':language()==='uk'?'Не вдалося зберегти чернетку в браузері.':'Не удалось сохранить черновик в браузере.';}
     };
     const render=()=>{
         const l=current(),lang=language();
@@ -156,7 +201,7 @@
     };
     const clean=value=>value.trim().replace(/\s+/g,' ').slice(0,1000);
     const create=()=>{
-        const lang=language(),l=current(),subject=clean(topic.value)||(lang==='en'?'A new idea':'Новая идея');
+        const lang=language(),l=current(),subject=clean(topic.value)||(lang==='en'?'A new idea':lang==='uk'?'Нова ідея':'Новая идея');
         const sceneCount=Number(count.value)||6;
         const sequence=beats[lang];
         const start=(variation*3+subject.length)%sequence.length;
@@ -177,10 +222,10 @@
             }
         }[lang][format.value];
         const sections=[
-            lang==='en'?'AEON CORE STORYBOARD':'РАСКАДРОВКА AEON CORE',
+            lang==='en'?'AEON CORE STORYBOARD':lang==='uk'?'РОЗКАДРУВАННЯ AEON CORE':'РАСКАДРОВКА AEON CORE',
             subject,
-            (lang==='en'?'Format: ':'Формат: ')+formatLabel,
-            (lang==='en'?'Visual direction: ':'Визуальное направление: ')+toneText,
+            (lang==='en'?'Format: ':lang==='uk'?'Формат: ':'Формат: ')+formatLabel,
+            (lang==='en'?'Visual direction: ':lang==='uk'?'Візуальний напрям: ':'Визуальное направление: ')+toneText,
             formatIntro,
             ''
         ];
@@ -188,22 +233,22 @@
             const beat=sequence[(start+index)%sequence.length];
             const number=String(index+1).padStart(2,'0');
             sections.push(
-                (lang==='en'?'SCENE ':'СЦЕНА ')+number+' · '+beat[0],
-                (lang==='en'?'Frame and composition: ':'Кадр и композиция: ')+beat[1],
-                (lang==='en'?'Camera and motion: ':'Камера и движение: ')+beat[2],
-                (lang==='en'?'Narration or caption: ':'Текст или дикторская реплика: ')+beat[3],
-                (lang==='en'?'Sound and transition: ':'Звук и переход: ')+beat[4],
-                (lang==='en'?'Accessibility: ':'Доступность: ')+(lang==='en'?'Keep on-screen text readable, provide captions, and describe essential visual information in narration.':'Сохраняйте читаемость экранного текста, добавляйте субтитры и проговаривайте важную визуальную информацию.'),
+                (lang==='en'?'SCENE ':lang==='uk'?'СЦЕНА ':'СЦЕНА ')+number+' · '+beat[0],
+                (lang==='en'?'Frame and composition: ':lang==='uk'?'Кадр і композиція: ':'Кадр и композиция: ')+beat[1],
+                (lang==='en'?'Camera and motion: ':lang==='uk'?'Камера та рух: ':'Камера и движение: ')+beat[2],
+                (lang==='en'?'Narration or caption: ':lang==='uk'?'Озвучення або підпис: ':'Текст или дикторская реплика: ')+beat[3],
+                (lang==='en'?'Sound and transition: ':lang==='uk'?'Звук і перехід: ':'Звук и переход: ')+beat[4],
+                (lang==='en'?'Accessibility: ':lang==='uk'?'Доступність: ':'Доступность: ')+(lang==='en'?'Keep on-screen text readable, provide captions, and describe essential visual information in narration.':lang==='uk'?'Зберігайте читабельність екранного тексту, додавайте субтитри й озвучуйте важливу візуальну інформацію.':'Сохраняйте читаемость экранного текста, добавляйте субтитры и проговаривайте важную визуальную информацию.'),
                 ''
             );
         }
         sections.push(
             l.production,
-            (lang==='en'?'Colour and contrast: ':'Цвет и контраст: ')+(lang==='en'?'Use one primary accent, a quiet background, and sufficient contrast for captions.':'Используйте один основной акцент, спокойный фон и достаточный контраст подписей.'),
-            (lang==='en'?'Typography: ':'Типографика: ')+(lang==='en'?'Use no more than two type families and keep headings visually distinct from supporting text.':'Используйте не более двух гарнитур и визуально отделяйте заголовки от пояснений.'),
-            (lang==='en'?'Pacing: ':'Темп: ')+(lang==='en'?'Vary wide, medium, and close frames; allow each key idea time to register.':'Чередуйте общие, средние и крупные планы; оставляйте время на восприятие каждой важной мысли.'),
-            (lang==='en'?'Sound: ':'Звук: ')+(lang==='en'?'Keep narration clear, music below speech, and transitions consistent.':'Сохраняйте разборчивость речи, размещайте музыку тише голоса и выдерживайте единый характер переходов.'),
-            (lang==='en'?'Final review: ':'Финальная проверка: ')+(lang==='en'?'Check factual claims, captions, reading speed, contrast, rights to media, and the duration of each scene.':'Проверьте фактические утверждения, субтитры, скорость чтения, контраст, права на медиаматериалы и длительность сцен.'),
+            (lang==='en'?'Colour and contrast: ':lang==='uk'?'Колір і контраст: ':'Цвет и контраст: ')+(lang==='en'?'Use one primary accent, a quiet background, and sufficient contrast for captions.':lang==='uk'?'Використовуйте один основний акцент, спокійний фон і достатній контраст для підписів.':'Используйте один основной акцент, спокойный фон и достаточный контраст подписей.'),
+            (lang==='en'?'Typography: ':lang==='uk'?'Типографіка: ':'Типографика: ')+(lang==='en'?'Use no more than two type families and keep headings visually distinct from supporting text.':lang==='uk'?'Використовуйте не більше двох шрифтових родин і візуально відокремлюйте заголовки від пояснень.':'Используйте не более двух гарнитур и визуально отделяйте заголовки от пояснений.'),
+            (lang==='en'?'Pacing: ':lang==='uk'?'Темп: ':'Темп: ')+(lang==='en'?'Vary wide, medium, and close frames; allow each key idea time to register.':lang==='uk'?'Чергуюйте загальні, середні й крупні плани; залишайте час для сприйняття кожної важливої думки.':'Чередуйте общие, средние и крупные планы; оставляйте время на восприятие каждой важной мысли.'),
+            (lang==='en'?'Sound: ':lang==='uk'?'Звук: ':'Звук: ')+(lang==='en'?'Keep narration clear, music below speech, and transitions consistent.':lang==='uk'?'Зберігайте чіткість озвучення, розміщуйте музику тихіше за голос і витримуйте єдиний характер переходів.':'Сохраняйте разборчивость речи, размещайте музыку тише голоса и выдерживайте единый характер переходов.'),
+            (lang==='en'?'Final review: ':lang==='uk'?'Фінальна перевірка: ':'Финальная проверка: ')+(lang==='en'?'Check factual claims, captions, reading speed, contrast, rights to media, and the duration of each scene.':lang==='uk'?'Перевірте фактичні твердження, субтитри, швидкість читання, контраст, права на медіаматеріали й тривалість кожної сцени.':'Проверьте фактические утверждения, субтитры, скорость чтения, контраст, права на медиаматериалы и длительность сцен.'),
             '',
             l.note
         );
