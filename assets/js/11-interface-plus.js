@@ -27,7 +27,7 @@
     const setSpeechButton = active => {
         const button = document.getElementById('aeon-speech-toggle');
         if (!button) return;
-        button.innerHTML = active ? '■ <span>ОСТАНОВИТЬ</span>' : '◖)) <span>СЛУШАТЬ</span>';
+        button.innerHTML = active ? '■ <span>'+t('ОСТАНОВИТЬ','STOP','ЗУПИНИТИ')+'</span>' : '◖)) <span>'+t('СЛУШАТЬ','LISTEN','СЛУХАТИ')+'</span>';
         button.setAttribute('aria-pressed',String(active));
     };
     const stopSpeech = () => {
@@ -63,7 +63,7 @@
         const button = document.getElementById('aeon-focus-toggle');
         if (!button) return;
         button.setAttribute('aria-pressed',String(core.classList.contains('aeon-reading-focus')));
-        button.innerHTML = core.classList.contains('aeon-reading-focus') ? '◎ <span>ОБЫЧНЫЙ ВИД</span>' : '◎ <span>ФОКУС</span>';
+        button.innerHTML = core.classList.contains('aeon-reading-focus') ? '◎ <span>'+t('ОБЫЧНЫЙ ВИД','NORMAL VIEW','ЗВИЧАЙНИЙ ВИГЛЯД')+'</span>' : '◎ <span>'+t('ФОКУС','FOCUS','ФОКУС')+'</span>';
     };
     const restoreNote = () => {
         const field = document.getElementById('aeon-core-note');
@@ -71,10 +71,10 @@
         if (!field) return;
         try {
             field.value = localStorage.getItem(noteKey()) || '';
-            if (status) status.textContent = field.value ? 'Заметка восстановлена из локального хранилища.' : 'Заметка привязана к ID текущего блока.';
+            if (status) status.textContent = field.value ? t("Заметка восстановлена из локального хранилища.","Note restored from local storage.","Нотатку відновлено з локального сховища.") : t("Заметка привязана к ID текущего блока.","Note is linked to the current block ID.","Нотатку прив’язано до ID поточного блока.");
         } catch (error) {
             field.value = '';
-            if (status) status.textContent = 'Локальное хранилище недоступно.';
+            if (status) status.textContent = t("Локальное хранилище недоступно.","Local storage is unavailable.","Локальне сховище недоступне.");
         }
         if (field.dataset.aeonNoteBound === 'true') return;
         field.dataset.aeonNoteBound = 'true';
@@ -82,9 +82,9 @@
             const currentStatus = document.getElementById('aeon-note-status');
             try {
                 localStorage.setItem(noteKey(),field.value.slice(0,2000));
-                if (currentStatus) currentStatus.textContent = 'Заметка сохранена локально.';
+                if (currentStatus) currentStatus.textContent = t("Заметка сохранена локально.","Note saved locally.","Нотатку збережено локально.");
             } catch (error) {
-                if (currentStatus) currentStatus.textContent = 'Не удалось сохранить заметку: хранилище недоступно.';
+                if (currentStatus) currentStatus.textContent = t("Не удалось сохранить заметку: хранилище недоступно.","Could not save the note: storage is unavailable.","Не вдалося зберегти нотатку: сховище недоступне.");
             }
         });
     };
@@ -114,8 +114,8 @@
         fontDelta = Math.max(-4,Math.min(12,fontDelta + Number(delta || 0)));
         applyTypography();
         persistPrefs();
-        const amount = fontDelta === 0 ? 'исходный' : fontDelta > 0 ? `+${fontDelta}` : String(fontDelta);
-        if (typeof showToast === 'function') showToast(`Размер текста: ${amount}`);
+        const amount = fontDelta === 0 ? t("исходный","original","початковий") : fontDelta > 0 ? `+${fontDelta}` : String(fontDelta);
+        if (typeof showToast === 'function') showToast(t("Размер текста: ","Text size: ","Розмір тексту: ")+amount);
     };
     window.resetCoreText = () => {
         fontDelta = 0;
@@ -125,27 +125,27 @@
         });
         applyTypography();
         persistPrefs();
-        if (typeof showToast === 'function') showToast('Размер текста восстановлен');
+        if (typeof showToast === 'function') showToast(t("Размер текста восстановлен","Text size reset","Розмір тексту відновлено"));
     };
     window.toggleCoreFocus = () => {
         focusEnabled = !core.classList.contains('aeon-reading-focus');
         core.classList.toggle('aeon-reading-focus',focusEnabled);
         syncFocusButton();
         persistPrefs();
-        if (typeof showToast === 'function') showToast(focusEnabled ? 'Режим сосредоточенного чтения включён' : 'Обычный вид восстановлен');
+        if (typeof showToast === 'function') showToast(focusEnabled ? t("Режим сосредоточенного чтения включён","Focused reading mode enabled","Режим зосередженого читання увімкнено") : t("Обычный вид восстановлен","Normal view restored","Звичайний вигляд відновлено"));
     };
     window.toggleCoreSpeech = () => {
         if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-            if (typeof showToast === 'function') showToast('Озвучивание не поддерживается этим браузером');
+            if (typeof showToast === 'function') showToast(t("Озвучивание не поддерживается этим браузером","Speech is not supported by this browser","Озвучення не підтримується цим браузером"));
             return;
         }
         if (speechActive || window.speechSynthesis.speaking) {
             stopSpeech();
-            if (typeof showToast === 'function') showToast('Озвучивание остановлено');
+            if (typeof showToast === 'function') showToast(t("Озвучивание остановлено","Speech stopped","Озвучення зупинено"));
             return;
         }
         if (!currentBlock) {
-            if (typeof showToast === 'function') showToast('Сначала создайте смысловой блок');
+            if (typeof showToast === 'function') showToast(t("Сначала создайте смысловой блок","Create a Core block first","Спочатку створіть смисловий блок"));
             return;
         }
         const q = currentBlock;
@@ -164,10 +164,10 @@
     window.copyCoreNote = () => {
         const field = document.getElementById('aeon-core-note');
         if (!field || !field.value.trim()) {
-            if (typeof showToast === 'function') showToast('Сначала добавьте заметку');
+            if (typeof showToast === 'function') showToast(t("Сначала добавьте заметку","Add a note first","Спочатку додайте нотатку"));
             return;
         }
-        return copyText(field.value.trim(), 'Заметка скопирована');
+        return copyText(field.value.trim(), t("Заметка скопирована","Note copied","Нотатку скопійовано"));
     };
     window.clearCoreNote = () => {
         const field = document.getElementById('aeon-core-note');
@@ -175,9 +175,15 @@
         if (!field) return;
         field.value = '';
         try { localStorage.removeItem(noteKey()); } catch (error) {}
-        if (status) status.textContent = 'Заметка удалена из локального хранилища.';
-        if (typeof showToast === 'function') showToast('Заметка очищена');
+        if (status) status.textContent = t("Заметка удалена из локального хранилища.","Note removed from local storage.","Нотатку видалено з локального сховища.");
+        if (typeof showToast === 'function') showToast(t("Заметка очищена","Note cleared","Нотатку очищено"));
     };
+    const refreshReaderLanguage=()=>{
+        setSpeechButton(speechActive);
+        syncFocusButton();
+        if(document.getElementById('aeon-core-note'))restoreNote();
+    };
+    window.addEventListener('aeon:languagechange',refreshReaderLanguage);
     window.addEventListener('hashchange',stopSpeech);
     window.addEventListener('pagehide',stopSpeech);
     document.addEventListener('visibilitychange',() => { if (document.hidden) stopSpeech(); });
