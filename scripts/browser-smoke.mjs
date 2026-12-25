@@ -83,6 +83,7 @@ const launch=async page=>{
 const openToolbox=async page=>{
     await page.locator('#aeon-toolbox-open').click();
     await page.locator('#aeon-toolbox-dialog').waitFor({state:'visible'});
+    assert.equal(await page.locator('#aeon-toolbox-dialog').evaluate(dialog=>getComputedStyle(dialog).transform),'none','Toolbox entrance must not transform the pointer target geometry.');
     const layout=await page.locator('#aeon-toolbox-dialog').evaluate(dialog=>{
         const header=dialog.querySelector('.aeon-toolbox-head');
         const head=header.getBoundingClientRect();
