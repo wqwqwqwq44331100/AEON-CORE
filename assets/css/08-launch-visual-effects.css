@@ -339,6 +339,22 @@
     }
     #core-render > .text-box { scroll-behavior: auto; }
 }
-
-
-
+:where(a,button,input,select,textarea,[tabindex]):focus-visible {
+    outline: 3px solid var(--ac, #00f0ff);
+    outline-offset: 3px;
+}
+.a11y-focus-visible {
+    outline: 3px solid var(--ac, #00f0ff);
+    outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

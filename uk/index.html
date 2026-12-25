@@ -123,10 +123,10 @@
         </div>
     </div>
     <div class="header-actions">
-        <button class="btn btn-icon" id="auto-toggle" onclick="toggleAuto()" title="Авто-синтез (9 сек)">⟳</button>
+        <button class="btn btn-icon" id="auto-toggle" onclick="toggleAuto()" title="Автоматична генерація (9 с)" aria-label="Перемкнути автоматичну генерацію">⟳</button>
         <button class="btn btn-icon" id="audio-toggle" onclick="toggleAudio()" title="Включить или приостановить генеративную музыку" aria-label="Переключить генеративную музыку" aria-pressed="false">♫</button>
         <div class="music-track-indicator" id="music-track-indicator" aria-live="polite"><span id="music-track-name">МУЗЫКА ОЖИДАЕТ ЗАПУСКА</span></div>
-        <div class="music-volume-control" aria-label="Настройки громкости музыки">
+        <div class="music-volume-control" role="group" aria-label="Налаштування гучності музики">
             <label for="music-volume">ГРОМКОСТЬ <output id="music-volume-value" for="music-volume">58%</output></label>
             <input id="music-volume" type="range" min="0" max="100" step="1" value="58" aria-label="Громкость генеративной музыки">
         </div>
@@ -153,7 +153,7 @@
         <button class="site-nav-command" id="aeon-command-trigger" type="button" aria-haspopup="dialog" aria-controls="aeon-command-overlay"><span class="site-nav-command-label">КОМАНДЫ</span><kbd>Ctrl K</kbd></button>
     </div>
 </nav>
-<div class="workspace-intro" aria-label="Генеративное ядро">
+<div class="workspace-intro" role="region" aria-label="Генеративне ядро">
     <div class="workspace-intro-copy">
         <span class="workspace-eyebrow"><i></i> AEON / GENERATIVE WORKSPACE</span>
         <h2>Пространство смыслов</h2>
@@ -167,7 +167,7 @@
 <section id="aeon-core-workbench" class="aeon-core-workbench" data-aeon-tab-panel="core-render" role="tabpanel" aria-label="Паспорт текущего смыслового блока">
 <div class="aeon-workbench-head"><div><span class="aeon-workbench-kicker">AEON / SEMANTIC INTELLIGENCE</span><h3>Паспорт смыслового блока</h3><p class="aeon-workbench-description">Краткая карта текущего синтеза: объём, время чтения, тематические опоры и вопрос, который помогает продолжить исследование.</p></div><span class="domain-pill" id="aeon-workbench-state">ОЖИДАНИЕ БЛОКА</span></div>
 <div class="aeon-workbench-metrics"><div class="aeon-workbench-metric"><span>Тематическое направление</span><strong id="aeon-workbench-domain">—</strong></div><div class="aeon-workbench-metric"><span>Слова</span><strong id="aeon-workbench-words">0</strong></div><div class="aeon-workbench-metric"><span>Чтение</span><strong id="aeon-workbench-time">—</strong></div><div class="aeon-workbench-metric"><span>ID блока</span><strong id="aeon-workbench-id">—</strong></div></div>
-<div class="aeon-workbench-tags" id="aeon-workbench-tags" aria-label="Ключевые понятия"></div>
+<div class="aeon-workbench-tags" id="aeon-workbench-tags" role="group" aria-label="Ключові поняття"></div>
 <div class="aeon-workbench-actions"><button type="button" class="btn" id="aeon-workbench-copy">КОПИРОВАТЬ ПАСПОРТ</button><button type="button" class="btn" id="aeon-workbench-reading">ИНСТРУМЕНТЫ ЧТЕНИЯ</button><button type="button" class="btn btn-primary" id="aeon-workbench-question">НОВЫЙ ВОПРОС</button></div>
 <div class="aeon-workbench-question" id="aeon-workbench-question-text" aria-live="polite">После генерации здесь появится вопрос для дальнейшего исследования.</div>
 </section>
@@ -268,7 +268,7 @@
         </div>
     </div>
     <div class="archive-toolbar" id="archive-toolbar" style="display:none;">
-        <input type="text" id="archive-search" class="archive-search" placeholder="Поиск по смыслам, школам, авторам, архетипам или ID..." oninput="drawLib()">
+        <input type="text" id="archive-search" class="archive-search" aria-label="Пошук в архіві" placeholder="Пошук за ідеями, школами, авторами, архетипами або ID..." oninput="drawLib()">
     </div>
     <div id="archive-grid" class="archive-grid"></div>
 </section>

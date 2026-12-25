@@ -121,10 +121,10 @@
         </div>
     </div>
     <div class="header-actions">
-        <button class="btn btn-icon" id="auto-toggle" onclick="toggleAuto()" title="Auto-generation (9 sec)">⟳</button>
+        <button class="btn btn-icon" id="auto-toggle" onclick="toggleAuto()" title="Auto-generation (9 sec)" aria-label="Toggle automatic generation">⟳</button>
         <button class="btn btn-icon" id="audio-toggle" onclick="toggleAudio()" title="Enable or pause generative music" aria-label="Toggle generative music" aria-pressed="false">♫</button>
         <div class="music-track-indicator" id="music-track-indicator" aria-live="polite"><span id="music-track-name">MUSIC IS WAITING TO START</span></div>
-        <div class="music-volume-control" aria-label="Music volume settings">
+        <div class="music-volume-control" role="group" aria-label="Music volume settings">
             <label for="music-volume">VOLUME <output id="music-volume-value" for="music-volume">58%</output></label>
             <input id="music-volume" type="range" min="0" max="100" step="1" value="58" aria-label="Generative music volume">
         </div>
@@ -151,7 +151,7 @@
         <button class="site-nav-command" id="aeon-command-trigger" type="button" aria-haspopup="dialog" aria-controls="aeon-command-overlay"><span class="site-nav-command-label">COMMANDS</span><kbd>Ctrl K</kbd></button>
     </div>
 </nav>
-<div class="workspace-intro" aria-label="Generative core">
+<div class="workspace-intro" role="region" aria-label="Generative core">
     <div class="workspace-intro-copy">
         <span class="workspace-eyebrow"><i></i> AEON / GENERATIVE WORKSPACE</span>
         <h2>A space for ideas</h2>
@@ -165,7 +165,7 @@
 <section id="aeon-core-workbench" class="aeon-core-workbench" data-aeon-tab-panel="core-render" role="tabpanel" aria-label="Current idea block passport">
 <div class="aeon-workbench-head"><div><span class="aeon-workbench-kicker">AEON / SEMANTIC INTELLIGENCE</span><h3>Idea block passport</h3><p class="aeon-workbench-description">A concise map of the current synthesis: length, reading time, key concepts, and a question to guide further exploration.</p></div><span class="domain-pill" id="aeon-workbench-state">WAITING FOR A BLOCK</span></div>
 <div class="aeon-workbench-metrics"><div class="aeon-workbench-metric"><span>Subject area</span><strong id="aeon-workbench-domain">—</strong></div><div class="aeon-workbench-metric"><span>Words</span><strong id="aeon-workbench-words">0</strong></div><div class="aeon-workbench-metric"><span>Reading time</span><strong id="aeon-workbench-time">—</strong></div><div class="aeon-workbench-metric"><span>Block ID</span><strong id="aeon-workbench-id">—</strong></div></div>
-<div class="aeon-workbench-tags" id="aeon-workbench-tags" aria-label="Key concepts"></div>
+<div class="aeon-workbench-tags" id="aeon-workbench-tags" role="group" aria-label="Key concepts"></div>
 <div class="aeon-workbench-actions"><button type="button" class="btn" id="aeon-workbench-copy">COPY PASSPORT</button><button type="button" class="btn" id="aeon-workbench-reading">READING TOOLS</button><button type="button" class="btn btn-primary" id="aeon-workbench-question">NEW QUESTION</button></div>
 <div class="aeon-workbench-question" id="aeon-workbench-question-text" aria-live="polite">A follow-up question will appear here after generation.</div>
 </section>
@@ -266,7 +266,7 @@
         </div>
     </div>
     <div class="archive-toolbar" id="archive-toolbar" style="display:none;">
-        <input type="text" id="archive-search" class="archive-search" placeholder="Search by idea, school, author, archetype, or ID..." oninput="drawLib()">
+        <input type="text" id="archive-search" class="archive-search" aria-label="Search the archive" placeholder="Search by idea, school, author, archetype, or ID..." oninput="drawLib()">
     </div>
     <div id="archive-grid" class="archive-grid"></div>
 </section>
