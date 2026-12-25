@@ -10,7 +10,7 @@ This matrix defines the minimum checks for changes to the published application.
 | Public metadata and documents | node scripts/site-metadata-check.mjs |
 | Browser behavior | Chromium smoke workflow and manual checks of changed features |
 | Localization | Ukrainian, Russian, and English labels, dynamic content, errors, and generated output |
-| Accessibility | Keyboard-only navigation, visible focus, labels, contrast, reduced motion |
+| [Accessibility](ACCESSIBILITY.md) | Keyboard navigation, accessible names, visible focus, contrast, reduced motion, axe-core, and Lighthouse |
 | Responsive layout | Narrow mobile viewport, tablet, and desktop |
 | Persistence | Reload and restore of preferences, drafts, notes, and archive data |
 | Offline behavior | First online visit, cached repeat visit, and service-worker update |
