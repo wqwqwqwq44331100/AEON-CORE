@@ -655,6 +655,7 @@
         const english = window.AEON_LANG === 'en';
         const ukrainian = window.AEON_LANG === 'uk';
         const language = english ? 'en' : ukrainian ? 'uk' : 'ru';
+        const tone = toneSelect.value || 'explainer';
         const topic = clean(topicInput.value).slice(0, 120);
         if (!topic) return originalRenderGenerated();
         if (!currentBlock && typeof window.generateNew === 'function') window.generateNew();
