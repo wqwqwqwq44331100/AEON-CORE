@@ -302,6 +302,10 @@ try{
     await page.locator('#aeon-storyboard-generate').click();
     const englishStoryboard=await page.locator('#aeon-storyboard-output').inputValue();
     assert.ok(englishStoryboard.includes('AEON CORE STORYBOARD')&&englishStoryboard.includes('SCENE 06')&&!/[А-Яа-яЁёІіЇєҐґ]/.test(englishStoryboard));
+    await clickTab(page,'local-backup');
+    assert.equal((await page.locator('#aeon-backup-title').textContent()).trim(),'Backup and recovery');
+    assert.equal((await page.locator('#aeon-backup-local-only').textContent()).trim(),'LOCAL ONLY');
+    assert.equal((await page.locator('#aeon-backup-create').textContent()).trim(),'CREATE RESTORE POINT');
     assert.deepEqual(await untranslatedEnglish(page),[],'English research and storyboard modules contain untranslated Russian text.');
     assert.equal((await page.locator('#aeon-prompt-library-title').textContent()).trim(),'IDEA AND QUESTION LIBRARY');
     await clickTab(page,'customization');
@@ -595,6 +599,7 @@ try{
     assert.deepEqual(await ukrainianPage.locator('#aeon-language-switcher option').allTextContents(),['УКРАЇНСЬКА','РОСІЙСЬКА','АНГЛІЙСЬКА']);
     assert.equal(await ukrainianPage.locator('#aeon-language-switcher').getAttribute('aria-label'),'Мова сайту');
     assert.equal(await ukrainianPage.locator('#aeon-motion-title').textContent(),'РУШІЙ ВІЗУАЛЬНОГО РУХУ');
+    assert.ok((await ukrainianPage.locator('#aeon-motion-description').textContent()).includes('Налаштуйте живу сцену'),'Motion engine description must be native Ukrainian.');
     assert.equal(await ukrainianPage.locator('#aeon-customization-tab').count(),1);
     assert.deepEqual(await untranslatedUkrainian(ukrainianPage),[],'Ukrainian interface contains untranslated Russian-only text: '+JSON.stringify(await untranslatedUkrainian(ukrainianPage)));
     await ukrainianPage.locator('.site-nav-links [data-section-link="studio"]').click();
@@ -654,6 +659,10 @@ try{
     await clickTab(ukrainianPage,'customization');
     assert.equal(await ukrainianPage.locator('#aeon-customization-tab').textContent(),'ОФОРМЛЕННЯ');
     assert.equal(await ukrainianPage.locator('#aeon-custom-title').textContent(),'Налаштування інтерфейсу');
+    await clickTab(ukrainianPage,'local-backup');
+    assert.equal((await ukrainianPage.locator('#aeon-backup-title').textContent()).trim(),'Резервне копіювання та відновлення');
+    assert.equal((await ukrainianPage.locator('#aeon-backup-local-only').textContent()).trim(),'ЛИШЕ ЛОКАЛЬНО');
+    assert.equal((await ukrainianPage.locator('#aeon-backup-create').textContent()).trim(),'СТВОРИТИ ТОЧКУ');
     await ukrainianPage.locator('#aeon-custom-width').evaluate(element=>{element.value='1520';element.dispatchEvent(new Event('input',{bubbles:true}));});
     assert.equal(JSON.parse(await ukrainianPage.evaluate(()=>localStorage.getItem('aeon_core_customization_v1'))).width,1520);
     assert.deepEqual(await untranslatedUkrainian(ukrainianPage),[],'Ukrainian feature panels contain untranslated Russian-only text: '+JSON.stringify(await untranslatedUkrainian(ukrainianPage)));
