@@ -572,7 +572,6 @@ try{
     const reduceMotion=await englishPage.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
     assert.equal(typeof reduceMotion,'boolean');
     await englishPage.close();
-    await englishPage.close();
 
     const ukrainianPage=await newPage();
     await ukrainianPage.goto('http://127.0.0.1:4173/uk/',{waitUntil:'networkidle'});
