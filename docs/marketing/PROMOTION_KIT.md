@@ -1,12 +1,12 @@
 # AEON CORE Promotion Kit
 
-[Русский](PROMOTION_KIT.ru.md) | **English**
+[Українська](PROMOTION_KIT.uk.md) | [Русский](PROMOTION_KIT.ru.md) | **English**
 
 ## Positioning
 
 **Tagline:** A local-first browser studio for structured writing, procedural art, and ambient audio.
 
-**Short description:** AEON CORE combines local text-generation tools, creative writing workspaces, browser-rendered visuals, ambient audio, reading tools, and a personal archive in a bilingual web application.
+**Short description:** AEON CORE combines local text-generation tools, creative writing workspaces, browser-rendered visuals, ambient audio, reading tools, and a personal archive in a multilingual web application.
 
 **Public application:** https://wqwqwqwq44331100.github.io/AEON-CORE/
 
@@ -14,7 +14,7 @@
 
 - Runs as a static browser application.
 - Uses built-in templates and procedural logic rather than a hosted AI model.
-- Offers Russian and English interfaces.
+- Offers Ukrainian, Russian, and English interfaces.
 - Includes writing, outlining, idea development, storyboard, reading, and note tools.
 - Creates procedural visuals and synthesized audio in the browser.
 - Stores personal content locally in the browser profile.
@@ -25,7 +25,7 @@
 
 **English**
 
-AEON CORE is a bilingual, local-first browser workspace for structured writing, idea development, procedural visuals, ambient audio, reading, and personal archiving. Its built-in generators run locally in the browser; no hosted AI model or project account is required. Explore the current application at https://wqwqwqwq44331100.github.io/AEON-CORE/.
+AEON CORE is a multilingual, local-first browser workspace for structured writing, idea development, procedural visuals, ambient audio, reading, and personal archiving. Its built-in generators run locally in the browser; no hosted AI model or project account is required. Explore the current application at https://wqwqwqwq44331100.github.io/AEON-CORE/.
 
 **Russian**
 
@@ -35,7 +35,7 @@ AEON CORE — двуязычная локальная браузерная ср�
 
 **English**
 
-Meet AEON CORE: a local-first browser studio for structured writing, procedural visuals, ambient audio, and personal notes. Russian and English interfaces, browser-side generation, and no project account required. Explore: https://wqwqwqwq44331100.github.io/AEON-CORE/
+Meet AEON CORE: a local-first browser studio for structured writing, procedural visuals, ambient audio, and personal notes. Ukrainian, Russian, and English interfaces, browser-side generation, and no project account required. Explore: https://wqwqwqwq44331100.github.io/AEON-CORE/
 
 **Russian**
 
