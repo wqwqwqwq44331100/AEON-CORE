@@ -272,7 +272,6 @@ try{
     assert.ok(englishStoryboard.includes('AEON CORE STORYBOARD')&&englishStoryboard.includes('SCENE 06')&&!/[А-Яа-яЁёІіЇєҐґ]/.test(englishStoryboard));
     assert.deepEqual(await untranslatedEnglish(page),[],'English research and storyboard modules contain untranslated Russian text.');
     assert.equal((await page.locator('#aeon-prompt-library-title').textContent()).trim(),'IDEA AND QUESTION LIBRARY');
-    await openToolbox(page);
     await clickTab(page,'customization');
     assert.equal(await page.locator('#aeon-customization-tab').textContent(),'APPEARANCE');
     await page.close();
