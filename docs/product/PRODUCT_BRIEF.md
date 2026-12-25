@@ -1,6 +1,6 @@
 # AEON CORE — Product Brief
 
-[Русский](PRODUCT_BRIEF.ru.md) | **English**
+[Українська](PRODUCT_BRIEF.uk.md) | [Русский](PRODUCT_BRIEF.ru.md) | **English**
 
 ## Positioning
 
@@ -15,7 +15,7 @@ AEON CORE is a local-first browser workspace for structured writing, philosophic
 - Browser-rendered procedural visual scenes and ambient audio synthesis.
 - Zen reading mode, text editing, personal notes, timers, and a local archive.
 - Optional encrypted Core archive using browser Web Crypto with a custom master password.
-- Russian and English interfaces.
+- Ukrainian, Russian, and English interfaces.
 - PWA manifest and same-origin service-worker caching for repeat visits.
 
 ## Architecture
