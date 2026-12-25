@@ -325,7 +325,7 @@ if(!language.includes('const replaceUkrainianFragments = value => {')||!language
 if(!language.includes('const revealPage = () => {')||!language.includes('core.childElementCount > 0')||!language.includes("requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('aeon-language-pending')))"))errors.push('English language gate must wait until the core block is rendered and translated.');
 for(const pair of ["['ИНСТРУМЕНТЫ','TOOLS']","['ФОРМАТ МАТЕРИАЛА','CONTENT FORMAT']","['симв.','chars']","Up to 4,000 characters.","AEON CORE assembles material from built-in subject templates"])if(!language.includes(pair))errors.push('English dynamic interface translations are incomplete: '+pair+'.');
 for(const pair of ["['СЛОВА','WORDS']","['СИМВОЛЫ','CHARACTERS']","['АБЗАЦЫ','PARAGRAPHS']","['символов','characters']"])if(!language.includes(pair))errors.push('English reading statistics translations are incomplete: '+pair+'.');
-if(!language.includes("language === 'en' ? '../LICENSE' : language === 'uk' ? '../LICENSE.uk.md' : '../LICENSE.ru.md'"))errors.push('Language-specific license links are missing.');
+if(!language.includes("language === 'en' ? '../LICENSE' : language === 'uk' ? '../docs/uk/legal/LICENSE.md' : '../docs/ru/legal/LICENSE.md'"))errors.push('Language-specific license links are missing.');
 for(const phrase of ['СРАВНЕНИЕ','ВЕРСИЯ A','ВЕРСИЯ B','ПРОВЕРКА ФАЙЛА','SHA-256'])if(!language.includes(phrase))errors.push('Missing translation: '+phrase);
 if(!read('assets/js/22-text-comparison.js').includes("getElementById('aeon-toolbox-compare-run')"))errors.push('Text comparison tool is missing.');
 if(!read('assets/js/23-sha256-checker.js').includes('crypto.subtle.digest'))errors.push('SHA-256 checker is missing.');
@@ -370,8 +370,8 @@ const ambientSource=read('assets/js/28-ambient-engine.js');
 for(const scene of ['spiral','constellation','ribbons'])if(!ambientSource.includes("'"+scene+"'"))errors.push('Ambient engine scene is missing: '+scene+'.');
 if(!read('assets/js/25-generation-context.js').includes('CAUSAL PATHWAY MAP')||!read('assets/js/25-generation-context.js').includes('КАРТА'))errors.push('Expanded causal analysis generation is missing.');
 if(/[А-Яа-яЁёІіЇїЄєҐґ]/.test(read('en/index.html')))errors.push('English HTML contains untranslated Cyrillic text.');
-for(const pair of [['README.md','README.ru.md','README.uk.md'],['SECURITY.md','SECURITY.ru.md','SECURITY.uk.md'],['LICENSE','LICENSE.ru.md','LICENSE.uk.md']])for(const file of pair)if(!exists(file))errors.push(file+' is missing from the trilingual document set.');
-if(!read('README.md').includes('Research laboratory')||!read('README.ru.md').includes('Исследовательская лаборатория')||!read('README.uk.md').includes('Дослідницька лабораторія')||!read('README.md').includes('Storyboard studio')||!read('README.ru.md').includes('Студия раскадровки')||!read('README.uk.md').includes('розкадрування'))errors.push('Trilingual documentation does not describe the new generators.');
+for(const pair of [['docs/en/README.md','docs/ru/README.md','docs/uk/README.md'],['docs/en/legal/SECURITY.md','docs/ru/legal/SECURITY.md','docs/uk/legal/SECURITY.md'],['docs/en/legal/LICENSE.md','docs/ru/legal/LICENSE.md','docs/uk/legal/LICENSE.md']])for(const file of pair)if(!exists(file))errors.push(file+' is missing from the canonical language folders.');
+if(!read('docs/en/README.md').includes('Research laboratory')||!read('docs/ru/README.md').includes('Исследовательская лаборатория')||!read('docs/uk/README.md').includes('Дослідницька лабораторія')||!read('docs/en/README.md').includes('Storyboard studio')||!read('docs/ru/README.md').includes('Студия раскадровки')||!read('docs/uk/README.md').includes('розкадрування'))errors.push('Trilingual documentation does not describe the new generators.');
 const russianManifest=JSON.parse(read('manifest.webmanifest'));
 const englishManifest=JSON.parse(read('manifest.en.webmanifest'));
 const ukrainianManifest=JSON.parse(read('manifest.uk.webmanifest'));
@@ -380,12 +380,12 @@ if(!read('ru/index.html').includes('<html lang="ru">')||!read('en/index.html').i
 if(!read('index.html').includes('href="./uk/"')||!read('index.html').includes('href="./ru/"')||!read('index.html').includes('href="./en/"'))errors.push('The language gateway must expose all language pages.');
 const markdownHeadingCount=value=>(value.match(/^#{1,3}\s/gm)||[]).length;
 const numberedHeadingCount=value=>(value.match(/^\d+\.\s+[A-ZА-ЯЁ]/gm)||[]).length;
-for(const pair of [['README.md','README.ru.md'],['SECURITY.md','SECURITY.ru.md']])if(markdownHeadingCount(read(pair[0]))!==markdownHeadingCount(read(pair[1])))errors.push(pair[0]+' and '+pair[1]+' have different document section counts.');
-if(numberedHeadingCount(read('LICENSE'))!==numberedHeadingCount(read('LICENSE.ru.md')))errors.push('English and Russian project license sections are not aligned.');
+for(const pair of [['docs/en/README.md','docs/ru/README.md'],['docs/en/legal/SECURITY.md','docs/ru/legal/SECURITY.md']])if(markdownHeadingCount(read(pair[0]))!==markdownHeadingCount(read(pair[1])))errors.push(pair[0]+' and '+pair[1]+' have different document section counts.');
+if(numberedHeadingCount(read('docs/en/legal/LICENSE.md'))!==numberedHeadingCount(read('docs/ru/legal/LICENSE.md')))errors.push('English and Russian project license sections are not aligned.');
 const allowedRussianLabels=/Русский|РУССКИЙ|Українська|УКРАЇНСЬКА/g;
 for(const file of ['README.md','SECURITY.md','LICENSE','manifest.en.webmanifest'])if(/[А-Яа-яЁёІіЇїЄєҐґ]/.test(read(file).replace(allowedRussianLabels,'')))errors.push(file+' contains untranslated Russian text.');
 if(!read('README.md').includes('РУССКИЙ')||!read('SECURITY.md').includes('[Русский]'))errors.push('English documentation must retain explicit links to the Russian language resources.');
-for(const file of ['README.ru.md','SECURITY.ru.md','LICENSE.ru.md','manifest.webmanifest'])if(!/[А-Яа-яЁёІіЇїЄєҐґ]/.test(read(file)))errors.push(file+' is missing its Russian-language content.');
+for(const file of ['docs/ru/README.md','docs/ru/legal/SECURITY.md','docs/ru/legal/LICENSE.md','manifest.webmanifest'])if(!/[А-Яа-яЁёІіЇїЄєҐґ]/.test(read(file)))errors.push(file+' is missing its Russian-language content.');
 const ambientEngine=read('assets/js/28-ambient-engine.js');
 if(!ambientEngine.includes('aeon_core_motion_engine_v1')||!ambientEngine.includes('requestAnimationFrame')||!ambientEngine.includes('prefers-reduced-motion')||!ambientEngine.includes('aeon:languagechange'))errors.push('Visual motion engine, local persistence, or reduced-motion support is missing.');
 if(!ambientEngine.includes("uk:{kicker:'AEON / АТМОСФЕРНИЙ РУШІЙ'")||!ambientEngine.includes("РУХ ПРИЗУПИНЕНО"))errors.push('Visual motion engine must provide native Ukrainian controls and status messages.');
@@ -431,7 +431,7 @@ for(const page of pages)if(read(page).includes('aeon-language-switcher-v3'))erro
 if(read('assets/js/21-language.js').includes('aeon-v3-mark')||read('assets/js/21-language.js').includes('aeon-language-switcher-v3'))errors.push('Legacy visible version badge or versioned language-switcher ID remains.');
 if(css.includes('.aeon-v3-mark')||css.includes('aeon-language-switcher-v3'))errors.push('Legacy visible version styling remains.');
 if(!read('assets/js/11-interface-plus.js').includes("window.AEON_LANG === 'en' ? 'en-US' : window.AEON_LANG === 'uk' ? 'uk-UA' : 'ru-RU'"))errors.push('Speech synthesis language does not follow the selected language.');
-for(const file of ['README.ru.md','SECURITY.ru.md','LICENSE','LICENSE.ru.md'])if(!exists(file))errors.push(file+' is missing.');
+for(const file of ['README.ru.md','SECURITY.ru.md','LICENSE','LICENSE.ru.md','docs/en/README.md','docs/ru/README.md','docs/uk/README.md','docs/en/legal/SECURITY.md','docs/ru/legal/SECURITY.md','docs/uk/legal/SECURITY.md'])if(!exists(file))errors.push(file+' is missing.');
 for(const file of ['.github/workflows/static.yml','.github/workflows/quality.yml'])if(!read(file).includes('paths:'))errors.push(file+': path filters are missing.');
 if(!read('.github/workflows/static.yml').includes('upload-pages-artifact@v5.0.1'))errors.push('Pages artifact upload action is missing.');
 if(!read('.github/workflows/static.yml').includes('deploy-pages@v5.0.1'))errors.push('Pages deployment action is missing.');
@@ -449,8 +449,8 @@ for(const page of pages){
     const source=read(page);
     for(const marker of ['id="studio-architecture"','id="studio-variation-level"','id="studio-variation-level-value"','id="zen-toggle"','value="deep"','value="treatise"'])if(!source.includes(marker))errors.push(page+': missing '+marker+'.');
 }
-if(!read('README.md').includes('complete-treatise')||!read('README.ru.md').includes('полный объём'))errors.push('Multilingual documentation is missing the advanced writing modes.');
-if(!read('README.md').includes('Zen focus mode now includes a dedicated reader')||!read('README.ru.md').includes('отдельную читалку'))errors.push('Multilingual documentation is missing the complete Zen reader features.');
+if(!read('README.md').includes('complete-treatise')||!read('docs/ru/README.md').includes('полный объём')||!read('docs/uk/README.md').includes('Повний обсяг'))errors.push('Multilingual documentation is missing the advanced writing modes.');
+if(!read('README.md').includes('Zen focus mode now includes a dedicated reader')||!read('docs/ru/README.md').includes('отдельную читалку')||!read('docs/uk/README.md').includes('окрему читалку'))errors.push('Multilingual documentation is missing the complete Zen reader features.');
 
 if(errors.length){
     for(const error of errors)console.error('FAIL '+error);
