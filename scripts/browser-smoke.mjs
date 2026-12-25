@@ -281,6 +281,7 @@ try{
     await page.waitForURL('**/en/');
     await launch(page);
     assert.equal(await page.evaluate(()=>window.AEON_LANG),'en');
+    assert.ok((await page.locator('#studio .studio-lead').textContent()).includes('Create explanations'),'English Studio introduction must be rendered natively.');
     await openToolbox(page);
     const toolboxTabLayout=await page.locator('.aeon-toolbox-tabs').evaluate(element=>({flexWrap:getComputedStyle(element).flexWrap,overflowX:getComputedStyle(element).overflowX,display:getComputedStyle(element.closest('#aeon-toolbox-dialog')).display,head:element.previousElementSibling.getBoundingClientRect().toJSON(),tabs:element.getBoundingClientRect().toJSON()}));
     assert.equal(toolboxTabLayout.flexWrap,'nowrap','Toolbox tabs must stay in one row.');
@@ -599,6 +600,7 @@ try{
     await ukrainianPage.locator('.site-nav-links [data-section-link="studio"]').click();
     await ukrainianPage.locator('#studio').waitFor({state:'visible'});
     assert.equal((await ukrainianPage.locator('#studio .studio-title').textContent()).trim(),'Універсальна студія знань');
+    assert.ok((await ukrainianPage.locator('#studio .studio-lead').textContent()).includes('Створюйте пояснення'),'Ukrainian Studio introduction must be rendered natively.');
     await ukrainianPage.locator('#studio-topic').fill('Етика систем автоматизованого ухвалення рішень');
     await ukrainianPage.locator('#studio-tone').selectOption('meditative');
     await ukrainianPage.locator('#studio-generate').click();
