@@ -596,7 +596,7 @@
         if (domain) domain.textContent = q.domain;
         const hud = $('.visual-hud span:first-child');
         const sigHud = $('.visual-hud span:last-child');
-        if (hud) hud.textContent = `${english ? 'ARCHETYPE' : 'АРХЕТИП'}: ${q.archetype}`;
+        if (hud) hud.textContent = `${english ? 'ARCHETYPE' : ukrainian ? 'АРХЕТИП' : 'АРХЕТИП'}: ${q.archetype}`;
         if (sigHud) sigHud.textContent = `SIG: ${String(q.sig).slice(0, 10)}`;
         updateContextPanel(q);
         const caption = $('.visual-caption');
@@ -653,6 +653,8 @@
     const originalRenderGenerated = renderGenerated;
     function renderWithFormat() {
         const english = window.AEON_LANG === 'en';
+        const ukrainian = window.AEON_LANG === 'uk';
+        const language = english ? 'en' : ukrainian ? 'uk' : 'ru';
         const topic = clean(topicInput.value).slice(0, 120);
         if (!topic) return originalRenderGenerated();
         if (!currentBlock && typeof window.generateNew === 'function') window.generateNew();
@@ -719,8 +721,8 @@
         const status = $('#studio-output-status');
         if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${result.text.length} CHARACTERS` : ukrainian ? `ГОТОВО • ${result.profile.label.toUpperCase()} • ${result.text.length} СИМВОЛІВ` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${result.text.length} СИМВОЛОВ`;
         const save = $('.btn-save');
-        if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? (english ? '★ IN VAULT' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : '☆ СОХРАНИТЬ');
-        if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);
+        if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? (english ? '★ IN VAULT' : ukrainian ? '★ У СЕЙФІ' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : ukrainian ? '☆ ЗБЕРЕГТИ' : '☆ СОХРАНИТЬ');
+        if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : ukrainian ? `Матеріал створено • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);
     }
 
     window.AEON_GENERATE_STUDIO = renderWithFormat;
@@ -806,7 +808,7 @@
         }
         if (button.id === 'studio-copy') {
             if (!output.value.trim()) return showToast(languageText('Сначала создайте материал','Generate content first','Спочатку створіть матеріал'))
-            if (navigator.clipboard?.writeText) navigator.clipboard.writeText(output.value).then(() => showToast(languageText('Материал скопирован','Content copied','Матеріал скопійовано'))).catch(() => { output.focus(); output.select(); document.execCommand('copy'); showToast(window.AEON_LANG === 'en' ? 'Content copied' : 'Материал скопирован'); });
+            if (navigator.clipboard?.writeText) navigator.clipboard.writeText(output.value).then(() => showToast(languageText('Материал скопирован','Content copied','Матеріал скопійовано'))).catch(() => { output.focus(); output.select(); document.execCommand('copy'); showToast(languageText('Материал скопирован','Content copied','Матеріал скопійовано')); });
             else { output.focus(); output.select(); document.execCommand('copy'); showToast(window.AEON_LANG === 'en' ? 'Content copied' : 'Материал скопирован'); }
             return;
         }
