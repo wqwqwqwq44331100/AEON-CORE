@@ -247,7 +247,7 @@ for(const page of pages){
     }
 }
 
-if(!read('404.html').includes('<html lang="uk">')||!read('404.html').includes('name="robots" content="noindex,follow"'))errors.push('404 page must be a Ukrainian noindex recovery page.');
+if(!read('404.html').includes('<html lang="uk">')||!read('404.html').includes('name="robots" content="noindex,follow"')||!read('404.html').includes('https://wqwqwqwq44331100.github.io/AEON-CORE/uk/'))errors.push('404 page must be a Ukrainian noindex recovery page with a working locale link.');
 const gateway=read('index.html');
 const gatewayParsed=scanHtml(gateway);
 if(!gatewayParsed.tags.some(tag=>tag.name==='a'&&tag.attributes.href==='./uk/'))errors.push('Language gateway must link to the Ukrainian page.');
