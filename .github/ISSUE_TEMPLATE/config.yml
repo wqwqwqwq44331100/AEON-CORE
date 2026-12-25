@@ -1,8 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Security vulnerability reporting
+  - name: Security reporting / Повідомлення про вразливість / Сообщение об уязвимости
     url: https://github.com/wqwqwqwq44331100/AEON-CORE/blob/main/SECURITY.md
-    about: Read the private reporting instructions. Do not disclose exploit details in an issue.
-  - name: General support
+    about: Report security vulnerabilities privately. Do not publish exploit details in an issue.
+  - name: Accessibility statement / Доступність / Доступность
+    url: https://github.com/wqwqwqwq44331100/AEON-CORE/blob/main/docs/uk/quality/ACCESSIBILITY.md
+    about: Read the accessibility guidance and reporting requirements.
+  - name: General support / Підтримка / Поддержка
     url: https://github.com/wqwqwqwq44331100/AEON-CORE/blob/main/SUPPORT.md
     about: Read support guidance before opening a request.

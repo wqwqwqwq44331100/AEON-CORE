@@ -5,7 +5,7 @@ labels: []
 body:
   - type: markdown
     attributes:
-      value: "Do not include passwords, personal information, private archives, API keys, or security exploit details. Use the private reporting guidance in SECURITY.md for vulnerabilities."
+      value: "Do not include passwords, personal information, private archives, API keys, or security exploit details. Read the Ukrainian, Russian, or English SECURITY.md instructions and report vulnerabilities privately."
   - type: input
     id: page
     attributes:
@@ -32,9 +32,10 @@ body:
     attributes:
       label: Interface language
       options:
+        - Ukrainian
         - Russian
         - English
-        - Both
+        - All three languages
     validations:
       required: true
   - type: textarea

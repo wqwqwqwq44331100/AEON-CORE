@@ -28,7 +28,8 @@ body:
     attributes:
       label: Language impact
       options:
-        - Russian and English
+        - Ukrainian, Russian, and English
+        - Ukrainian only
         - Russian only
         - English only
         - No interface text
@@ -41,5 +42,5 @@ body:
       options:
         - label: The proposal can work without a remote backend or third-party analytics.
           required: false
-        - label: I have considered privacy, accessibility, and the current project license.
+        - label: I have considered all three interface languages, privacy, accessibility, and the current project license.
           required: true

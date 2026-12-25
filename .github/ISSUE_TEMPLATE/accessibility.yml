@@ -1,0 +1,65 @@
+name: Accessibility issue
+description: Report a barrier involving keyboard, screen reader, contrast, motion, zoom, or another access need
+title: "[Accessibility]: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: "Please avoid personal or medical details. Do not include passwords, private archives, confidential text, or security exploit details. Security vulnerabilities must be reported privately through SECURITY.md. / Не додавайте особисті чи медичні дані. / Не добавляйте личные или медицинские сведения."
+  - type: input
+    id: page
+    attributes:
+      label: Affected page or feature
+      placeholder: "For example: Creative Studio, Toolbox, Zen reader"
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Interface language
+      options:
+        - Ukrainian
+        - Russian
+        - English
+        - All three languages
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, version, and operating system
+      placeholder: "For example: Chrome 159 on Windows 11"
+    validations:
+      required: true
+  - type: input
+    id: assistive-technology
+    attributes:
+      label: Assistive technology or access setting
+      description: "Optional. For example: NVDA, VoiceOver, keyboard only, 200% zoom, reduced motion."
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Provide a short sequence using synthetic content.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected accessible behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual barrier
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional non-sensitive context
+    validations:
+      required: false
