@@ -157,7 +157,7 @@ if (required.every(file => fs.existsSync(root + '/' + file))) {
     if (!read('docs/legal/README.uk.md').includes('UA_COMPLIANCE_CHECKLIST.uk.md')) errors.push('Ukrainian legal index is missing the Ukraine compliance checklist.');
     const notFound = read('404.html');
     if (!notFound.includes('<html lang="uk">') || !notFound.includes('name="robots" content="noindex,follow"')) errors.push('404.html must be a Ukrainian, non-indexed recovery page.');
-    if (!notFound.includes('href="./uk/"') || !notFound.includes('href="./ru/"') || !notFound.includes('href="./en/"')) errors.push('404.html must expose all supported language routes.');
+    if (!notFound.includes('href="https://wqwqwqwq44331100.github.io/AEON-CORE/uk/"') || !notFound.includes('href="https://wqwqwqwq44331100.github.io/AEON-CORE/ru/"') || !notFound.includes('href="https://wqwqwqwq44331100.github.io/AEON-CORE/en/"')) errors.push('404.html must expose all supported language routes.');
 
 }
 
