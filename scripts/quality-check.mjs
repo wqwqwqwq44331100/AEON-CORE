@@ -348,6 +348,7 @@ if(!css.includes('@keyframes aeon-toolbox-arrive{from{opacity:0}to{opacity:1}}')
 if(!read('assets/js/24-local-backup.js').includes('indexedDB.open'))errors.push('Local IndexedDB backup manager is missing.');
 const backup=read('assets/js/24-local-backup.js');
 if(!backup.includes('const maxSnapshots = 8')||!backup.includes("vault.enc === true")||!backup.includes('SHA-256'))errors.push('Local backup retention, encrypted-vault filtering, or checksum validation is missing.');
+if(!backup.includes('const ukrainianCopy=new Map(')||!backup.includes("language()==='uk'?(ukrainianCopy.get(ru)||ru)" )||!backup.includes('ЛИШЕ ЛОКАЛЬНО'))errors.push('Local backup manager must provide native Ukrainian labels, errors, and status text.');
 if(!exists('scripts/browser-smoke.mjs'))errors.push('Chromium browser smoke tests are missing.');
 if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v38'"))errors.push('Service worker cache version was not updated.');
 if(!css.includes('.aeon-backup-panel'))errors.push('Local backup manager styles are missing.');
@@ -387,6 +388,7 @@ if(!read('README.md').includes('РУССКИЙ')||!read('SECURITY.md').includes(
 for(const file of ['README.ru.md','SECURITY.ru.md','LICENSE.ru.md','manifest.webmanifest'])if(!/[А-Яа-яЁёІіЇїЄєҐґ]/.test(read(file)))errors.push(file+' is missing its Russian-language content.');
 const ambientEngine=read('assets/js/28-ambient-engine.js');
 if(!ambientEngine.includes('aeon_core_motion_engine_v1')||!ambientEngine.includes('requestAnimationFrame')||!ambientEngine.includes('prefers-reduced-motion')||!ambientEngine.includes('aeon:languagechange'))errors.push('Visual motion engine, local persistence, or reduced-motion support is missing.');
+if(!ambientEngine.includes("uk:{kicker:'AEON / АТМОСФЕРНИЙ РУШІЙ'")||!ambientEngine.includes("РУХ ПРИЗУПИНЕНО"))errors.push('Visual motion engine must provide native Ukrainian controls and status messages.');
 if(!read('assets/css/11-ambient-engine.css').includes('.aeon-motion-deck')||!read('assets/css/11-ambient-engine.css').includes('aeon-motion-reveal'))errors.push('Visual motion engine styles and reveal transitions are missing.');
 if(!read('assets/js/26-local-customization.js').includes('normalizeMotionTransfer')||!read('assets/js/26-local-customization.js').includes('aeon_core_motion_engine_v1'))errors.push('Portable profiles must validate and transfer visual motion settings.');
 for(const page of pages)if(!read(page).includes('25-generation-context.js'))errors.push(page+': extended generation context script is not loaded.');
