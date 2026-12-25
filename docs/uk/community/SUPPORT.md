@@ -1,3 +1,6 @@
+# Підтримка
+
+[Русский](../../ru/community/SUPPORT.md) | [English](../../en/community/SUPPORT.md) | **Українська**
 
 ## Форми звернень до проєкту
 
