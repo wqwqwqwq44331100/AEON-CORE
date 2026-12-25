@@ -1,6 +1,6 @@
 # Контрольний список поширення та запуску
 
-[Русский](DISTRIBUTION_CHECKLIST.ru.md) | [English](DISTRIBUTION_CHECKLIST.md) | **Українська**
+[Русский](../../ru/marketing/DISTRIBUTION_CHECKLIST.md) | [English](../../en/marketing/DISTRIBUTION_CHECKLIST.md) | **Українська**
 
 Цей список готує проєкт до поширення. Він не означає, що заявки вже подані або що сторонні каталоги схвалили проєкт.
 

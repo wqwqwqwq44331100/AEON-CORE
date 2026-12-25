@@ -1,6 +1,6 @@
 # Розміщення та розгортання AEON CORE
 
-[Русский](HOSTING_AND_DEPLOYMENT.ru.md) | [English](HOSTING_AND_DEPLOYMENT.md) | **Українська**
+[Русский](../../ru/operations/HOSTING_AND_DEPLOYMENT.md) | [English](../../en/operations/HOSTING_AND_DEPLOYMENT.md) | **Українська**
 
 ## Поточна схема
 

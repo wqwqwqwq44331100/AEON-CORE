@@ -1,6 +1,6 @@
 # Інструкція випуску AEON CORE
 
-[Русский](RELEASE_RUNBOOK.ru.md) | [English](RELEASE_RUNBOOK.md) | **Українська**
+[Русский](../../ru/operations/RELEASE_RUNBOOK.md) | [English](../../en/operations/RELEASE_RUNBOOK.md) | **Українська**
 
 ## Модель випуску
 

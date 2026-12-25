@@ -1,6 +1,6 @@
 # Правова готовність AEON CORE для України
 
-[English](UA_COMPLIANCE_CHECKLIST.md) | [Русский](UA_COMPLIANCE_CHECKLIST.ru.md) | **Українська**
+[Русский](../../ru/legal/UA_COMPLIANCE_CHECKLIST.md) | [English](../../en/legal/UA_COMPLIANCE_CHECKLIST.md) | **Українська**
 
 Дата перевірки: 25 грудня 2026 року. Це технічний перелік готовності, а не юридичний висновок або гарантія відповідності.
 
