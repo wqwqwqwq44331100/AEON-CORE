@@ -671,7 +671,7 @@
             poetic: 'Ідея «'+topic+'» — ОБРАЗ, КОНТРАСТ І МЕТАФОРА'
         };
         const formattedText = formatText(sourceResult.text, key, topic, sourceResult.profile);
-        const localizedText = ukrainian ? nativeUkrainianStyleLead[tone]+'\n\n'+formattedText : formattedText;
+        const localizedText = ukrainian ? (nativeUkrainianStyleLead[tone] || nativeUkrainianStyleLead.meditative)+'\n\n'+formattedText : formattedText;
         result.text = makeDistinctMaterial(localizedText,topic,language);
         const q = currentBlock;
         q.subjectWord = topic;
