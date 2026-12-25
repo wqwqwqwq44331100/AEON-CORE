@@ -1,6 +1,6 @@
 # Contributing to AEON CORE
 
-[Українська](CONTRIBUTING.uk.md) | [Русский](CONTRIBUTING.ru.md) | **English**
+[Українська](../../uk/community/CONTRIBUTING.md) | [Русский](../../ru/community/CONTRIBUTING.md) | **English**
 
 Thank you for taking the time to improve AEON CORE. The project is maintained as a static, browser-based application. The repository is public, but the project uses a custom proprietary personal and non-commercial license; it is not an OSI-approved open-source project.
 

@@ -1,6 +1,6 @@
 # AEON CORE Copyright Notice
 
-[Русский](COPYRIGHT.ru.md) | [Українська](COPYRIGHT.uk.md) | **English**
+[Українська](../../uk/legal/COPYRIGHT.md) | [Русский](../../ru/legal/COPYRIGHT.md) | **English**
 
 Rights holder and public contact supplied for the project: **Ivan Rozumnyi**. Contact: **exmoril.one@gmail.com**. Country: **Ukraine**.
 

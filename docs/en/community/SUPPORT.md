@@ -1,6 +1,6 @@
 # Support
 
-[Українська](SUPPORT.uk.md) | [Русский](SUPPORT.ru.md) | **English**
+[Українська](../../uk/community/SUPPORT.md) | [Русский](../../ru/community/SUPPORT.md) | **English**
 
 ## Project contact
 
