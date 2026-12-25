@@ -7,6 +7,8 @@ const required = [
     'CONTRIBUTING.md',
     'CONTRIBUTING.ru.md',
     'README.uk.md',
+    'uk/index.html',
+    'manifest.uk.webmanifest',
     'CONTRIBUTING.uk.md',
     'CODE_OF_CONDUCT.md',
     'CODE_OF_CONDUCT.ru.md',
@@ -146,11 +148,10 @@ if (required.every(file => fs.existsSync(root + '/' + file))) {
         if (!englishReadme.includes(marker)) errors.push('README.md does not link to ' + marker + '.');
     }
     for (const marker of ['CONTRIBUTING.ru.md', 'PRIVACY.ru.md', 'docs/README.ru.md', 'TERMS_OF_USE.ru.md', 'COPYRIGHT.ru.md', 'LEGAL_NOTICE.ru.md']) {
+        if (!russianReadme.includes(marker)) errors.push('README.ru.md does not link to ' + marker + '.');
+    }
     for (const marker of ['CONTRIBUTING.uk.md', 'PRIVACY.uk.md', 'docs/README.uk.md', 'TERMS_OF_USE.uk.md', 'COPYRIGHT.uk.md', 'LEGAL_NOTICE.uk.md']) {
         if (!ukrainianReadme.includes(marker)) errors.push('README.uk.md does not link to ' + marker + '.');
-    }
-
-        if (!russianReadme.includes(marker)) errors.push('README.ru.md does not link to ' + marker + '.');
     }
     if (!read('docs/legal/README.uk.md').includes('UA_COMPLIANCE_CHECKLIST.uk.md')) errors.push('Ukrainian legal index is missing the Ukraine compliance checklist.');
 }
