@@ -22,7 +22,8 @@ const hasLabel=(html,id)=>{
 };
 for(const [file,locale] of pages){
     const html=read(file);
-    if(!new RegExp('<html\\b[^>]*\\blang=["\\']'+locale+'["\\']','i').test(html))errors.push(file+': document language is missing or incorrect.');
+    const languageMatch=html.match(/<html\\b[^>]*\\blang=(?:"([^"]*)"|'([^']*)')/i);
+    if((languageMatch?.[1]??languageMatch?.[2])!==locale)errors.push(file+': document language is missing or incorrect.');
     if(!html.includes('class="skip-link" href="#core-render"')||!/<main\b[^>]*id="core-render"/i.test(html))errors.push(file+': a working skip link and main landmark are required.');
     if(!/<nav\b[^>]*aria-label=/i.test(html))errors.push(file+': primary navigation needs an accessible name.');
     if(!/<header\b/i.test(html)||!/<footer\b/i.test(html))errors.push(file+': header and footer landmarks are required.');
