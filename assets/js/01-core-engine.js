@@ -448,16 +448,24 @@ window.initSystem = () => {
 const syncAudioButton = () => {
     const btn = document.getElementById('audio-toggle');
     const active = Boolean(actx && actx.state === 'running');
+    const language=window.AEON_LANG||document.documentElement.lang||'ru';
+    const english=language==='en';
+    const ukrainian=language==='uk';
     if (btn) {
         btn.textContent = active ? '♫' : '♪';
-        btn.title = active ? 'Приостановить непрерывную генеративную музыку' : 'Продолжить генеративную музыку';
+        btn.title = english
+            ? (active?'Pause continuous generative music':'Resume generative music')
+            : ukrainian
+                ? (active?'Призупинити безперервну генеративну музику':'Продовжити генеративну музику')
+                : (active?'Приостановить непрерывную генеративную музыку':'Продолжить генеративную музыку');
+        btn.setAttribute('aria-label',english?'Toggle generative music':ukrainian?'Перемкнути генеративну музику':'Переключить генеративную музыку');
         btn.setAttribute('aria-pressed', String(active));
     }
     const indicator = document.getElementById('music-track-indicator');
     const label = document.getElementById('music-track-name');
     if (indicator) indicator.classList.toggle('active', active);
-    if (label && !active && !musicCurrentTrack) label.textContent = 'МУЗЫКА ОЖИДАЕТ ЗАПУСКА';
-    else if (label && !active) label.textContent = `ПАУЗА: ${musicCurrentTrack.label}`;
+    if (label && !active && !musicCurrentTrack) label.textContent = english?'MUSIC IS WAITING TO START':ukrainian?'МУЗИКА ОЧІКУЄ НА ЗАПУСК':'МУЗЫКА ОЖИДАЕТ ЗАПУСКА';
+    else if (label && !active) label.textContent = (english?'PAUSED: ':'ПАУЗА: ') + musicCurrentTrack.label;
 };
 
 initMusicVolumeControl();
@@ -2829,6 +2837,32 @@ const buildVisualCaption = q => {
             '<div class="visual-context-item"><span>How to read the image</span><p>Begin with the central form, then follow repetitions, breaks, and lines connecting separate parts. This reveals the movement from the initial idea toward its internal tensions.</p></div>' +
             '</div><div class="visual-context-quote">“' + quote + '”</div>';
     }
+    if (window.AEON_LANG === 'uk' || document.documentElement.lang === 'uk') {
+        const insights = {
+            mandala:{label:'Радіальна симетрія',form:'Центральна форма об’єднує повторювані елементи навколо себе. Рівновага виникає зі співвідношення ядра, ритму та навколишніх шарів.',meaning:'Мандала поєднує окремі фрагменти в ціле й показує, як порядок може виникати з багатьох самостійних частин.'},
+            neural:{label:'Мережа взаємозв’язків',form:'Вузли, лінії та перетини утворюють карту впливів. Важливий не окремий елемент, а характер зв’язку між елементами системи.',meaning:'Нейронна структура розкриває тему як взаємодію сигналів, пам’яті, досвіду та точок ухвалення рішень.'},
+            prism:{label:'Заломлення перспективи',form:'Грані й контури, що перетинаються, розділяють єдиний потік на кілька напрямків. Кожен кут відкриває окремий рівень спостереження.',meaning:'Призма символізує множинність інтерпретацій і можливість розглядати складне явище крізь різні оптичні та смислові рамки.'},
+            singularity:{label:'Центр тяжіння',form:'Композиція спрямовує погляд до щільного ядра, а навколишній простір підкреслює масштаб, відстань і межу видимого.',meaning:'Сингулярність позначає межу звичних вимірювань і точку, у якій початкова тема набуває граничної концентрації.'},
+            astrolabe:{label:'Координати часу',form:'Кільця, дуги та меридіани формують систему координат. Перетин траєкторій поєднує різні інтервали в єдину карту.',meaning:'Астролябія представляє знання як навігацію: спостерігач визначає положення ідеї відносно часу, досвіду та напрямку руху.'},
+            lemniscate:{label:'Цикл і безперервність',form:'Траєкторії, що перетинаються, створюють безперервний рух між двома полюсами без фіксованої кінцевої точки.',meaning:'Лемніската розкриває взаємне перетворення протилежностей і повторне оновлення сенсу.'},
+            hypercube:{label:'Багатовимірна проєкція',form:'Накладені площини й геометричні каркаси показують кілька рівнів структури одночасно.',meaning:'Гіперкуб символізує складність сприйняття: та сама ідея змінює обриси під час переходу до іншої системи координат.'},
+            triangle:{label:'Тріада рівноваги',form:'Три опорні точки утворюють стійку систему відносин, у якій положення кожної вершини залежить від двох інших.',meaning:'Трикутна структура виражає зв’язок тези, суперечності та синтезу, а також пошук стійкості між різними силами.'}
+        };
+        const insight=insights[q.motif]||insights.mandala;
+        const subject=escapeHtml(q.subjectWord);
+        const domain=escapeHtml(q.domain);
+        const archetype=escapeHtml(q.archetype);
+        const description=escapeHtml(q.archetypeDesc);
+        const quote=escapeHtml(q.text.length>190?q.text.slice(0,187).trim()+'…':q.text);
+        return '<span class="visual-caption-tag">КЛЮЧ ДО КОМПОЗИЦІЇ • '+domain+' • '+archetype+'</span>'+
+            '<p>'+description+'</p>'+
+            '<div class="visual-context-grid">'+
+            '<div class="visual-context-item"><span>Композиційний принцип</span><p><strong>'+insight.label+'.</strong> '+insight.form+'</p></div>'+
+            '<div class="visual-context-item"><span>Символічний шар</span><p>'+insight.meaning+'</p></div>'+
+            '<div class="visual-context-item"><span>Тематичний зв’язок</span><p>Образ інтерпретує поняття «'+subject+'» у смисловому полі «'+domain+'». Геометрія перетворює абстрактну тему на систему візуальних зв’язків, акцентів і напрямків.</p></div>'+
+            '<div class="visual-context-item"><span>Як читати зображення</span><p>Почніть із центральної форми, а потім простежте за повтореннями, розривами та лініями, що поєднують окремі частини. Так розкривається рух від початкової ідеї до її внутрішніх суперечностей.</p></div>'+
+            '</div><div class="visual-context-quote">«'+quote+'»</div>';
+    }
     const insight = visualMotifInsights[q.motif] || visualMotifInsights.mandala;
     const subject = escapeHtml(q.subjectWord);
     const domain = escapeHtml(q.domain);
@@ -2881,6 +2915,9 @@ const draw = () => {
     }
 
     const q = buildData(id);
+    const english=window.AEON_LANG==='en';
+    const ukrainian=window.AEON_LANG==='uk'||document.documentElement.lang==='uk';
+    const localized=(ru,en,uk)=>english?en:ukrainian?uk:ru;
     currentBlock = q;
     const has = !isVaultLocked && db.some(x => x.id === id);
     previewNextId = genId();
@@ -2906,7 +2943,7 @@ const draw = () => {
                 <div class="visual-orbit-ring"></div>
                 <div class="visual-guard-layer"></div>
                 <div class="visual-hud">
-                    <span>АРХЕТИП: ${q.archetype}</span>
+                    <span>${localized('АРХЕТИП','ARCHETYPE','АРХЕТИП')}: ${q.archetype}</span>
                     <span>SIG: ${q.sig.slice(0, 10)}</span>
                 </div>
             </div>
@@ -2916,40 +2953,40 @@ const draw = () => {
         </div>
         <div class="text-box">
             <div class="meta-info stagger-item" style="--stagger:0;">
-                <span>URI: #${id} (${id.length} СИМВ.)</span>
+                <span>URI: #${id} (${id.length} ${localized('СИМВ.','CHARS','СИМВ.')})</span>
                 <span class="domain-pill">${q.domain}</span>
-                <a href="#${id}" class="ext-link" onclick="event.preventDefault(); copyLink()" title="Скопировать прямую ссылку">[КОПИРОВАТЬ ССЫЛКУ]</a>
-                <span>ЭНТРОПИЯ: ${q.entropy}</span>
+                <a href="#${id}" class="ext-link" onclick="event.preventDefault(); copyLink()" title="${localized('Скопировать прямую ссылку','Copy direct link','Скопіювати пряме посилання')}">[${localized('КОПИРОВАТЬ ССЫЛКУ','COPY LINK','КОПІЮВАТИ ПОСИЛАННЯ')}]</a>
+                <span>${localized('ЭНТРОПИЯ','ENTROPY','ЕНТРОПІЯ')}: ${q.entropy}</span>
             </div>
             <h1 class="quote-content stagger-item" style="--stagger:1;">«${q.text}»</h1>
-            <p class="quote-author stagger-item" style="--stagger:2;">${q.author} • Школа: ${q.domain}</p>
+            <p class="quote-author stagger-item" style="--stagger:2;">${q.author} • ${localized('Школа','School','Школа')}: ${q.domain}</p>
             <div class="controls-grid stagger-item" style="--stagger:4;">
-                <button class="btn btn-icon" onclick="goBack()" ${pos <= 0 ? 'disabled' : ''} title="Предыдущий блок (←)">⮜</button>
-                <button class="btn btn-primary" onclick="generateNew()" title="Синтезировать новый смысл (→ / Пробел)">СИНТЕЗ СМЫСЛА ⮞</button>
-                <button class="btn btn-save" style="background: ${has ? q.ac : 'rgba(0,0,0,0.3)'}; color: ${has ? q.txInv : q.tx}; border-color: ${has ? q.ac : 'rgba(128,128,128,0.3)'};" onclick="toggleSave('${id}')" title="Сохранить в шифрованный сейф (S)">${has ? '★ В СЕЙФЕ' : '☆ СОХРАНИТЬ'}</button>
-                <button class="btn btn-icon" onclick="copyLink()" title="Скопировать уникальную ссылку (L)">🔗</button>
-                <button class="btn btn-icon" onclick="copyCurrentBlock()" title="Скопировать весь трактат с подписью">📝</button>
-                <button class="btn btn-icon" onclick="downloadPoster()" title="Скачать подписанный постер PNG">⭳</button>
-                <button class="btn btn-icon" onclick="shareAPI()" title="Поделиться ссылкой">⏍</button>
-                <button class="btn btn-icon aeon-thesis-trigger" type="button" onclick="toggleThesisSummary()" title="Показать краткую сводку тезисов" aria-controls="aeon-thesis-summary" aria-expanded="false">≡</button>
-                <button class="btn btn-icon aeon-reader-tools-toggle" type="button" onclick="toggleReaderTools()" title="Инструменты чтения, озвучивание и заметки" aria-controls="aeon-reader-tools" aria-expanded="false">Aa</button>
+                <button class="btn btn-icon" onclick="goBack()" ${pos <= 0 ? 'disabled' : ''} title="${localized('Предыдущий блок (←)','Previous block (←)','Попередній блок (←)')}">⮜</button>
+                <button class="btn btn-primary" onclick="generateNew()" title="${localized('Синтезировать новый смысл (→ / Пробел)','Generate a new idea (→ / Space)','Створити новий сенс (→ / Пробіл)')}">${localized('СИНТЕЗ СМЫСЛА ⮞','GENERATE NEW IDEA ⮞','СТВОРИТИ НОВИЙ СЕНС ⮞')}</button>
+                <button class="btn btn-save" style="background: ${has ? q.ac : 'rgba(0,0,0,0.3)'}; color: ${has ? q.txInv : q.tx}; border-color: ${has ? q.ac : 'rgba(128,128,128,0.3)'};" onclick="toggleSave('${id}')" title="${localized('Сохранить в шифрованный сейф (S)','Save to encrypted vault (S)','Зберегти в зашифрований сейф (S)')}">${has ? '★ '+localized('В СЕЙФЕ','IN VAULT','У СЕЙФІ') : '☆ '+localized('СОХРАНИТЬ','SAVE','ЗБЕРЕГТИ')}</button>
+                <button class="btn btn-icon" onclick="copyLink()" title="${localized('Скопировать уникальную ссылку (L)','Copy unique link (L)','Скопіювати унікальне посилання (L)')}">🔗</button>
+                <button class="btn btn-icon" onclick="copyCurrentBlock()" title="${localized('Скопировать весь трактат с подписью','Copy the complete text with attribution','Скопіювати весь трактат з атрибуцією')}">📝</button>
+                <button class="btn btn-icon" onclick="downloadPoster()" title="${localized('Скачать подписанный постер PNG','Download signed PNG poster','Завантажити підписаний постер PNG')}">⭳</button>
+                <button class="btn btn-icon" onclick="shareAPI()" title="${localized('Поделиться ссылкой','Share link','Поділитися посиланням')}">⏍</button>
+                <button class="btn btn-icon aeon-thesis-trigger" type="button" onclick="toggleThesisSummary()" title="${localized('Показать краткую сводку тезисов','Show a brief thesis summary','Показати короткий підсумок тез')}" aria-controls="aeon-thesis-summary" aria-expanded="false">≡</button>
+                <button class="btn btn-icon aeon-reader-tools-toggle" type="button" onclick="toggleReaderTools()" title="${localized('Инструменты чтения, озвучивание и заметки','Reading tools, speech, and notes','Інструменти читання, озвучення та нотатки')}" aria-controls="aeon-reader-tools" aria-expanded="false">Aa</button>
             </div>
             <div class="aeon-thesis-summary" id="aeon-thesis-summary" hidden aria-live="polite"></div>
-            <section class="aeon-reader-tools" id="aeon-reader-tools" hidden aria-label="Инструменты чтения и заметки">
+            <section class="aeon-reader-tools" id="aeon-reader-tools" hidden aria-label="${localized('Инструменты чтения и заметки','Reading tools and notes','Інструменти читання й нотатки')}">
                 <div class="aeon-reader-tools-head">
-                    <div><span class="exp-label">ПЕРСОНАЛЬНЫЕ ИНСТРУМЕНТЫ</span><strong>Чтение и работа с материалом</strong></div>
-                    <button type="button" class="aeon-thesis-close" onclick="toggleReaderTools(false)" aria-label="Закрыть инструменты">×</button>
+                    <div><span class="exp-label">${localized('ПЕРСОНАЛЬНЫЕ ИНСТРУМЕНТЫ','PERSONAL TOOLS','ОСОБИСТІ ІНСТРУМЕНТИ')}</span><strong>${localized('Чтение и работа с материалом','Reading and working with content','Читання та робота з матеріалом')}</strong></div>
+                    <button type="button" class="aeon-thesis-close" onclick="toggleReaderTools(false)" aria-label="${localized('Закрыть инструменты','Close tools','Закрити інструменти')}">×</button>
                 </div>
                 <div class="aeon-reader-tool-buttons">
-                    <button type="button" class="btn" onclick="adjustCoreText(-1)" title="Уменьшить размер текста">A− <span>МЕНЬШЕ</span></button>
-                    <button type="button" class="btn" onclick="adjustCoreText(1)" title="Увеличить размер текста">A+ <span>БОЛЬШЕ</span></button>
-                    <button type="button" class="btn" onclick="resetCoreText()" title="Вернуть исходный размер текста">A↺ <span>СБРОС</span></button>
-                    <button type="button" class="btn" id="aeon-speech-toggle" onclick="toggleCoreSpeech()" title="Озвучить основной материал">◖)) <span>СЛУШАТЬ</span></button>
-                    <button type="button" class="btn" id="aeon-focus-toggle" onclick="toggleCoreFocus()" aria-pressed="false" title="Скрыть визуальную колонку для сосредоточенного чтения">◎ <span>ФОКУС</span></button>
+                    <button type="button" class="btn" onclick="adjustCoreText(-1)" title="${localized('Уменьшить размер текста','Decrease text size','Зменшити розмір тексту')}">A− <span>${localized('МЕНЬШЕ','SMALLER','МЕНШЕ')}</span></button>
+                    <button type="button" class="btn" onclick="adjustCoreText(1)" title="${localized('Увеличить размер текста','Increase text size','Збільшити розмір тексту')}">A+ <span>${localized('БОЛЬШЕ','LARGER','БІЛЬШЕ')}</span></button>
+                    <button type="button" class="btn" onclick="resetCoreText()" title="${localized('Вернуть исходный размер текста','Reset text size','Повернути початковий розмір тексту')}">A↺ <span>${localized('СБРОС','RESET','СКИНУТИ')}</span></button>
+                    <button type="button" class="btn" id="aeon-speech-toggle" onclick="toggleCoreSpeech()" title="${localized('Озвучить основной материал','Read the main content aloud','Озвучити основний матеріал')}">◖)) <span>${localized('СЛУШАТЬ','LISTEN','СЛУХАТИ')}</span></button>
+                    <button type="button" class="btn" id="aeon-focus-toggle" onclick="toggleCoreFocus()" aria-pressed="false" title="${localized('Скрыть визуальную колонку для сосредоточенного чтения','Hide the visual column for focused reading','Приховати візуальну колонку для зосередженого читання')}">◎ <span>${localized('ФОКУС','FOCUS','ФОКУС')}</span></button>
                 </div>
-                <label class="aeon-note-label" for="aeon-core-note">ЗАМЕТКА К ТЕКУЩЕМУ БЛОКУ <span>СОХРАНЯЕТСЯ ЛОКАЛЬНО, БЕЗ ШИФРОВАНИЯ</span></label>
-                <textarea id="aeon-core-note" class="aeon-core-note" maxlength="2000" rows="3" placeholder="Запишите собственную мысль, вопрос или вывод к этому материалу…"></textarea>
-                <div class="aeon-note-footer"><span id="aeon-note-status" aria-live="polite">Заметка привязана к ID текущего блока.</span><div><button type="button" class="btn" onclick="copyCoreNote()">КОПИРОВАТЬ</button><button type="button" class="btn btn-danger" onclick="clearCoreNote()">ОЧИСТИТЬ</button></div></div>
+                <label class="aeon-note-label" for="aeon-core-note">${localized('ЗАМЕТКА К ТЕКУЩЕМУ БЛОКУ','NOTE FOR THIS BLOCK','НОТАТКА ДО ПОТОЧНОГО БЛОКА')} <span>${localized('СОХРАНЯЕТСЯ ЛОКАЛЬНО, БЕЗ ШИФРОВАНИЯ','SAVED LOCALLY, NOT ENCRYPTED','ЗБЕРІГАЄТЬСЯ ЛОКАЛЬНО, БЕЗ ШИФРУВАННЯ')}</span></label>
+                <textarea id="aeon-core-note" class="aeon-core-note" maxlength="2000" rows="3" placeholder="${localized('Запишите собственную мысль, вопрос или вывод к этому материалу…','Write your own thought, question, or conclusion about this material…','Запишіть власну думку, запитання або висновок щодо цього матеріалу…')}"></textarea>
+                <div class="aeon-note-footer"><span id="aeon-note-status" aria-live="polite">${localized('Заметка привязана к ID текущего блока.','Note is linked to the current block ID.','Нотатку пов’язано з ID поточного блока.')}</span><div><button type="button" class="btn" onclick="copyCoreNote()">${localized('КОПИРОВАТЬ','COPY','КОПІЮВАТИ')}</button><button type="button" class="btn btn-danger" onclick="clearCoreNote()">${localized('ОЧИСТИТЬ','CLEAR','ОЧИСТИТИ')}</button></div></div>
             </section>
             <div class="quote-explanation stagger-item" style="--stagger:3;">
                 <div>
