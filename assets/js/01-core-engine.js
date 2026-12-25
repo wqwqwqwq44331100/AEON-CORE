@@ -2274,14 +2274,16 @@ window.toggleZen = force => {
         button.setAttribute('aria-pressed', String(zen));
         button.setAttribute('aria-label', window.AEON_LANG === 'en' ? (zen ? 'Exit Zen focus mode' : 'Enter Zen focus mode') : (zen ? 'Выйти из режима фокусировки' : 'Включить режим фокусировки'));
     });
-    requestAnimationFrame(() => {
-        if (zen && exit) exit.focus({preventScroll:true});
-        if (!zen) {
-            const target = zenReturnFocus && zenReturnFocus.isConnected ? zenReturnFocus : document.querySelector('[data-zen-toggle]');
-            if (target && typeof target.focus === 'function') target.focus({preventScroll:true});
-            zenReturnFocus = null;
-        }
-    });
+    if (zen) {
+        requestAnimationFrame(() => {
+            const activeExit = document.getElementById('zen-exit');
+            if (zen && activeExit) activeExit.focus({preventScroll:true});
+        });
+    } else {
+        const target = zenReturnFocus && zenReturnFocus.isConnected ? zenReturnFocus : document.querySelector('[data-zen-toggle]');
+        if (target && typeof target.focus === 'function') target.focus({preventScroll:true});
+        zenReturnFocus = null;
+    }
     window.dispatchEvent(new CustomEvent('aeon:zenchange',{detail:{active:zen}}));
     showToast(zen
         ? (window.AEON_LANG === 'en' ? 'Zen focus mode enabled • Press Z or Escape to return' : 'Режим Дзен включён • Нажмите Z или Esc для возврата')
