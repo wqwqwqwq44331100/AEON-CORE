@@ -14,6 +14,17 @@ on:
       - "robots.txt"
       - "sitemap.xml"
       - "humans.txt"
+      - "README*.md"
+      - "SECURITY*.md"
+      - "LICENSE*"
+      - "CONTRIBUTING*"
+      - "CODE_OF_CONDUCT*"
+      - "SUPPORT*"
+      - "PRIVACY*"
+      - "CITATION.cff"
+      - "docs/**"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/PULL_REQUEST_TEMPLATE.md"
       - ".github/workflows/static.yml"
   workflow_dispatch:
 
