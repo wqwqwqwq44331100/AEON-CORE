@@ -343,6 +343,12 @@ if(!read('assets/js/26-local-customization.js').includes('AEON_CORE_PORTABLE_PRO
 if(!read('assets/js/27-prompt-library.js').includes('IDEA AND QUESTION LIBRARY'))errors.push('Topic and question library is missing.');
 const researchLab=read('assets/js/29-research-lab.js');
 const storyboardStudio=read('assets/js/30-storyboard-studio.js');
+if(!researchLab.includes("window.AEON_LANG==='uk'?'uk':'ru'")||!researchLab.includes("uk:{")||!researchLab.includes("ПАСПОРТ ДОСЛІДЖЕННЯ"))errors.push('Research laboratory must use native Ukrainian copy and output headings.');
+if(!storyboardStudio.includes("window.AEON_LANG==='uk'?'uk':'ru'")||!storyboardStudio.includes("uk:[")||!storyboardStudio.includes("ВИРОБНИЧА КАРТА"))errors.push('Storyboard studio must use native Ukrainian scenes and output templates.');
+if(!read('assets/js/26-local-customization.js').includes("window.AEON_LANG==='uk'?'uk':'ru'")||!read('assets/js/26-local-customization.js').includes("title:'Налаштування інтерфейсу'"))errors.push('Customization panel must provide native Ukrainian labels.');
+if(!read('assets/js/27-prompt-library.js').includes("copy[window.AEON_LANG==='uk'?'uk':english()?'en':'ru']")||!read('assets/js/27-prompt-library.js').includes("БІБЛІОТЕКА ІДЕЙ І ЗАПИТАНЬ"))errors.push('Prompt library must provide native Ukrainian categories and labels.');
+if(!read('assets/js/01-core-engine.js').includes("if (window.AEON_LANG === 'uk')"))errors.push('Philosophy context must render native Ukrainian headings and exports.');
+
 if(!researchLab.includes('RESEARCH DESIGN BRIEF')||!researchLab.includes('ПАСПОРТ ИССЛЕДОВАНИЯ')||!researchLab.includes('LITERATURE REVIEW MAP')||!researchLab.includes('КАРТА ЛИТЕРАТУРНОГО ОБЗОРА'))errors.push('Research laboratory language generation modes are incomplete.');
 if(!storyboardStudio.includes('AEON CORE STORYBOARD')||!storyboardStudio.includes('РАСКАДРОВКА AEON CORE')||!storyboardStudio.includes('PRODUCTION MAP')||!storyboardStudio.includes('ПРОИЗВОДСТВЕННАЯ КАРТА'))errors.push('Storyboard studio language output is incomplete.');
 const ambientSource=read('assets/js/28-ambient-engine.js');
