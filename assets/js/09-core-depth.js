@@ -1,5 +1,7 @@
 
 (() => {
+    const language=()=>document.documentElement.lang==='en'?'en':document.documentElement.lang==='uk'?'uk':'ru';
+    const t=(ru,en,uk)=>language()==='en'?en:language()==='uk'?uk:ru;
     const core = document.getElementById('core-render');
     if (!core) return;
     const bindPinControl = () => {
@@ -9,7 +11,7 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'aeon-pin-toggle';
-        button.setAttribute('aria-label', 'Закрепить или открепить текстовую панель');
+        button.setAttribute('aria-label', t('Закрепить или открепить текстовую панель','Pin or unpin the text panel','Закріпити або відкріпити текстову панель'));
         button.setAttribute('aria-pressed', 'true');
         meta.appendChild(button);
         button.addEventListener('click', () => {
@@ -25,8 +27,8 @@
         const desktop = window.matchMedia('(min-width: 1121px) and (min-height: 560px)').matches;
         const pinned = desktop && !box.classList.contains('aeon-text-freeflow');
         button.setAttribute('aria-pressed', String(pinned));
-        button.textContent = pinned ? '⌖ ТЕКСТ ЗАКРЕПЛЁН' : '⌖ ЗАКРЕПИТЬ ТЕКСТ';
-        button.title = pinned ? 'Открепить текстовую панель' : 'Закрепить текстовую панель при прокрутке';
+        button.textContent = pinned ? t('⌖ ТЕКСТ ЗАКРЕПЛЁН','⌖ TEXT PINNED','⌖ ТЕКСТ ЗАКРІПЛЕНО') : t('⌖ ЗАКРЕПИТЬ ТЕКСТ','⌖ PIN TEXT','⌖ ЗАКРІПИТИ ТЕКСТ');
+        button.title = pinned ? t('Открепить текстовую панель','Unpin the text panel','Відкріпити текстову панель') : t('Закрепить текстовую панель при прокрутке','Pin the text panel while scrolling','Закріпити текстову панель під час прокручування');
     };
     window.addEventListener('resize', syncPinControl, {passive: true});
     bindPinControl();
