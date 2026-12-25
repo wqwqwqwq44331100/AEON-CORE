@@ -1,6 +1,6 @@
 # Distribution and Launch Checklist
 
-[Українська](DISTRIBUTION_CHECKLIST.uk.md) | [Русский](DISTRIBUTION_CHECKLIST.ru.md) | **English**
+[Українська](../../uk/marketing/DISTRIBUTION_CHECKLIST.md) | [Русский](../../ru/marketing/DISTRIBUTION_CHECKLIST.md) | **English**
 
 This is a preparation checklist. It does not claim that submissions have been made or that third-party directories have approved the project.
 

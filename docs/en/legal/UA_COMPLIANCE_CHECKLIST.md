@@ -1,6 +1,6 @@
 # AEON CORE — Ukraine Legal Readiness
 
-[Українська](UA_COMPLIANCE_CHECKLIST.uk.md) | [Русский](UA_COMPLIANCE_CHECKLIST.ru.md) | **English**
+[Українська](../../uk/legal/UA_COMPLIANCE_CHECKLIST.md) | [Русский](../../ru/legal/UA_COMPLIANCE_CHECKLIST.md) | **English**
 
 Review date: 25 December 2026. This is an engineering readiness checklist, not a legal opinion or guarantee of compliance.
 

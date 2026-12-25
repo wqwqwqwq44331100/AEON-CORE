@@ -1,6 +1,6 @@
 # Hosting and Deployment Guide
 
-[Українська](HOSTING_AND_DEPLOYMENT.uk.md) | [Русский](HOSTING_AND_DEPLOYMENT.ru.md) | **English**
+[Українська](../../uk/operations/HOSTING_AND_DEPLOYMENT.md) | [Русский](../../ru/operations/HOSTING_AND_DEPLOYMENT.md) | **English**
 
 ## Official deployment
 
