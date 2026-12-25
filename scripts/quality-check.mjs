@@ -287,7 +287,7 @@ for(const [file,language,startUrl] of [['manifest.webmanifest','ru','./ru/'],['m
 
 const language=read('assets/js/21-language.js');
 if(!language.includes("['en','uk'].includes(document.documentElement.lang) ? document.documentElement.lang : 'ru'"))errors.push('Separate fixed language pages are missing.');
-if(!language.includes('["Универсальная студия знаний","Universal Knowledge Studio"]'))errors.push('Bilingual Universal Knowledge Studio heading translation is missing.');
+if(!language.includes('["Универсальная студия знаний","Universal Knowledge Studio"]'))errors.push('Ukrainian and English Universal Knowledge Studio heading translations are missing.');
 for(const page of pages){
     const expectedHeading=page==='en/index.html'?'<h2 class="studio-title">Universal Knowledge Studio</h2>':'<h2 class="studio-title">Универсальная студия знаний</h2>';
     if(!read(page).includes(expectedHeading))errors.push(page+': Universal Knowledge Studio heading is missing.');
@@ -341,8 +341,8 @@ if(!read('assets/js/26-local-customization.js').includes('AEON_CORE_PORTABLE_PRO
 if(!read('assets/js/27-prompt-library.js').includes('IDEA AND QUESTION LIBRARY'))errors.push('Topic and question library is missing.');
 const researchLab=read('assets/js/29-research-lab.js');
 const storyboardStudio=read('assets/js/30-storyboard-studio.js');
-if(!researchLab.includes('RESEARCH DESIGN BRIEF')||!researchLab.includes('ПАСПОРТ ИССЛЕДОВАНИЯ')||!researchLab.includes('LITERATURE REVIEW MAP')||!researchLab.includes('КАРТА ЛИТЕРАТУРНОГО ОБЗОРА'))errors.push('Research laboratory bilingual generation modes are incomplete.');
-if(!storyboardStudio.includes('AEON CORE STORYBOARD')||!storyboardStudio.includes('РАСКАДРОВКА AEON CORE')||!storyboardStudio.includes('PRODUCTION MAP')||!storyboardStudio.includes('ПРОИЗВОДСТВЕННАЯ КАРТА'))errors.push('Storyboard studio bilingual output is incomplete.');
+if(!researchLab.includes('RESEARCH DESIGN BRIEF')||!researchLab.includes('ПАСПОРТ ИССЛЕДОВАНИЯ')||!researchLab.includes('LITERATURE REVIEW MAP')||!researchLab.includes('КАРТА ЛИТЕРАТУРНОГО ОБЗОРА'))errors.push('Research laboratory language generation modes are incomplete.');
+if(!storyboardStudio.includes('AEON CORE STORYBOARD')||!storyboardStudio.includes('РАСКАДРОВКА AEON CORE')||!storyboardStudio.includes('PRODUCTION MAP')||!storyboardStudio.includes('ПРОИЗВОДСТВЕННАЯ КАРТА'))errors.push('Storyboard studio language output is incomplete.');
 const ambientSource=read('assets/js/28-ambient-engine.js');
 for(const scene of ['spiral','constellation','ribbons'])if(!ambientSource.includes("'"+scene+"'"))errors.push('Ambient engine scene is missing: '+scene+'.');
 if(!read('assets/js/25-generation-context.js').includes('CAUSAL PATHWAY MAP')||!read('assets/js/25-generation-context.js').includes('КАРТА'))errors.push('Expanded causal analysis generation is missing.');
@@ -359,7 +359,7 @@ const markdownHeadingCount=value=>(value.match(/^#{1,3}\s/gm)||[]).length;
 const numberedHeadingCount=value=>(value.match(/^\d+\.\s+[A-ZА-ЯЁ]/gm)||[]).length;
 for(const pair of [['README.md','README.ru.md'],['SECURITY.md','SECURITY.ru.md']])if(markdownHeadingCount(read(pair[0]))!==markdownHeadingCount(read(pair[1])))errors.push(pair[0]+' and '+pair[1]+' have different document section counts.');
 if(numberedHeadingCount(read('LICENSE'))!==numberedHeadingCount(read('LICENSE.ru.md')))errors.push('English and Russian project license sections are not aligned.');
-const allowedRussianLabels=/Русский|РУССКИЙ/g;
+const allowedRussianLabels=/Русский|РУССКИЙ|Українська|УКРАЇНСЬКА/g;
 for(const file of ['README.md','SECURITY.md','LICENSE','manifest.en.webmanifest'])if(/[А-Яа-яЁёІіЇїЄєҐґ]/.test(read(file).replace(allowedRussianLabels,'')))errors.push(file+' contains untranslated Russian text.');
 if(!read('README.md').includes('РУССКИЙ')||!read('SECURITY.md').includes('[Русский]'))errors.push('English documentation must retain explicit links to the Russian language resources.');
 for(const file of ['README.ru.md','SECURITY.ru.md','LICENSE.ru.md','manifest.webmanifest'])if(!/[А-Яа-яЁёІіЇїЄєҐґ]/.test(read(file)))errors.push(file+' is missing its Russian-language content.');
@@ -423,8 +423,8 @@ for(const page of pages){
     const source=read(page);
     for(const marker of ['id="studio-architecture"','id="studio-variation-level"','id="studio-variation-level-value"','id="zen-toggle"','value="deep"','value="treatise"'])if(!source.includes(marker))errors.push(page+': missing '+marker+'.');
 }
-if(!read('README.md').includes('complete-treatise')||!read('README.ru.md').includes('полный объём'))errors.push('Bilingual documentation is missing the advanced writing modes.');
-if(!read('README.md').includes('Zen focus mode now includes a dedicated reader')||!read('README.ru.md').includes('отдельную читалку'))errors.push('Bilingual documentation is missing the complete Zen reader features.');
+if(!read('README.md').includes('complete-treatise')||!read('README.ru.md').includes('полный объём'))errors.push('Multilingual documentation is missing the advanced writing modes.');
+if(!read('README.md').includes('Zen focus mode now includes a dedicated reader')||!read('README.ru.md').includes('отдельную читалку'))errors.push('Multilingual documentation is missing the complete Zen reader features.');
 
 if(errors.length){
     for(const error of errors)console.error('FAIL '+error);
