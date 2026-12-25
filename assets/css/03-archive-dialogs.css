@@ -193,7 +193,8 @@
 .zen-mode .zen-exit{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .zen-exit:focus-visible,.zen-mode button:focus-visible{outline:3px solid var(--ac);outline-offset:4px;box-shadow:0 0 0 6px rgba(53,223,240,.12)}
 .zen-mode ::selection{background:var(--ac);color:#05070b}
-.aeon-zen-reader{position:fixed;inset:0;z-index:19000;display:none;overflow:auto;background:radial-gradient(ellipse at 50% 0,rgba(34,79,98,.24),transparent 55%),#06090f;color:#e9f1f7;padding:calc(16px + var(--safe-t)) max(16px,var(--safe-r)) calc(24px + var(--safe-b)) max(16px,var(--safe-l))}
+body.zen-mode{overflow:hidden;overscroll-behavior:none}
+.aeon-zen-reader{position:fixed;inset:0;z-index:19000;display:none;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;background:radial-gradient(ellipse at 50% 0,rgba(34,79,98,.24),transparent 55%),#06090f;color:#e9f1f7;padding:calc(16px + var(--safe-t)) max(16px,var(--safe-r)) calc(24px + var(--safe-b)) max(16px,var(--safe-l))}
 .zen-mode .aeon-zen-reader{display:block}
 .aeon-zen-reader-toolbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:16px clamp(12px,3vw,30px);border:1px solid rgba(142,193,207,.16);border-radius:14px;background:rgba(6,11,18,.92);backdrop-filter:blur(18px)}
 .aeon-zen-reader-heading{display:grid;gap:5px;min-width:220px}

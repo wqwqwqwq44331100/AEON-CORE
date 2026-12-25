@@ -2290,6 +2290,26 @@ window.toggleZen = force => {
         : (window.AEON_LANG === 'en' ? 'Full workspace restored' : 'Полный интерфейс восстановлен'));
 };
 
+const containZenReaderFocus = event => {
+    if (!zen || event.key !== 'Tab' || !zenReaderPanel) return;
+    const exit = document.getElementById('zen-exit');
+    const candidates = [exit, ...zenReaderPanel.querySelectorAll('button:not([disabled]), [tabindex="0"]')];
+    const focusable = candidates.filter(element => element && element.getClientRects().length && element.getAttribute('aria-hidden') !== 'true');
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || !focusable.includes(active))) {
+        event.preventDefault();
+        last.focus({preventScroll:true});
+    } else if (!event.shiftKey && (active === last || !focusable.includes(active))) {
+        event.preventDefault();
+        first.focus({preventScroll:true});
+    }
+};
+
+document.addEventListener('keydown',containZenReaderFocus,true);
+
 window.toggleSave = async (id) => {
     if (isVaultLocked) {
         showToast('Сейф заблокирован • Откройте «Сейф» и введите мастер-пароль');

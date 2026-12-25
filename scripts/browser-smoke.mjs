@@ -114,6 +114,11 @@ try{
     await page.waitForFunction(()=>document.body.classList.contains('zen-mode'));
     assert.equal(await page.locator('#zen-toggle').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('#aeon-zen-reader-title').textContent(),'ПРОСТРАНСТВО ДЗЕН-ЧТЕНИЯ');
+    await page.waitForFunction(()=>document.activeElement?.id==='zen-exit');
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await page.evaluate(()=>document.activeElement?.id),'aeon-zen-reader-content');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(()=>document.activeElement?.id),'zen-exit');
     assert.ok((await page.locator('#aeon-zen-reader-content').textContent()).trim().length>80);
     await page.keyboard.press('Escape');
     await page.waitForFunction(()=>!document.body.classList.contains('zen-mode'));
