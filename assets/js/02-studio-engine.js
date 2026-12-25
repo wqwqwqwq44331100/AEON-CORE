@@ -576,14 +576,24 @@
             return;
         }
         const result = composeText(topic, tone, length, q.id);
+        const english = window.AEON_LANG === 'en';
+        const ukrainian = window.AEON_LANG === 'uk';
+        const localize = value => ukrainian && typeof window.AEON_TRANSLATE === 'function' ? window.AEON_TRANSLATE(value,'uk') : value;
+        const localizeValue = value => {
+            if (typeof value === 'string') return localize(value);
+            if (Array.isArray(value)) return value.map(localizeValue);
+            if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key,item]) => [key,localizeValue(item)]));
+            return value;
+        };
+        if (ukrainian) for (const key of Object.keys(result)) result[key] = localizeValue(result[key]);
         Object.assign(q, result);
         q.studioMaterial = result.text;
         q.subjectWord = topic;
-        const english = window.AEON_LANG === 'en';
-        q.domain = (english ? {meditative:'CONTEMPLATIVE PHILOSOPHY',dialectical:'DIALECTICS OF OPPOSITES',existential:'EXISTENTIAL ANALYSIS',analytical:'SYSTEMS ANALYSIS',poetic:'POETIC ONTOLOGY'} : {meditative:'ФИЛОСОФИЯ СОЗЕРЦАНИЯ',dialectical:'ДИАЛЕКТИКА ПРОТИВОПОЛОЖНОСТЕЙ',existential:'ЭКЗИСТЕНЦИАЛЬНЫЙ АНАЛИЗ',analytical:'СИСТЕМНЫЙ АНАЛИЗ',poetic:'ПОЭТИЧЕСКАЯ ОНТОЛОГИЯ'})[tone];
-        q.author = `AEON STUDIO • ${({meditative:'CONTEMPLATION',dialectical:'DIALECTICS',existential:'EXISTENCE',analytical:'ANALYSIS',poetic:'POETICS'})[tone]}`;
+        q.domain = (english ? {meditative:'CONTEMPLATIVE PHILOSOPHY',dialectical:'DIALECTICS OF OPPOSITES',existential:'EXISTENTIAL ANALYSIS',analytical:'SYSTEMS ANALYSIS',poetic:'POETIC ONTOLOGY'} : ukrainian ? {meditative:'ФІЛОСОФІЯ СПОГЛЯДАННЯ',dialectical:'ДІАЛЕКТИКА ПРОТИЛЕЖНОСТЕЙ',existential:'ЕКЗИСТЕНЦІЙНИЙ АНАЛІЗ',analytical:'СИСТЕМНИЙ АНАЛІЗ',poetic:'ПОЕТИЧНА ОНТОЛОГІЯ'} : {meditative:'ФИЛОСОФИЯ СОЗЕРЦАНИЯ',dialectical:'ДИАЛЕКТИКА ПРОТИВОПОЛОЖНОСТЕЙ',existential:'ЭКЗИСТЕНЦИАЛЬНЫЙ АНАЛИЗ',analytical:'СИСТЕМНЫЙ АНАЛИЗ',poetic:'ПОЭТИЧЕСКАЯ ОНТОЛОГИЯ'})[tone];
+        q.author = `AEON STUDIO • ${(english ? {meditative:'CONTEMPLATION',dialectical:'DIALECTICS',existential:'EXISTENCE',analytical:'ANALYSIS',poetic:'POETICS'} : ukrainian ? {meditative:'СПОГЛЯДАННЯ',dialectical:'ДІАЛЕКТИКА',existential:'ІСНУВАННЯ',analytical:'АНАЛІЗ',poetic:'ПОЕТИКА'} : {meditative:'CONTEMPLATION',dialectical:'DIALECTICS',existential:'EXISTENCE',analytical:'ANALYSIS',poetic:'POETICS'})[tone]}`;
         q.philosophyContext = getPhilosophyContext(q.domain, topic, `${q.id}|${studio.variation}`);
-        q.archetype = (english ? {orbital:'Orbital structure',fractal:'Fractal structure',architecture:'Cyber architecture',organic:'Organic form',neural:'Neural network'} : {orbital:'Орбитальная структура',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[document.getElementById('studio-art-style')?.value || 'orbital'];
+        q.philosophyContext = ukrainian ? localizeValue(q.philosophyContext) : q.philosophyContext;
+        q.archetype = (english ? {orbital:'Orbital structure',fractal:'Fractal structure',architecture:'Cyber architecture',organic:'Organic form',neural:'Neural network'} : ukrainian ? {orbital:'Орбітальна структура',fractal:'Фрактальна структура',architecture:'Кіберархітектура',organic:'Органічна форма',neural:'Нейронна мережа'} : {orbital:'Орбитальная структура',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[document.getElementById('studio-art-style')?.value || 'orbital'];
         q.sig = computeSig(`${q.id}|${q.text}|${q.author}`);
         studio.current = {
             topic,
@@ -628,10 +638,10 @@
         if (output) output.value = `«${q.text}»\n\n${q.explanation}\n\n${q.dialectic}\n\n${q.phenomenology}\n\n${q.corollary}\n\n${q.axiom}\n${q.manifest}\n\n${philosophyContextPlainText(q)}\n\n— ${q.author}\nID: ${q.id}\nSIG: ${q.sig}`;
         const status = document.getElementById('studio-output-status');
         const studioWordCount=(q.studioMaterial||'').trim().split(/\s+/).filter(Boolean).length;
-        if (status) status.textContent = english ? `READY • ${studioWordCount} WORDS • ${q.text.length} CHARACTERS` : `ГОТОВО • ${studioWordCount} СЛОВ • ${q.text.length} СИМВОЛОВ`;
-        window.dispatchEvent(new CustomEvent('aeon:studio-generated',{detail:{topic,language:english?'en':'ru',words:studioWordCount}}));
+        if (status) status.textContent = english ? `READY • ${studioWordCount} WORDS • ${q.text.length} CHARACTERS` : ukrainian ? `ГОТОВО • ${studioWordCount} СЛІВ • ${q.text.length} СИМВОЛІВ` : `ГОТОВО • ${studioWordCount} СЛОВ • ${q.text.length} СИМВОЛОВ`;
+        window.dispatchEvent(new CustomEvent('aeon:studio-generated',{detail:{topic,language:english?'en':ukrainian?'uk':'ru',words:studioWordCount}}));
         const save = document.querySelector('.btn-save');
-        if (save) save.textContent = db.some(x => x.id === q.id) ? (english ? '★ IN VAULT' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : '☆ СОХРАНИТЬ');
+        if (save) save.textContent = db.some(x => x.id === q.id) ? (english ? '★ IN VAULT' : ukrainian ? '★ У СЕЙФІ' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : ukrainian ? '☆ ЗБЕРЕГТИ' : '☆ СОХРАНИТЬ');
         updateSecurityDashboard();
     };
 
