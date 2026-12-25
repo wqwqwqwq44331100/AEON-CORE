@@ -607,6 +607,19 @@ try{
     assert.ok(generatedUkrainian.includes('ВНУТРІШНЯ АТРИБУЦІЯ'));
     assert.ok((await ukrainianPage.locator('#studio-output-status').textContent()).trim().startsWith('ГОТОВО • '));
     assert.ok(/[іїєґІЇЄҐ]/.test(generatedUkrainian),'Generated Studio output should contain Ukrainian orthography.');
+    assert.ok(!/[ыэъёЫЭЪЁ]/.test(generatedUkrainian),'Generated Studio output must not contain Russian-only letters.');
+    assert.ok(generatedUkrainian.includes('\n\n'),'Generated Studio output must preserve paragraph breaks.');
+    for(const [tone,marker] of [['dialectical','Проблема «'],['existential','Запитання «'],['analytical','Аналіз теми «'],['poetic','Ідея «']]){
+        await ukrainianPage.locator('#studio-tone').selectOption(tone);
+        const previous=await ukrainianPage.locator('#studio-output').inputValue();
+        await ukrainianPage.locator('#studio-generate').click();
+        await ukrainianPage.waitForFunction(value=>document.getElementById('studio-output')?.value.trim()!==value,previous,{timeout:15000});
+        const variant=await ukrainianPage.locator('#studio-output').inputValue();
+        assert.ok(variant.includes(marker),'The '+tone+' style must use its native Ukrainian text bank.');
+        assert.ok(/[іїєґІЇЄҐ]/.test(variant),'The '+tone+' style must contain Ukrainian orthography.');
+        assert.ok(!/[ыэъёЫЭЪЁ]/.test(variant),'The '+tone+' style must not contain Russian-only letters.');
+        assert.ok(variant.includes('\n\n'),'The '+tone+' style must preserve paragraph breaks.');
+    }
     assert.ok((await ukrainianPage.locator('#philosophy-context').innerText()).includes('ПОНЯТТЄВА РАМКА'));
     await openToolbox(ukrainianPage);
     await clickTab(ukrainianPage,'research');
