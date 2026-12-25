@@ -1,18 +1,20 @@
 # AEON CORE
 
-[Русский](README.ru.md) | **English**
+[Українська](README.uk.md) | [Русский](README.ru.md) | **English**
 
 AEON CORE is a local-first, browser-based workspace for philosophical idea generation, structured writing, procedural visual art, synthesized ambient audio, reading, and personal archiving.
 
 **Live application:** https://wqwqwqwq44331100.github.io/AEON-CORE/
 
+**Ukrainian interface:** [Open `/uk/`](https://wqwqwqwq44331100.github.io/AEON-CORE/uk/) · The root route redirects to the Ukrainian version.
+
 **Project owner:** Ivan Rozumnyi  
 **Public contact:** exmoril.one@gmail.com  
 **Initial operating and distribution country:** Ukraine
 
-**Security policy:** [English](SECURITY.md) | [Русский](SECURITY.ru.md)
+**Security policy:** [Українська](SECURITY.uk.md) | [Русский](SECURITY.ru.md) | [English](SECURITY.md)
 
-**License:** [English](LICENSE) | [Русский](LICENSE.ru.md)
+**License:** [Українська](LICENSE.uk.md) | [Русский](LICENSE.ru.md) | [English](LICENSE)
 
 The application is a static client-side project. Its generators use templates, seeded procedural logic, Canvas, and browser APIs. It is not a hosted AI model, chatbot, research engine, or fact-checking service.
 
@@ -136,7 +138,7 @@ The interface also includes swipe navigation, keyboard controls, an automatic ge
 
 ### 7. Languages
 
-The interface and supported generators provide Russian and English modes:
+The interface is available in Ukrainian, Russian, and English. The `/uk/`, `/ru/`, and `/en/` routes share the same application modules:
 
 - **AUTO** uses the preferred language reported by the browser.
 - **РУССКИЙ** selects Russian.
@@ -212,9 +214,10 @@ A secure context such as HTTPS or localhost is required for browser features inc
 | Path | Purpose |
 | --- | --- |
 | `index.html` | Root language-selection gateway |
+| `uk/index.html` | Ukrainian application page |
 | `ru/index.html` | Russian application page |
 | `en/index.html` | English application page |
-| `assets/css/01-foundation.css` through `12-research-storyboard.css` | Ordered shared CSS modules for the gateway and both languages |
+| `assets/css/01-foundation.css` through `12-research-storyboard.css` | Ordered shared CSS modules for the gateway and all language routes |
 | `assets/js/01-*.js` through `30-storyboard-studio.js` | Ordered browser modules |
 | `manifest.webmanifest` | Russian PWA metadata |
 | `manifest.en.webmanifest` | English PWA metadata |
@@ -224,8 +227,8 @@ A secure context such as HTTPS or localhost is required for browser features inc
 | `scripts/browser-smoke.mjs` | Chromium browser interaction and persistence checks |
 | `.github/workflows/browser-smoke.yml` | Browser smoke test workflow |
 | `.github/workflows/static.yml` | GitHub Pages deployment workflow |
-| `README.md` / `README.ru.md` | English and Russian project documentation |
-| `SECURITY.md` / `SECURITY.ru.md` | English and Russian security policies |
+| `README.md` / `README.ru.md` / `README.uk.md` | English, Russian, and Ukrainian project documentation |
+| `SECURITY.md` / `SECURITY.ru.md` / `SECURITY.uk.md` | English, Russian, and Ukrainian security policies |
 | `.github/workflows/quality.yml` | Automated structure and syntax checks |
 | GitHub Security / Code scanning | Repository's existing default CodeQL analysis configuration |
 | `.github/workflows/lighthouse.yml` | Lighthouse audits for performance, accessibility, and SEO |
@@ -233,7 +236,7 @@ A secure context such as HTTPS or localhost is required for browser features inc
 | `AGENTS.md` | Repository instructions for coding assistants |
 | `.github/copilot-instructions.md` | Instructions for GitHub Copilot |
 | `docs/` | Product, hosting, release, quality, and promotion handbook |
-| `CONTRIBUTING.md` / `CONTRIBUTING.ru.md` | Bilingual contribution guidelines |
+| `CONTRIBUTING.md` / `CONTRIBUTING.ru.md` / `CONTRIBUTING.uk.md` | Trilingual contribution guidelines |
 | `CODE_OF_CONDUCT.md` / `.ru.md` | Community behavior policy |
 | `PRIVACY.md` / `PRIVACY.ru.md` | Browser data handling notice |
 | `SUPPORT.md` / `SUPPORT.ru.md` | Support and issue reporting guidance |
@@ -248,7 +251,7 @@ GitHub Pages deploys the static repository content from the `main` branch using 
 The repository uses GitHub Actions to run the following checks:
 
 - JavaScript syntax, both language-specific web manifests, unique HTML IDs, service-worker asset coverage, and local asset references.
-- Chromium browser smoke tests for autosave and restore, extended generation, bilingual prompt search, appearance settings, cross-device profile export/import, audio playback, animation, and mobile layout.
+- Chromium browser smoke tests for autosave and restore, extended generation, localized prompt search, appearance settings, cross-device profile export/import, audio playback, animation, and mobile layout.
 - GitHub's existing default CodeQL configuration scans supported source code for security issues. An additional advanced workflow is not used because GitHub's default CodeQL setup is already enabled.
 - Lighthouse audits of performance, accessibility, best practices, and SEO on the published site.
 - Dependabot checks for GitHub Actions updates and opens pull requests when newer versions are available.
@@ -274,6 +277,6 @@ Third-party components and materials remain subject to their respective licenses
 
 ## Current site structure
 
-The language gateway is at the repository root. The Russian and English site pages are separate in `ru/` and `en/`. Shared styles live in `assets/css/`; numbered browser scripts live in `assets/js/` and preserve the original execution order and globals.
+The root route is the Ukrainian default entry point. The Ukrainian, Russian, and English application pages live in `uk/`, `ru/`, and `en/`. Shared styles live in `assets/css/`; numbered browser scripts live in `assets/js/` and preserve the original execution order and globals.
 
 The toolbox also includes a research laboratory, a storyboard studio, local text-version comparison, SHA-256 file integrity checking, autosaved notes and drafts, a persistent focus timer, and a local backup manager. The visual motion engine provides eight procedural scenes with locally saved controls. Selected files are processed in the browser and are not uploaded.
