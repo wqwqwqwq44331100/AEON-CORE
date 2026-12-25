@@ -1,6 +1,6 @@
 # Release Runbook
 
-[Русский](RELEASE_RUNBOOK.ru.md) | **English**
+[Українська](RELEASE_RUNBOOK.uk.md) | [Русский](RELEASE_RUNBOOK.ru.md) | **English**
 
 ## Release model
 
@@ -13,7 +13,7 @@ The project currently deploys the main branch continuously through GitHub Action
 3. Run node scripts/quality-check.mjs.
 4. Run node scripts/site-metadata-check.mjs.
 5. Run the Chromium suite using the commands in CONTRIBUTING.md.
-6. Check Russian and English pages, language switching, mobile layout, keyboard access, and reduced-motion behavior.
+6. Check Ukrainian, Russian, and English pages, language switching, mobile layout, keyboard access, and reduced-motion behavior.
 7. Verify local data, archive encryption, import limits, export contents, and restore behavior when related code changed.
 8. Confirm that no credentials, user data, generated backups, or local browser files are included.
 
