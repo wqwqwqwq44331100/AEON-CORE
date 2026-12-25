@@ -1,6 +1,6 @@
 # Правила поведения
 
-[Українська](CODE_OF_CONDUCT.uk.md) | [English](CODE_OF_CONDUCT.md) | **Русский**
+[Українська](../../uk/community/CODE_OF_CONDUCT.md) | [English](../../en/community/CODE_OF_CONDUCT.md) | **Русский**
 
 Цель проекта AEON CORE — поддерживать уважительную, безопасную и конструктивную среду для пользователей и участников разработки.
 

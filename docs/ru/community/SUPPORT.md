@@ -1,6 +1,6 @@
 # Поддержка
 
-[Українська](SUPPORT.uk.md) | [English](SUPPORT.md) | **Русский**
+[Українська](../../uk/community/SUPPORT.md) | [English](../../en/community/SUPPORT.md) | **Русский**
 
 ## Контакты проекта
 
