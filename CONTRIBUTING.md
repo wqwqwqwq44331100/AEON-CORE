@@ -1,12 +1,12 @@
 # Contributing to AEON CORE
 
-[Русский](CONTRIBUTING.ru.md) | **English**
+[Українська](CONTRIBUTING.uk.md) | [Русский](CONTRIBUTING.ru.md) | **English**
 
 Thank you for taking the time to improve AEON CORE. The project is maintained as a static, browser-based application. The repository is public, but the project uses a custom proprietary personal and non-commercial license; it is not an OSI-approved open-source project.
 
 ## Before proposing a change
 
-1. Read LICENSE, SECURITY.md, and PRIVACY.md.
+1. Read LICENSE, SECURITY.md, PRIVACY.md, and the Ukrainian editions where relevant.
 2. Open an issue describing the problem or proposed improvement.
 3. Obtain written permission from the relevant rights holder before publishing a modified version, derivative work, or contribution where the current license requires it.
 4. Do not submit third-party assets, fonts, code, or text unless their licenses permit the intended use.
@@ -16,7 +16,7 @@ Opening a public repository does not grant permission to redistribute, mirror, r
 ## Development principles
 
 - Extend the existing implementation; do not replace the architecture or introduce a framework without an approved design.
-- Keep Russian and English interfaces and user-facing generated output aligned.
+- Keep the Ukrainian, Russian, and English interfaces and user-facing generated output aligned.
 - Keep personal content and preferences in the browser unless a separately reviewed privacy design authorizes another approach.
 - Do not add analytics, telemetry, remote AI calls, external scripts, or network dependencies without explicit approval and a privacy review.
 - Preserve archive encryption, import validation, size limits, and service-worker behavior.
@@ -48,7 +48,7 @@ Do not commit node_modules, generated browser profiles, local backups, credentia
 
 - Explain the user-visible behavior and why the change is needed.
 - Identify the affected language pages, browser modules, styles, cache entries, and tests.
-- Keep English and Russian wording equivalent.
+- Keep equivalent wording across Ukrainian, Russian, and English.
 - Add or update tests for behavior changes.
 - Run both source checks and relevant browser tests.
 - Check keyboard operation, reduced-motion behavior, small screens, and persisted preferences where relevant.
