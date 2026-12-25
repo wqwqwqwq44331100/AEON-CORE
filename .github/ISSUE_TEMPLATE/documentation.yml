@@ -1,0 +1,82 @@
+name: Documentation issue
+description: Report missing, inaccurate, outdated, or unclear AEON CORE documentation
+title: "[Docs]: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Identify the exact file or page and the change needed. Do not include private data, passwords, private archives, or security exploit details.
+        / Укажіть точний файл або сторінку та необхідну зміну.
+        / Укажите точный файл или страницу и необходимое изменение.
+  - type: dropdown
+    id: document-area
+    attributes:
+      label: Documentation area
+      options:
+        - Product overview and feature guide
+        - Installation, deployment, and PWA
+        - Quality assurance and testing
+        - Accessibility
+        - Privacy and data handling
+        - License, copyright, or legal notice
+        - Security reporting
+        - Contribution and community rules
+        - Support and troubleshooting
+        - Promotion and distribution
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: document-path
+    attributes:
+      label: Exact document path or URL
+      placeholder: docs/uk/quality/ACCESSIBILITY.md
+    validations:
+      required: true
+  - type: dropdown
+    id: document-language
+    attributes:
+      label: Document language
+      options:
+        - Ukrainian
+        - Russian
+        - English
+        - Cross-language consistency
+    validations:
+      required: true
+  - type: dropdown
+    id: issue-kind
+    attributes:
+      label: Issue type
+      options:
+        - Missing information
+        - Incorrect or outdated instruction
+        - Broken link or wrong path
+        - Unclear explanation
+        - Translation inconsistency
+        - Missing project-specific detail
+        - Accessibility of the document itself
+    validations:
+      required: true
+  - type: textarea
+    id: current-content
+    attributes:
+      label: Current wording or behavior
+      description: Quote only the minimum non-sensitive excerpt needed to identify the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-content
+    attributes:
+      label: Expected correction
+      description: Describe the accurate project-specific information or link that should replace it.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Supporting project reference
+      description: Optional. Link to a source file, workflow, or related document in this repository.
+    validations:
+      required: false

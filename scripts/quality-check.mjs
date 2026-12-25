@@ -419,7 +419,20 @@ if(!read('assets/js/21-language.js').includes('FILE IS PROCESSED LOCALLY'))error
 if(!read('assets/js/05-core-renderer.js').includes('INTERNAL ATTRIBUTION')||!read('assets/js/05-core-renderer.js').includes('VISUAL INTERPRETATION •')||!read('assets/js/05-core-renderer.js').includes('READY • ${result.profile.label.toUpperCase()}'))errors.push('English generated Studio output labels are missing.');
 const rendererSource=read('assets/js/05-core-renderer.js');
 if(!read('assets/css/08-launch-visual-effects.css').includes(':where(a,button,input,select,textarea,[tabindex]):focus-visible')||!read('assets/css/08-launch-visual-effects.css').includes('prefers-reduced-motion: reduce'))errors.push('Global keyboard focus and reduced-motion fallbacks are missing.');
-for(const file of ['docs/en/quality/ACCESSIBILITY.md','docs/ru/quality/ACCESSIBILITY.md','docs/uk/quality/ACCESSIBILITY.md','.github/ISSUE_TEMPLATE/accessibility.yml'])if(!exists(file))errors.push(file+' is missing.');
+for(const file of ['docs/en/quality/ACCESSIBILITY.md','docs/ru/quality/ACCESSIBILITY.md','docs/uk/quality/ACCESSIBILITY.md','.github/ISSUE_TEMPLATE/accessibility.yml','.github/ISSUE_TEMPLATE/bug_report.yml','.github/ISSUE_TEMPLATE/feature_request.yml','.github/ISSUE_TEMPLATE/documentation.yml','.github/ISSUE_TEMPLATE/localization.yml','.github/ISSUE_TEMPLATE/config.yml'])if(!exists(file)||!read(file).trim())errors.push(file+' is missing or empty.');
+const accessibilitySectionRequirements=[
+    ['docs/en/quality/ACCESSIBILITY.md',['## Scope and architecture','## Accessibility principles and implementation expectations','## Known limitations','## Verification and release checks','## Reporting an accessibility barrier']],
+    ['docs/ru/quality/ACCESSIBILITY.md',['## Область действия и архитектура','## Принципы доступности и требования к реализации','## Известные ограничения','## Проверка и критерии выпуска','## Сообщение о барьере доступности']],
+    ['docs/uk/quality/ACCESSIBILITY.md',['## Сфера дії та архітектура','## Принципи доступності та вимоги до реалізації','## Відомі обмеження','## Перевірка та критерії випуску','## Як повідомити про бар’єр доступності']]
+];
+for(const [file,sections] of accessibilitySectionRequirements)for(const section of sections)if(!read(file).includes(section))errors.push(file+' is missing section: '+section);
+for(const [file,markers] of [
+    ['.github/ISSUE_TEMPLATE/bug_report.yml',['id: route','id: browser','id: steps','id: expected','id: actual','id: diagnostics']],
+    ['.github/ISSUE_TEMPLATE/accessibility.yml',['id: access-method','id: barrier-type','id: expected','id: actual']],
+    ['.github/ISSUE_TEMPLATE/feature_request.yml',['id: acceptance','id: language-impact','id: accessibility-impact','id: data-impact']],
+    ['.github/ISSUE_TEMPLATE/documentation.yml',['id: document-path','id: document-language','id: expected-content']],
+    ['.github/ISSUE_TEMPLATE/localization.yml',['id: source-language','id: current-text','id: expected-text','id: consistency']]
+])for(const marker of markers)if(!read(file).includes(marker))errors.push(file+' is missing required field '+marker+'.');
 if(!rendererSource.includes("const result = language==='uk'?localizeDeep(sourceResult,'uk'):sourceResult;"))errors.push('The Ukrainian Studio must localize all generated profile fields, not only the output body.');
 const rendererDeclaration=rendererSource.indexOf('function renderWithFormat()');
 const rendererExport=rendererSource.indexOf('window.AEON_GENERATE_STUDIO = renderWithFormat;');

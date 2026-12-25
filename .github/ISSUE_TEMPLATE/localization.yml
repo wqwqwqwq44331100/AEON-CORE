@@ -1,0 +1,86 @@
+name: Localization issue
+description: Report missing, incorrect, inconsistent, or untranslated Ukrainian, Russian, or English content
+title: "[Localization]: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report only the text and context required to fix the issue. Do not include personal data, private notes, passwords, or confidential content.
+        / Наведіть лише текст і контекст, потрібні для виправлення. Не додавайте персональні або конфіденційні дані.
+        / Приведите только текст и контекст, необходимые для исправления. Не добавляйте личные или конфиденциальные сведения.
+  - type: dropdown
+    id: route
+    attributes:
+      label: Affected route
+      options:
+        - /uk/
+        - /ru/
+        - /en/
+        - Language gateway
+        - More than one route
+    validations:
+      required: true
+  - type: dropdown
+    id: source-language
+    attributes:
+      label: Source language or expected language
+      options:
+        - Ukrainian
+        - Russian
+        - English
+        - Language is mixed or unknown
+    validations:
+      required: true
+  - type: dropdown
+    id: issue-kind
+    attributes:
+      label: Localization issue
+      options:
+        - Missing translation
+        - Incorrect translation
+        - Wrong language after switching routes
+        - Dynamic content or generated output is untranslated
+        - Accessible name, tooltip, or error is untranslated
+        - Punctuation, grammar, or terminology inconsistency
+        - Language metadata or voice pronunciation
+    validations:
+      required: true
+  - type: input
+    id: element
+    attributes:
+      label: Page, feature, control, or file
+      placeholder: Creative Studio format selector or assets/js/...
+    validations:
+      required: true
+  - type: textarea
+    id: current-text
+    attributes:
+      label: Current text
+      description: Paste the short visible string and identify the route where it appears.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-text
+    attributes:
+      label: Expected text or meaning
+      description: Supply a suggested translation or explain the intended meaning.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Explain how to reach the control or dynamic state. Use a synthetic topic if generation is involved.
+    validations:
+      required: true
+  - type: dropdown
+    id: consistency
+    attributes:
+      label: Other language routes checked
+      options:
+        - Checked Ukrainian, Russian, and English
+        - Checked one other route
+        - Not checked
+    validations:
+      required: true
