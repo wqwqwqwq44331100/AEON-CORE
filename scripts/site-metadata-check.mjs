@@ -7,6 +7,7 @@ const required = [
     'CONTRIBUTING.md',
     'CONTRIBUTING.ru.md',
     'README.uk.md',
+    '404.html',
     'uk/index.html',
     'manifest.uk.webmanifest',
     'CONTRIBUTING.uk.md',
@@ -154,6 +155,10 @@ if (required.every(file => fs.existsSync(root + '/' + file))) {
         if (!ukrainianReadme.includes(marker)) errors.push('README.uk.md does not link to ' + marker + '.');
     }
     if (!read('docs/legal/README.uk.md').includes('UA_COMPLIANCE_CHECKLIST.uk.md')) errors.push('Ukrainian legal index is missing the Ukraine compliance checklist.');
+    const notFound = read('404.html');
+    if (!notFound.includes('<html lang="uk">') || !notFound.includes('name="robots" content="noindex,follow"')) errors.push('404.html must be a Ukrainian, non-indexed recovery page.');
+    if (!notFound.includes('href="./uk/"') || !notFound.includes('href="./ru/"') || !notFound.includes('href="./en/"')) errors.push('404.html must expose all supported language routes.');
+
 }
 
 if (errors.length) {
