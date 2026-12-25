@@ -479,7 +479,9 @@
         const labels = panel.querySelectorAll('.philosophy-context-heading > span,.philosophy-context-card > span,.philosophy-context-footer span');
         const replacements = window.AEON_LANG === 'en'
             ? ['SUBJECT CONTEXT','CONCEPTUAL CONTEXT','METHOD AND ANALYSIS','PRACTICAL EXAMPLE','VISUAL MEANING','COMPREHENSION CHECK','LIMITS OF INTERPRETATION']
-            : ['ПРЕДМЕТНЫЙ КОНТЕКСТ','ПОНЯТИЙНАЯ РАМКА','МЕТОД И АНАЛИЗ','ПРИМЕР ИЗ ПРАКТИКИ','СМЫСЛ ВИЗУАЛЬНОГО ОБРАЗА','ВОПРОС ДЛЯ ПРОВЕРКИ ПОНИМАНИЯ','ГРАНИЦЫ И ОГРАНИЧЕНИЯ'];
+            : window.AEON_LANG === 'uk'
+                ? ['ПРЕДМЕТНИЙ КОНТЕКСТ','ПОНЯТТЄВА РАМКА','МЕТОД І АНАЛІЗ','ПРАКТИЧНИЙ ПРИКЛАД','ЗНАЧЕННЯ ВІЗУАЛЬНОГО ОБРАЗУ','ПЕРЕВІРКА РОЗУМІННЯ','МЕЖІ ІНТЕРПРЕТАЦІЇ']
+                : ['ПРЕДМЕТНЫЙ КОНТЕКСТ','ПОНЯТИЙНАЯ РАМКА','МЕТОД И АНАЛИЗ','ПРИМЕР ИЗ ПРАКТИКИ','СМЫСЛ ВИЗУАЛЬНОГО ОБРАЗА','ВОПРОС ДЛЯ ПРОВЕРКИ ПОНИМАНИЯ','ГРАНИЦЫ И ОГРАНИЧЕНИЯ'];
         labels.forEach((label, index) => { if (replacements[index]) label.textContent = replacements[index]; });
     };
 
@@ -503,6 +505,7 @@
             result.lead = localize(result.lead);
             result.profile = Object.fromEntries(Object.entries(result.profile).map(([name,value]) => [name,typeof value === 'string' ? localize(value) : value]));
             for (const field of ['explanation','dialectic','phenomenology','corollary','axiom','manifest']) result[field] = localize(result[field]);
+            if (result.context) result.context = Object.fromEntries(Object.entries(result.context).map(([name,value]) => [name,typeof value === 'string' ? localize(value) : value]));
         }
         const q = currentBlock;
         q.subjectWord = topic;
@@ -520,7 +523,7 @@
         q.philosophyContext = result.context;
         q.sig = typeof computeSig === 'function' ? computeSig(`${q.id}|${result.text}|${q.author}|${variation}`) : String(q.id);
         const artStyle = $('#studio-art-style')?.value || 'orbital';
-        q.archetype = (english ? {orbital:'Orbital geometry',fractal:'Fractal structure',architecture:'Cyber architecture',organic:'Organic form',neural:'Neural network'} : {orbital:'Орбитальная геометрия',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[artStyle] || artLabel();
+        q.archetype = ukrainian ? localize(({orbital:'Орбитальная геометрия',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[artStyle] || artLabel()) : (english ? {orbital:'Orbital geometry',fractal:'Fractal structure',architecture:'Cyber architecture',organic:'Organic form',neural:'Neural network'} : {orbital:'Орбитальная геометрия',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[artStyle] || artLabel();
         q.studioMaterial = result.text;
         q.studioVariation = variation;
         lastResult = {topic, key, result, id:q.id};
@@ -545,11 +548,15 @@
         if (domain) domain.textContent = q.domain;
         const hud = $('.visual-hud span:first-child');
         const sigHud = $('.visual-hud span:last-child');
-        if (hud) hud.textContent = `${english ? 'ARCHETYPE' : 'АРХЕТИП'}: ${q.archetype}`;
+        if (hud) hud.textContent = `${english ? 'ARCHETYPE' : ukrainian ? 'АРХЕТИП' : 'АРХЕТИП'}: ${q.archetype}`;
         if (sigHud) sigHud.textContent = `SIG: ${String(q.sig).slice(0, 10)}`;
         updateContextPanel(q);
         const caption = $('.visual-caption');
-        if (caption) caption.innerHTML = english ? `<span class="visual-caption-tag">VISUAL INTERPRETATION • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>The “${escapeHtml(topic)}” composition uses the “${escapeHtml(artLabel())}” style. It is a visual metaphor for the topic's structure, not documentary evidence or a precise diagram.</p>` : `<span class="visual-caption-tag">ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>Композиция «${escapeHtml(topic)}» использует стиль «${escapeHtml(artLabel())}». Это метафорическое изображение структуры темы, а не документальное свидетельство или точная схема.</p>`;
+        if (caption) caption.innerHTML = english
+            ? `<span class="visual-caption-tag">VISUAL INTERPRETATION • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>The “${escapeHtml(topic)}” composition uses the “${escapeHtml(artLabel())}” style. It is a visual metaphor for the topic's structure, not documentary evidence or a precise diagram.</p>`
+            : ukrainian
+                ? `<span class="visual-caption-tag">ВІЗУАЛЬНА ІНТЕРПРЕТАЦІЯ • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>Композиція «${escapeHtml(topic)}» використовує стиль «${escapeHtml(q.archetype)}». Це візуальна метафора структури теми, а не документальне свідчення чи точна схема.</p>`
+                : `<span class="visual-caption-tag">ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>Композиция «${escapeHtml(topic)}» использует стиль «${escapeHtml(artLabel())}». Это метафорическое изображение структуры темы, а не документальное свидетельство или точная схема.</p>`;
         const mainCanvas = $('#main-art-canvas');
         const previewCanvas = $('#studio-preview-canvas');
         const visualData = {...q, id:`${q.id}-${variation}`, archIdx:({orbital:0,fractal:1,architecture:2,organic:3,neural:4})[artStyle] ?? q.archIdx};
@@ -561,7 +568,7 @@
         const wordCount=(result.text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[]).length;
         if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${wordCount} WORDS • ${result.text.length} CHARACTERS` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${wordCount} СЛОВ • ${result.text.length} СИМВОЛОВ`;
         const save = $('.btn-save');
-        if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? (english ? '★ IN VAULT' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : '☆ СОХРАНИТЬ');
+        if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? (english ? '★ IN VAULT' : ukrainian ? '★ У СЕЙФІ' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : ukrainian ? '☆ ЗБЕРЕГТИ' : '☆ СОХРАНИТЬ');
         const counter = $('#studio-word-count');
         if (counter) counter.textContent = `${result.text.trim().split(/\s+/).length} ${english ? 'words' : 'слов'}`;
         if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);
@@ -613,6 +620,7 @@
             result.lead = localize(result.lead);
             result.profile = Object.fromEntries(Object.entries(result.profile).map(([name,value]) => [name,typeof value === 'string' ? localize(value) : value]));
             for (const field of ['explanation','dialectic','phenomenology','corollary','axiom','manifest']) result[field] = localize(result[field]);
+            if (result.context) result.context = Object.fromEntries(Object.entries(result.context).map(([name,value]) => [name,typeof value === 'string' ? localize(value) : value]));
         }
         const q = currentBlock;
         q.subjectWord = topic;
@@ -630,7 +638,7 @@
         q.philosophyContext = result.context;
         q.sig = typeof computeSig === 'function' ? computeSig(`${q.id}|${result.text}|${q.author}|${variation}`) : String(q.id);
         const artStyle = $('#studio-art-style')?.value || 'orbital';
-        q.archetype = (english ? {orbital:'Orbital geometry',fractal:'Fractal structure',architecture:'Cyber architecture',organic:'Organic form',neural:'Neural network'} : {orbital:'Орбитальная геометрия',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[artStyle] || artLabel();
+        q.archetype = ukrainian ? localize(({orbital:'Орбитальная геометрия',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронна мережа'})[artStyle] || artLabel()) : (english ? {orbital:'Orbital geometry',fractal:'Fractal structure',architecture:'Cyber architecture',organic:'Organic form',neural:'Neural network'} : {orbital:'Орбитальная геометрия',fractal:'Фрактальная структура',architecture:'Кибер-архитектура',organic:'Органическая форма',neural:'Нейронная сеть'})[artStyle] || artLabel();
         q.studioMaterial = result.text;
         q.studioVariation = variation;
         lastResult = {topic, key, result, id:q.id};
@@ -660,7 +668,9 @@
         const caption = $('.visual-caption');
         if (caption) caption.innerHTML = english
             ? `<span class="visual-caption-tag">VISUAL INTERPRETATION • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>The “${escapeHtml(topic)}” composition uses the “${escapeHtml(artLabel())}” style. It is a visual metaphor for the topic's structure, not documentary evidence or a precise diagram.</p>`
-            : `<span class="visual-caption-tag">ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>Композиция «${escapeHtml(topic)}» использует стиль «${escapeHtml(artLabel())}». Это метафорическое изображение структуры темы, а не документальное свидетельство или точная схема.</p>`;
+            : ukrainian
+                ? `<span class="visual-caption-tag">ВІЗУАЛЬНА ІНТЕРПРЕТАЦІЯ • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>Композиція «${escapeHtml(topic)}» використовує стиль «${escapeHtml(q.archetype)}». Це візуальна метафора структури теми, а не документальне свідчення чи точна схема.</p>`
+                : `<span class="visual-caption-tag">ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ • ${escapeHtml(result.profile.label)}</span><p>${escapeHtml(result.profile.visual)}</p><p>Композиция «${escapeHtml(topic)}» использует стиль «${escapeHtml(artLabel())}». Это метафорическое изображение структуры темы, а не документальное свидетельство или точная схема.</p>`;
         const mainCanvas = $('#main-art-canvas');
         const previewCanvas = $('#studio-preview-canvas');
         const visualData = {...q, id:`${q.id}-${variation}`, archIdx:({orbital:0,fractal:1,architecture:2,organic:3,neural:4})[artStyle] ?? q.archIdx};
@@ -668,10 +678,10 @@
         if (previewCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(previewCanvas, visualData);
         output.value = result.text + `\n\n${english ? 'INTERNAL ATTRIBUTION' : ukrainian ? 'ВНУТРІШНЯ АТРИБУЦІЯ' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\nID: ${q.id}\nSIG: ${q.sig}`;
         const status = $('#studio-output-status');
-        if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${result.text.length} CHARACTERS` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${result.text.length} СИМВОЛОВ`;
+        if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${result.text.length} CHARACTERS` : ukrainian ? `ГОТОВО • ${result.profile.label.toUpperCase()} • ${result.text.length} СИМВОЛІВ` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${result.text.length} СИМВОЛОВ`;
         const save = $('.btn-save');
-        if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? (english ? '★ IN VAULT' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : '☆ СОХРАНИТЬ');
-        if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);
+        if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? (english ? '★ IN VAULT' : ukrainian ? '★ У СЕЙФІ' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : ukrainian ? '☆ ЗБЕРЕГТИ' : '☆ СОХРАНИТЬ');
+        if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : ukrainian ? `Матеріал створено • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);
     }
 
     window.AEON_GENERATE_STUDIO = renderWithFormat;
