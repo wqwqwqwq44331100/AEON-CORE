@@ -333,7 +333,7 @@
                     ?[opening,tension,extraOne,'Перший рівень аналізу показує внутрішню логіку теми «'+topic+'». Другий визначає зовнішні умови, які посилюють або обмежують цю логіку. Третій повертає увагу до людини, що ухвалює рішення в конкретній ситуації.',turn,extraTwo,ending]
                     :[opening,tension,extraOne,turn,ending];
             return {
-                text:[paragraphs.join('\\n\\n'),typeof window.AEON_BUILD_CONTEXT==='function'?window.AEON_BUILD_CONTEXT(topic,key,studio.variation):''].filter(Boolean).join('\\n\\n'),
+                text:[paragraphs.join('\n\n'),typeof window.AEON_BUILD_CONTEXT==='function'?window.AEON_BUILD_CONTEXT(topic,key,studio.variation):''].filter(Boolean).join('\\n\\n'),
                 explanation:'Тему «'+topic+'» розглянуто в стилі «'+({meditative:'споглядальному',dialectical:'діалектичному',existential:'екзистенційному',analytical:'аналітичному',poetic:'поетичному'})[tone]+'». Композиція поєднує початкове запитання, внутрішню напругу, можливий поворот думки та практичний наслідок. Це авторське процедурне формулювання, а не твердження про науково доведений факт.',
                 dialectic:'Теза: '+opening+' Антитеза: '+tension+' Синтез: '+turn+' '+ending,
                 phenomenology:'Феноменологічний фокус: як тема «'+topic+'» переживається зсередини, які очікування спрямовують увагу та які деталі можуть залишатися поза увагою автоматичної оцінки.',
