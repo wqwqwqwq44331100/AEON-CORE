@@ -1,6 +1,6 @@
 # Security Policy
 
-[Русский](SECURITY.ru.md) | **English**
+[Українська](SECURITY.uk.md) | [Русский](SECURITY.ru.md) | **English**
 
 ## Supported version
 

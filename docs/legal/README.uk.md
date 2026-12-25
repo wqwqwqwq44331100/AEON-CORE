@@ -10,8 +10,8 @@
 - Умови використання: ../../TERMS_OF_USE.uk.md
 - Авторські права: ../../COPYRIGHT.uk.md
 - Приватність: ../../PRIVACY.uk.md
-- Політика безпеки: ../../SECURITY.ru.md
-- Ліцензія: ../../LICENSE.ru.md
+- Політика безпеки: ../../SECURITY.uk.md
+- Ліцензія: ../../LICENSE.uk.md
 - Правова база та контрольний список: UA_COMPLIANCE_CHECKLIST.uk.md
 
 ## Поточний статус
