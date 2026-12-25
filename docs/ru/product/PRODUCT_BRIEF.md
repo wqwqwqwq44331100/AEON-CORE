@@ -1,6 +1,6 @@
 # AEON CORE — описание продукта
 
-[Українська](PRODUCT_BRIEF.uk.md) | [English](PRODUCT_BRIEF.md) | **Русский**
+[Українська](../../uk/product/PRODUCT_BRIEF.md) | [English](../../en/product/PRODUCT_BRIEF.md) | **Русский**
 
 ## Позиционирование
 
