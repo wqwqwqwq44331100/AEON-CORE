@@ -10,9 +10,9 @@
             tab:'РАСКАДРОВКА',
             kicker:'AEON / СТУДИЯ ВИЗУАЛЬНОГО СЦЕНАРИЯ',
             title:'СТУДИЯ РАСКАДРОВКИ',
-            intro:'Преобразуйте идею в последовательность сцен с композицией кадра, движением камеры, текстом, звуком и переходами. Подходит для презентаций, коротких роликов, уроков и визуальных объяснений.',
+            intro:'Преобразуйте идею в последовательность сцен с композицией кадра, движением камеры, текстом, звуком и переходами. Создавайте сценарии для презентаций, роликов, уроков и визуальных объяснений.',
             topic:'ИДЕЯ ИЛИ ТЕМА',
-            topicPlaceholder:'Например: как формируется память и почему она меняется',
+            topicPlaceholder:'',
             format:'ФОРМАТ ИСТОРИИ',
             formats:[['explainer','Объясняющий ролик'],['lesson','Учебный материал'],['trailer','Кинематографичный тизер'],['presentation','Визуальная презентация']],
             mood:'ВИЗУАЛЬНЫЙ ТОН',
@@ -33,15 +33,14 @@
             empty:'Сначала создайте раскадровку.',
             cleared:'Сценарий очищен.',
             production:'ПРОИЗВОДСТВЕННАЯ КАРТА',
-            note:'Это творческий макет. Он не является готовым видео, точной технической схемой или документальным изображением реальных событий.'
         },
         en:{
             tab:'STORYBOARD',
             kicker:'AEON / VISUAL STORY STUDIO',
             title:'STORYBOARD STUDIO',
-            intro:'Turn an idea into a sequence of scenes with framing, camera movement, text, sound, and transitions. Designed for presentations, short videos, lessons, and visual explainers.',
+            intro:'Turn an idea into a sequence of scenes with framing, camera movement, text, sound, and transitions. Build storyboards for presentations, videos, lessons, and visual explanations.',
             topic:'IDEA OR TOPIC',
-            topicPlaceholder:'For example: how memory forms and why it changes',
+            topicPlaceholder:'',
             format:'STORY FORMAT',
             formats:[['explainer','Explainer video'],['lesson','Learning material'],['trailer','Cinematic trailer'],['presentation','Visual presentation']],
             mood:'VISUAL TONE',
@@ -62,15 +61,14 @@
             empty:'Create a storyboard first.',
             cleared:'Storyboard cleared.',
             production:'PRODUCTION MAP',
-            note:'This is a creative layout. It is not a finished video, an exact technical plan, or documentary imagery of real events.'
         },
         uk:{
             tab:'РОЗКАДРУВАННЯ',
             kicker:'AEON / СТУДІЯ ВІЗУАЛЬНОГО СЦЕНАРІЮ',
             title:'СТУДІЯ РОЗКАДРУВАННЯ',
-            intro:'Перетворюйте ідею на послідовність сцен із композицією кадру, рухом камери, текстом, звуком і переходами. Підходить для презентацій, коротких відео, уроків і візуальних пояснень.',
+            intro:'Перетворюйте ідею на послідовність сцен із композицією кадру, рухом камери, текстом, звуком і переходами. Створюйте сценарії для презентацій, відео, уроків і візуальних пояснень.',
             topic:'ІДЕЯ АБО ТЕМА',
-            topicPlaceholder:'Наприклад: як формується пам’ять і чому вона змінюється',
+            topicPlaceholder:'',
             format:'ФОРМАТ ІСТОРІЇ',
             formats:[['explainer','Пояснювальне відео'],['lesson','Навчальний матеріал'],['trailer','Кінематографічний тизер'],['presentation','Візуальна презентація']],
             mood:'ВІЗУАЛЬНИЙ ТОН',
@@ -91,7 +89,6 @@
             empty:'Спочатку створіть розкадрування.',
             cleared:'Сценарій очищено.',
             production:'ВИРОБНИЧА КАРТА',
-            note:'Це творчий макет. Він не є готовим відео, точною технічною схемою чи документальним зображенням реальних подій.'
         }
     };
     const beats={
@@ -159,7 +156,7 @@
     panel.id='aeon-storyboard-panel';
     panel.dataset.toolPanel='storyboard';
     panel.hidden=true;
-    panel.innerHTML='<div class="aeon-feature-heading"><span class="aeon-toolbox-kicker" id="aeon-storyboard-kicker"></span><h3 id="aeon-storyboard-title"></h3><p id="aeon-storyboard-intro"></p></div><div class="aeon-feature-grid"><div class="aeon-feature-fields"><label for="aeon-storyboard-topic" id="aeon-storyboard-topic-label"></label><input id="aeon-storyboard-topic" maxlength="240"><label for="aeon-storyboard-format" id="aeon-storyboard-format-label"></label><select id="aeon-storyboard-format"></select><label for="aeon-storyboard-tone" id="aeon-storyboard-tone-label"></label><select id="aeon-storyboard-tone"></select><label for="aeon-storyboard-count" id="aeon-storyboard-count-label"></label><select id="aeon-storyboard-count"></select><div class="aeon-feature-actions"><button type="button" class="primary" id="aeon-storyboard-generate"></button><button type="button" id="aeon-storyboard-variation"></button></div></div><div class="aeon-feature-output"><label for="aeon-storyboard-output" id="aeon-storyboard-output-label"></label><textarea id="aeon-storyboard-output" rows="21" maxlength="180000" spellcheck="true"></textarea><div class="aeon-feature-actions"><button type="button" id="aeon-storyboard-copy"></button><button type="button" id="aeon-storyboard-download"></button><button type="button" id="aeon-storyboard-clear"></button></div><div class="aeon-feature-status" id="aeon-storyboard-status" role="status" aria-live="polite"></div></div></div><p class="aeon-feature-note" id="aeon-storyboard-note"></p>';
+    panel.innerHTML='<div class="aeon-feature-heading"><span class="aeon-toolbox-kicker" id="aeon-storyboard-kicker"></span><h3 id="aeon-storyboard-title"></h3><p id="aeon-storyboard-intro"></p></div><div class="aeon-feature-grid"><div class="aeon-feature-fields"><label for="aeon-storyboard-topic" id="aeon-storyboard-topic-label"></label><input id="aeon-storyboard-topic" maxlength="240"><label for="aeon-storyboard-format" id="aeon-storyboard-format-label"></label><select id="aeon-storyboard-format"></select><label for="aeon-storyboard-tone" id="aeon-storyboard-tone-label"></label><select id="aeon-storyboard-tone"></select><label for="aeon-storyboard-count" id="aeon-storyboard-count-label"></label><select id="aeon-storyboard-count"></select><div class="aeon-feature-actions"><button type="button" class="primary" id="aeon-storyboard-generate"></button><button type="button" id="aeon-storyboard-variation"></button></div></div><div class="aeon-feature-output"><label for="aeon-storyboard-output" id="aeon-storyboard-output-label"></label><textarea id="aeon-storyboard-output" rows="21" maxlength="180000" spellcheck="true"></textarea><div class="aeon-feature-actions"><button type="button" id="aeon-storyboard-copy"></button><button type="button" id="aeon-storyboard-download"></button><button type="button" id="aeon-storyboard-clear"></button></div><div class="aeon-feature-status" id="aeon-storyboard-status" role="status" aria-live="polite"></div></div></div>';
     panels.append(panel);
     const get=id=>document.getElementById(id);
     const topic=get('aeon-storyboard-topic'),format=get('aeon-storyboard-format'),tone=get('aeon-storyboard-tone'),count=get('aeon-storyboard-count'),output=get('aeon-storyboard-output'),status=get('aeon-storyboard-status');
@@ -193,7 +190,6 @@
         get('aeon-storyboard-copy').textContent=l.copy;
         get('aeon-storyboard-download').textContent=l.download;
         get('aeon-storyboard-clear').textContent=l.clear;
-        get('aeon-storyboard-note').textContent=l.note;
         setOptions(format,l.formats,format.value||'explainer');
         setOptions(tone,l.moods,tone.value||'cinematic');
         setOptions(count,l.countOptions,count.value||'6');
