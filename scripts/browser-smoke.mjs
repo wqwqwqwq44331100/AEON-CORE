@@ -303,14 +303,26 @@ try{
         database.close();
         return records.some(record=>record.entries?.aeon_core_clear_snapshot_probe_v1==='SAVED_BEFORE_CLEAR');
     },{timeout:10000});
-    const backupPayload=await page.evaluate(async()=>{
+    const backupPassword='AEON-CORE-Backup-2027!Secure';
+    const backupPayload=await page.evaluate(async password=>{
         const core={app:'AEON_CORE_LOCAL_BACKUP',version:1,createdAt:new Date().toISOString(),entries:{aeon_core_editor_draft_v1:'RESTORED_FROM_EXTERNAL_BACKUP'}};
         const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(core)));
         const checksum=Array.from(new Uint8Array(bytes),value=>value.toString(16).padStart(2,'0')).join('');
-        return JSON.stringify({...core,checksum});
-    });
-    await page.locator('#aeon-backup-file').setInputFiles({name:'aeon-backup.json',mimeType:'application/json',buffer:Buffer.from(backupPayload)});
+        const payload={...core,checksum};
+        const iterations=220000;
+        const aad='AEON_CORE_PORTABLE_BACKUP_V1|AES-256-GCM|PBKDF2-HMAC-SHA512|220000';
+        const salt=crypto.getRandomValues(new Uint8Array(16));
+        const iv=crypto.getRandomValues(new Uint8Array(12));
+        const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password.normalize('NFC')),'PBKDF2',false,['deriveKey']);
+        const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations,hash:'SHA-512'},material,{name:'AES-GCM',length:256},false,['encrypt']);
+        const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(aad),tagLength:128},key,new TextEncoder().encode(JSON.stringify(payload)));
+        const toBase64=value=>btoa(String.fromCharCode(...new Uint8Array(value)));
+        return JSON.stringify({app:'AEON_CORE_ENCRYPTED_BACKUP',version:1,algo:'AES-256-GCM',kdf:'PBKDF2-HMAC-SHA512',kdfIterations:iterations,salt:toBase64(salt),iv:toBase64(iv),cipher:toBase64(cipher),createdAt:new Date().toISOString()});
+    },backupPassword);
+    await page.locator('#aeon-backup-password').fill(backupPassword);
+    await page.locator('#aeon-backup-file').setInputFiles({name:'aeon-encrypted-backup.json',mimeType:'application/json',buffer:Buffer.from(backupPayload)});
     await page.waitForFunction(()=>localStorage.getItem('aeon_core_editor_draft_v1')==='RESTORED_FROM_EXTERNAL_BACKUP',{timeout:10000});
+    assert.equal(await page.locator('#aeon-backup-password').inputValue(),'');
     await clickTab(page,'checksum');
     await page.locator('#aeon-toolbox-hash-file').setInputFiles({name:'abc.txt',mimeType:'text/plain',buffer:Buffer.from('abc')});
     await page.locator('#aeon-toolbox-hash-expected').fill('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
