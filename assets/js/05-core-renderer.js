@@ -540,6 +540,20 @@
         labels.forEach((label, index) => { if (replacements[index]) label.textContent = replacements[index]; });
     };
 
+    const updateStudioWordCount = (count,language=window.AEON_LANG||'ru') => {
+        const head=$('.studio-output-head');
+        if(!head)return;
+        let counter=$('#studio-word-count');
+        if(!counter){
+            counter=document.createElement('span');
+            counter.id='studio-word-count';
+            counter.className='studio-word-count';
+            counter.setAttribute('aria-live','polite');
+            head.append(counter);
+        }
+        counter.textContent=`${count} ${language==='en'?'words':language==='uk'?'слів':'слов'}`;
+    };
+
     const renderGenerated = () => {
         const english = window.AEON_LANG === 'en';
         const ukrainian = window.AEON_LANG === 'uk';
@@ -608,13 +622,13 @@
         if (previewCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(previewCanvas, visualData);
         output.value = result.text + `\n\n${english ? 'INTERNAL ATTRIBUTION' : ukrainian ? 'ВНУТРІШНЯ АТРИБУЦІЯ' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\nID: ${q.id}\nSIG: ${q.sig}`;
         const wordCount=(result.text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[]).length;
+        updateStudioWordCount(wordCount,language);
         window.dispatchEvent(new CustomEvent('aeon:studio-generated',{detail:{topic,language,words:wordCount}}));
         const status = $('#studio-output-status');
         if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${wordCount} WORDS • ${result.text.length} CHARACTERS` : ukrainian ? `ГОТОВО • ${result.profile.label.toUpperCase()} • ${wordCount} СЛІВ • ${result.text.length} СИМВОЛІВ` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${wordCount} СЛОВ • ${result.text.length} СИМВОЛОВ`;
         const save = $('.btn-save');
         if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? (english ? '★ IN VAULT' : ukrainian ? '★ У СЕЙФІ' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : ukrainian ? '☆ ЗБЕРЕГТИ' : '☆ СОХРАНИТЬ');
-        const counter = $('#studio-word-count');
-        if (counter) counter.textContent = `${wordCount} ${english ? 'words' : ukrainian ? 'слів' : 'слов'}`;
+        updateStudioWordCount(wordCount,language);
         if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : ukrainian ? `Матеріал створено • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);
         if (typeof updateSecurityDashboard === 'function') updateSecurityDashboard();
     };

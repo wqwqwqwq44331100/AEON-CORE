@@ -55,13 +55,14 @@ const ukrainianWords=words(ukrainianReadme);
 if(russianWords<englishWords*0.72)errors.push('Russian project handbook is substantially shorter than the English source: '+russianWords+'/'+englishWords+' words.');
 if(ukrainianWords<englishWords*0.72)errors.push('Ukrainian project handbook is substantially shorter than the English source: '+ukrainianWords+'/'+englishWords+' words.');
 const renderer=read('assets/js/05-core-renderer.js');
+if(!renderer.includes('const updateStudioWordCount =')||!renderer.includes("counter.id='studio-word-count';"))errors.push('Studio word counter is not created for the generated result panel.');
 for(const marker of [
     "english ? 'INTERNAL ATTRIBUTION' : ukrainian ? 'ВНУТРІШНЯ АТРИБУЦІЯ' : 'ВНУТРЕННЯЯ МАРКИРОВКА'",
     "detail:{topic,language,words:wordCount}",
     "VISUAL INTERPRETATION",
     "ВІЗУАЛЬНА ІНТЕРПРЕТАЦІЯ",
     "ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ",
-    "wordCounter.textContent="
+    "counter.id='studio-word-count';"
 ])if(!renderer.includes(marker))errors.push('Active Studio localization is missing: '+marker+'.');
 const runtime=read('assets/js/21-language.js');
 if(!runtime.includes('window.AEON_TRANSLATE = phrase;')||!runtime.includes('const ukrainianDictionary = new Map(')||!runtime.includes('const ukrainianFragments = [')||!runtime.includes("select.id = 'aeon-language-switcher';")||!runtime.includes('<option value="uk">')||!runtime.includes('<option value="ru">')||!runtime.includes('<option value="en">'))errors.push('Three-language runtime dictionaries or language selector options are incomplete.');
