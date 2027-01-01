@@ -53,9 +53,18 @@
       gap: 24px;
       background: #fafbfc;
     }
-    .sig-img { max-height: 78px; max-width: 240px; display: block; border-bottom: 1px solid #111318; padding-bottom: 4px; }
-    .sig-caption { font-size: 11.5px; color: #444; margin-top: 6px; }
-    .disclaimer { font-size: 11px; color: #666; margin-top: 16px; }
+    .sig-box { break-inside: avoid; page-break-inside: avoid; }
+    .sig-figure { margin: 0; display: grid; gap: 7px; justify-items: start; min-width: 0; }
+    .sig-img { display: block; width: min(100%, 280px); height: auto; max-height: 172px; object-fit: contain; border: 1px solid #d8dee4; border-radius: 5px; background: #fff; padding: 8px 10px; }
+    .sig-caption { font-size: 11.5px; color: #333; margin: 0; font-weight: 600; }
+    @media (max-width: 640px) {
+      .header { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .meta-top { text-align: left; }
+      .grid { grid-template-columns: 1fr; }
+      .sig-box { flex-direction: column; align-items: stretch; gap: 14px; }
+      .sig-box > div { text-align: left !important; }
+      th, td { padding: 7px; }
+    }
   </style>
 </head>
 <body>
@@ -79,8 +88,8 @@
     <div><strong>Copyright notice:</strong> © 2026–2027 Ivan Rozumnyi</div>
   </div>
 
-  <h2>Original logo</h2>
-  <table>
+  <h2 id="original-logo-title">Original logo</h2>
+  <table id="original-logo-table">
     <thead>
       <tr>
         <th style="width: 16%;">Asset path</th>
@@ -94,18 +103,35 @@
         <td>Original vector logo artwork created by Ivan Rozumnyi. This is the canonical AEON CORE logo source.</td>
         <td>Use only as part of AEON CORE under the project license or with separate written permission from the rights holder.</td>
       </tr>
+    </tbody>
+  </table>
+  <p>The geometric composition, paths, arrangement, and visual treatment in <code>icon.svg</code> form the original logo design.</p>
+
+  <h2 id="signature-asset-title">Signature image</h2>
+  <table id="signature-asset-table">
+    <thead>
+      <tr>
+        <th style="width: 16%;">Asset path</th>
+        <th style="width: 44%;">Authorship and role</th>
+        <th style="width: 40%;">Permitted use</th>
+      </tr>
+    </thead>
+    <tbody>
       <tr>
         <td><code>1.png</code></td>
-        <td>Handwritten signature image used in this register and identified here as the signature of Ivan Rozumnyi.</td>
-        <td>Display with its signature attribution in the official register. Other reproduction or reuse requires the rights holder&#39;s permission.</td>
+        <td>Handwritten signature image used as the signature mark in this register and identified here as the signature of Ivan Rozumnyi.</td>
+        <td>Display with its signature attribution in this register. Other reproduction or reuse requires the rights holder's permission.</td>
       </tr>
     </tbody>
   </table>
-  <p>The geometric composition, paths, arrangement, and visual treatment in <code>icon.svg</code> form the original logo design. The signature image is included as the signature mark for this register.</p>
 
-  <h2>Other original project materials</h2>
-  <p>The rights holder reserves rights in original materials created by him and owned by him, including, where applicable, original HTML, CSS, JavaScript, application structure, interface composition, interaction design, animations, authored text, documentation, procedural graphics, Canvas compositions, visual algorithms, audio-generation logic, and project brand assets.</p>
+  <h2 id="original-code-title">Original source code and other project materials</h2>
+  <p>The rights holder reserves rights in original source code created by him and owned by him, including original HTML, CSS, JavaScript, application modules, and project-authored scripts. This claim applies to original code expression and does not extend to third-party components, code, or contributions owned by others.</p>
+  <p>The same reservation applies to other original project materials created and owned by the rights holder, including application structure, interface composition, interaction design, animations, authored text, documentation, procedural graphics, Canvas compositions, visual assets, and project brand materials.</p>
   <p>Rights apply to original protectable expression, not abstract ideas, methods, functionality, common interface patterns, standards, facts, or public-domain material.</p>
+
+  <h2 id="copyright-basis-title">Copyright basis</h2>
+  <p>Under Article 9 of Ukrainian Law No. 2811-IX, copyright arises when a work is created; registration or other formalities are not required for copyright to arise or be exercised. Article 20 protects original computer programs expressed in source or object code. Protection concerns the program's form of expression, not ideas, principles, algorithms, programming languages, or functionality as such. <a href="https://data.rada.gov.ua/ogd/zak/perv/text/d521966.htm">Official text of Law No. 2811-IX</a>.</p>
 
   <h2>Excluded or separately licensed materials</h2>
   <p>This register does not claim exclusive ownership of third-party libraries, packages, code snippets, fonts, icon sets, media, services, browser APIs, web standards, or trademarks. Those remain under their respective authors' rights and license terms.</p>
