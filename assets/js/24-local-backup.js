@@ -8,9 +8,12 @@
     const storeName = 'snapshots';
     const maxSnapshots = 8;
     const maxImportBytes = 10 * 1024 * 1024;
+    const maxExternalFileBytes = 15 * 1024 * 1024;
+    const backupKdfIterations = 220000;
+    const backupAad = 'AEON_CORE_PORTABLE_BACKUP_V1|AES-256-GCM|PBKDF2-HMAC-SHA512|220000';
     const language=()=>window.AEON_LANG==='en'?'en':window.AEON_LANG==='uk'?'uk':'ru';
     const english=()=>language()==='en';
-    const ukrainianCopy=new Map([["РЕЗЕРВНЫЕ КОПИИ","РЕЗЕРВНІ КОПІЇ"],["Локальная точка уже содержит эти данные. Время сохранения обновлено.","Локальна точка вже містить ці дані. Час збереження оновлено."],["Точка восстановления создана на этом устройстве.","Точку відновлення створено на цьому пристрої."],["Локальная точка восстановления обновлена.","Локальну точку відновлення оновлено."],["ЛОКАЛЬНО","ЛОКАЛЬНО"],["Размер точки: ","Розмір точки: "],["Выберите точку восстановления","Оберіть точку відновлення"],["Резервная копия скачана. Заметки и черновики внутри JSON не зашифрованы.","Резервну копію завантажено. Нотатки й чернетки у файлі JSON не зашифровані."],["Неподдерживаемый формат резервной копии.","Непідтримуваний формат резервної копії."],["Контрольная сумма не совпадает. Файл мог быть повреждён.","Контрольна сума не збігається. Файл міг бути пошкоджений."],["Файл содержит недопустимый ключ.","Файл містить недопустимий ключ."],["Файл содержит незащищённый или некорректный архив.","Файл містить незахищений або некоректний архів."],["Размер резервной копии превышает допустимый предел.","Розмір резервної копії перевищує допустиму межу."],["Файл больше 10 МБ.","Файл більший за 10 МБ."],["Данные восстановлены. Обновите страницу, чтобы применить все настройки.","Дані відновлено. Оновіть сторінку, щоб застосувати всі налаштування."],["Не удалось восстановить резервную копию.","Не вдалося відновити резервну копію."],["Текущие локальные настройки будут заменены содержимым выбранной точки. Перед восстановлением будет создана резервная точка. Продолжить?","Поточні локальні налаштування буде замінено вмістом вибраної точки. Перед відновленням буде створено резервну точку. Продовжити?"],["Точка восстановлена. Перезагрузите страницу.","Точку відновлено. Перезавантажте сторінку."],["Не удалось восстановить точку: ","Не вдалося відновити точку: "],["Удалить выбранную локальную точку восстановления?","Видалити вибрану локальну точку відновлення?"],["Точка восстановления удалена.","Точку відновлення видалено."],["Не удалось удалить точку: ","Не вдалося видалити точку: "],["AEON CORE / ЛОКАЛЬНЫЕ ДАННЫЕ","AEON CORE / ЛОКАЛЬНІ ДАНІ"],["Резервирование и восстановление","Резервне копіювання та відновлення"],["Создавайте локальные точки восстановления, переносите настройки и восстанавливайте данные без учётной записи и внешнего сервера.","Створюйте локальні точки відновлення, переносіть налаштування та відновлюйте дані без облікового запису й зовнішнього сервера."],["ДАННЫЕ AEON","ДАНІ AEON"],["ТОЧКИ ВОССТАНОВЛЕНИЯ","ТОЧКИ ВІДНОВЛЕННЯ"],["ХРАНИЛИЩЕ БРАУЗЕРА","СХОВИЩЕ БРАУЗЕРА"],["ЛОКАЛЬНЫЕ ТОЧКИ","ЛОКАЛЬНІ ТОЧКИ"],["СОЗДАТЬ ТОЧКУ","СТВОРИТИ ТОЧКУ"],["ВОССТАНОВИТЬ","ВІДНОВИТИ"],["УДАЛИТЬ ТОЧКУ","ВИДАЛИТИ ТОЧКУ"],["Файл резервной копии","Файл резервної копії"],["Экспорт переносит только безопасные для перемещения настройки, черновики и заметки. Зашифрованный архив включается только при использовании собственного мастер-пароля; локальный ключ устройства не экспортируется.","Експорт переносить лише налаштування, чернетки й нотатки, які можна безпечно переміщувати. Зашифрований архів додається лише за використання власного майстер-пароля; локальний ключ пристрою не експортується."],["СКАЧАТЬ КОПИЮ","ЗАВАНТАЖИТИ КОПІЮ"],["ВОССТАНОВИТЬ ИЗ ФАЙЛА","ВІДНОВИТИ З ФАЙЛУ"],["Хранение на устройстве","Зберігання на пристрої"],["Браузер может разрешить сайту попросить постоянное хранилище, чтобы снизить вероятность автоматического удаления данных. Это не заменяет экспорт резервных копий.","Браузер може дозволити сайту запросити постійне сховище, щоб зменшити ймовірність автоматичного видалення даних. Це не замінює експорт резервних копій."],["ЗАПРОСИТЬ ПОСТОЯННОЕ ХРАНЕНИЕ","ЗАПРОСИТИ ПОСТІЙНЕ ЗБЕРІГАННЯ"],["Важно: внутренние точки находятся в IndexedDB этого же профиля браузера и не являются независимой копией устройства. Экспортируемые заметки и черновики сохраняются в обычном JSON без шифрования. Хранилище браузера может быть очищено пользователем или системой.","Важливо: внутрішні точки зберігаються в IndexedDB цього самого профілю браузера й не є незалежною копією пристрою. Експортовані нотатки та чернетки зберігаються у звичайному JSON без шифрування. Сховище браузера може бути очищене користувачем або системою."],["Хранилище недоступно: ","Сховище недоступне: "],["Не удалось создать точку: ","Не вдалося створити точку: "],["Экспорт не выполнен: ","Експорт не виконано: "],["Этот браузер не поддерживает запрос постоянного хранения.","Цей браузер не підтримує запит постійного зберігання."],["Браузер разрешил постоянное хранение.","Браузер дозволив постійне зберігання."],["Браузер не предоставил постоянное хранение. Создавайте внешние копии.","Браузер не надав постійного зберігання. Створюйте зовнішні копії."],["Не удалось запросить постоянное хранение.","Не вдалося запросити постійне зберігання."],["Локальные копии недоступны: ","Локальні копії недоступні: "]]);
+    const ukrainianCopy=new Map([["РЕЗЕРВНЫЕ КОПИИ","РЕЗЕРВНІ КОПІЇ"],["Локальная точка уже содержит эти данные. Время сохранения обновлено.","Локальна точка вже містить ці дані. Час збереження оновлено."],["Точка восстановления создана на этом устройстве.","Точку відновлення створено на цьому пристрої."],["Локальная точка восстановления обновлена.","Локальну точку відновлення оновлено."],["ЛОКАЛЬНО","ЛОКАЛЬНО"],["Размер точки: ","Розмір точки: "],["Выберите точку восстановления","Оберіть точку відновлення"],["Резервная копия скачана. Заметки и черновики внутри JSON не зашифрованы.","Резервну копію завантажено. Нотатки й чернетки у файлі JSON не зашифровані."],["Неподдерживаемый формат резервной копии.","Непідтримуваний формат резервної копії."],["Контрольная сумма не совпадает. Файл мог быть повреждён.","Контрольна сума не збігається. Файл міг бути пошкоджений."],["Файл содержит недопустимый ключ.","Файл містить недопустимий ключ."],["Файл содержит незащищённый или некорректный архив.","Файл містить незахищений або некоректний архів."],["Размер резервной копии превышает допустимый предел.","Розмір резервної копії перевищує допустиму межу."],["Файл больше 10 МБ.","Файл більший за 10 МБ."],["Данные восстановлены. Обновите страницу, чтобы применить все настройки.","Дані відновлено. Оновіть сторінку, щоб застосувати всі налаштування."],["Не удалось восстановить резервную копию.","Не вдалося відновити резервну копію."],["Текущие локальные настройки будут заменены содержимым выбранной точки. Перед восстановлением будет создана резервная точка. Продолжить?","Поточні локальні налаштування буде замінено вмістом вибраної точки. Перед відновленням буде створено резервну точку. Продовжити?"],["Точка восстановлена. Перезагрузите страницу.","Точку відновлено. Перезавантажте сторінку."],["Не удалось восстановить точку: ","Не вдалося відновити точку: "],["Удалить выбранную локальную точку восстановления?","Видалити вибрану локальну точку відновлення?"],["Точка восстановления удалена.","Точку відновлення видалено."],["Не удалось удалить точку: ","Не вдалося видалити точку: "],["AEON CORE / ЛОКАЛЬНЫЕ ДАННЫЕ","AEON CORE / ЛОКАЛЬНІ ДАНІ"],["Резервирование и восстановление","Резервне копіювання та відновлення"],["Создавайте локальные точки восстановления, переносите настройки и восстанавливайте данные без учётной записи и внешнего сервера.","Створюйте локальні точки відновлення, переносіть налаштування та відновлюйте дані без облікового запису й зовнішнього сервера."],["ДАННЫЕ AEON","ДАНІ AEON"],["ТОЧКИ ВОССТАНОВЛЕНИЯ","ТОЧКИ ВІДНОВЛЕННЯ"],["ХРАНИЛИЩЕ БРАУЗЕРА","СХОВИЩЕ БРАУЗЕРА"],["ЛОКАЛЬНЫЕ ТОЧКИ","ЛОКАЛЬНІ ТОЧКИ"],["СОЗДАТЬ ТОЧКУ","СТВОРИТИ ТОЧКУ"],["ВОССТАНОВИТЬ","ВІДНОВИТИ"],["УДАЛИТЬ ТОЧКУ","ВИДАЛИТИ ТОЧКУ"],["Файл резервной копии","Файл резервної копії"],["Экспорт переносит только безопасные для перемещения настройки, черновики и заметки. Зашифрованный архив включается только при использовании собственного мастер-пароля; локальный ключ устройства не экспортируется.","Експорт переносить лише налаштування, чернетки й нотатки, які можна безпечно переміщувати. Зашифрований архів додається лише за використання власного майстер-пароля; локальний ключ пристрою не експортується."],["СКАЧАТЬ КОПИЮ","ЗАВАНТАЖИТИ КОПІЮ"],["ВОССТАНОВИТЬ ИЗ ФАЙЛА","ВІДНОВИТИ З ФАЙЛУ"],["Хранение на устройстве","Зберігання на пристрої"],["Браузер может разрешить сайту попросить постоянное хранилище, чтобы снизить вероятность автоматического удаления данных. Это не заменяет экспорт резервных копий.","Браузер може дозволити сайту запросити постійне сховище, щоб зменшити ймовірність автоматичного видалення даних. Це не замінює експорт резервних копій."],["ЗАПРОСИТЬ ПОСТОЯННОЕ ХРАНЕНИЕ","ЗАПРОСИТИ ПОСТІЙНЕ ЗБЕРІГАННЯ"],["Важно: внутренние точки находятся в IndexedDB этого же профиля браузера и не являются независимой копией устройства. Экспортируемые заметки и черновики сохраняются в обычном JSON без шифрования. Хранилище браузера может быть очищено пользователем или системой.","Важливо: внутрішні точки зберігаються в IndexedDB цього самого профілю браузера й не є незалежною копією пристрою. Експортовані нотатки та чернетки зберігаються у звичайному JSON без шифрування. Сховище браузера може бути очищене користувачем або системою."],["Хранилище недоступно: ","Сховище недоступне: "],["Не удалось создать точку: ","Не вдалося створити точку: "],["Экспорт не выполнен: ","Експорт не виконано: "],["Этот браузер не поддерживает запрос постоянного хранения.","Цей браузер не підтримує запит постійного зберігання."],["Браузер разрешил постоянное хранение.","Браузер дозволив постійне зберігання."],["Браузер не предоставил постоянное хранение. Создавайте внешние копии.","Браузер не надав постійного зберігання. Створюйте зовнішні копії."],["Не удалось запросить постоянное хранение.","Не вдалося запросити постійне зберігання."],["Локальные копии недоступны: ","Локальні копії недоступні: ",["ПАРОЛЬ ШИФРУВАННЯ РЕЗЕРВНОЇ КОПІЇ","ПАРОЛЬ ШИФРУВАННЯ РЕЗЕРВНОЇ КОПІЇ"],["Пароль має містити щонайменше 14 символів і три групи знаків.","Пароль має містити щонайменше 14 символів і три групи знаків."],["Неправильний пароль або пошкоджений файл резервної копії.","Неправильний пароль або пошкоджений файл резервної копії."],["Стару резервну копію не зашифровано. Імпортувати її попри це?","Стару резервну копію не зашифровано. Імпортувати її попри це?"],["Файл резервної копії зашифровано AES-256-GCM. Зберігайте пароль окремо: його неможливо відновити з файлу.","Файл резервної копії зашифровано AES-256-GCM. Зберігайте пароль окремо: його неможливо відновити з файлу."],["Введіть пароль шифрування резервної копії.","Введіть пароль шифрування резервної копії."]]]);
     const label=(ru,en)=>language()==='en'?en:language()==='uk'?(ukrainianCopy.get(ru)||ru):ru;
     const appKey = key => key.startsWith('aeonCore') || key.startsWith('aeon_core_') || key.startsWith('aeon_reader_');
     const exportableKey = key => appKey(key) && !/device.?entropy|master.?key|passphrase|password|secret|token/i.test(key);
@@ -34,7 +37,7 @@
     panel.className = 'aeon-toolbox-panel aeon-backup-panel';
     panel.dataset.toolPanel = 'local-backup';
     panel.hidden = true;
-    panel.innerHTML = '<div class="aeon-backup-intro"><div><span class="aeon-toolbox-kicker" id="aeon-backup-kicker"></span><h3 id="aeon-backup-title"></h3><p id="aeon-backup-description"></p></div><span class="aeon-backup-local-mark" id="aeon-backup-local-only">LOCAL ONLY</span></div><div class="aeon-backup-metrics"><div><span id="aeon-backup-space-label"></span><strong id="aeon-backup-space">—</strong></div><div><span id="aeon-backup-snapshots-label"></span><strong id="aeon-backup-snapshots-count">0 / 8</strong></div><div><span id="aeon-backup-storage-label"></span><strong id="aeon-backup-storage">—</strong></div></div><div class="aeon-backup-section"><label for="aeon-backup-select" id="aeon-backup-select-label"></label><select id="aeon-backup-select" class="aeon-toolbox-search"><option value=""></option></select><div class="aeon-backup-actions"><button type="button" class="primary" id="aeon-backup-create"></button><button type="button" id="aeon-backup-restore"></button><button type="button" class="danger" id="aeon-backup-delete"></button></div><p class="aeon-backup-status" id="aeon-backup-status" role="status" aria-live="polite"></p></div><div class="aeon-backup-divider"></div><div class="aeon-backup-section"><h4 id="aeon-backup-file-title"></h4><p id="aeon-backup-file-description"></p><div class="aeon-backup-actions"><button type="button" class="primary" id="aeon-backup-export"></button><button type="button" id="aeon-backup-import"></button><input type="file" id="aeon-backup-file" accept="application/json,.json" hidden></div></div><div class="aeon-backup-divider"></div><div class="aeon-backup-section"><h4 id="aeon-backup-persistence-title"></h4><p id="aeon-backup-persistence-description"></p><div class="aeon-backup-actions"><button type="button" id="aeon-backup-persistence"></button></div></div><p class="aeon-backup-warning" id="aeon-backup-warning"></p>';
+    panel.innerHTML = '<div class="aeon-backup-intro"><div><span class="aeon-toolbox-kicker" id="aeon-backup-kicker"></span><h3 id="aeon-backup-title"></h3><p id="aeon-backup-description"></p></div><span class="aeon-backup-local-mark" id="aeon-backup-local-only">LOCAL ONLY</span></div><div class="aeon-backup-metrics"><div><span id="aeon-backup-space-label"></span><strong id="aeon-backup-space">—</strong></div><div><span id="aeon-backup-snapshots-label"></span><strong id="aeon-backup-snapshots-count">0 / 8</strong></div><div><span id="aeon-backup-storage-label"></span><strong id="aeon-backup-storage">—</strong></div></div><div class="aeon-backup-section"><label for="aeon-backup-select" id="aeon-backup-select-label"></label><select id="aeon-backup-select" class="aeon-toolbox-search"><option value=""></option></select><div class="aeon-backup-actions"><button type="button" class="primary" id="aeon-backup-create"></button><button type="button" id="aeon-backup-restore"></button><button type="button" class="danger" id="aeon-backup-delete"></button></div><p class="aeon-backup-status" id="aeon-backup-status" role="status" aria-live="polite"></p></div><div class="aeon-backup-divider"></div><div class="aeon-backup-section"><h4 id="aeon-backup-file-title"></h4><p id="aeon-backup-file-description"></p><label for="aeon-backup-password" id="aeon-backup-password-label"></label><input type="password" id="aeon-backup-password" class="aeon-toolbox-search" autocomplete="new-password" spellcheck="false" maxlength="512"><p id="aeon-backup-password-hint"></p><div class="aeon-backup-actions"><button type="button" class="primary" id="aeon-backup-export"></button><button type="button" id="aeon-backup-import"></button><input type="file" id="aeon-backup-file" accept="application/json,.json" hidden></div></div><div class="aeon-backup-divider"></div><div class="aeon-backup-section"><h4 id="aeon-backup-persistence-title"></h4><p id="aeon-backup-persistence-description"></p><div class="aeon-backup-actions"><button type="button" id="aeon-backup-persistence"></button></div></div><p class="aeon-backup-warning" id="aeon-backup-warning"></p>';
     panels.append(panel);
 
     const get = id => document.getElementById(id);
@@ -184,6 +187,34 @@
         if (!crypto?.subtle) throw new Error('Web Crypto unavailable');
         return toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)));
     };
+    const encodeBase64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+    const decodeBase64 = value => Uint8Array.from(atob(value), character => character.charCodeAt(0));
+    const deriveBackupKey = async (password,salt) => {
+        if(!crypto?.subtle)throw new Error('Web Crypto unavailable');
+        const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(password).normalize('NFC')),'PBKDF2',false,['deriveKey']);
+        return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:backupKdfIterations,hash:'SHA-512'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    };
+    const encryptBackupEnvelope = async (payload,password) => {
+        const salt=crypto.getRandomValues(new Uint8Array(16));
+        const iv=crypto.getRandomValues(new Uint8Array(12));
+        const key=await deriveBackupKey(password,salt);
+        const plaintext=new TextEncoder().encode(JSON.stringify(payload));
+        const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(backupAad),tagLength:128},key,plaintext);
+        return {app:'AEON_CORE_ENCRYPTED_BACKUP',version:1,algo:'AES-256-GCM',kdf:'PBKDF2-HMAC-SHA512',kdfIterations:backupKdfIterations,salt:encodeBase64(salt),iv:encodeBase64(iv),cipher:encodeBase64(cipher),createdAt:new Date().toISOString()};
+    };
+    const decryptBackupEnvelope = async (envelope,password) => {
+        if(!envelope||typeof envelope!=='object'||Array.isArray(envelope)||envelope.app!=='AEON_CORE_ENCRYPTED_BACKUP'||envelope.version!==1||envelope.algo!=='AES-256-GCM'||envelope.kdf!=='PBKDF2-HMAC-SHA512'||envelope.kdfIterations!==backupKdfIterations||typeof envelope.salt!=='string'||typeof envelope.iv!=='string'||typeof envelope.cipher!=='string')throw new Error(label('Неподдерживаемый формат резервной копии.','Unsupported encrypted backup format.'));
+        try{
+            const salt=decodeBase64(envelope.salt);
+            const iv=decodeBase64(envelope.iv);
+            if(salt.length!==16||iv.length!==12)throw new Error('Invalid cryptographic parameters');
+            const key=await deriveBackupKey(password,salt);
+            const plaintext=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(backupAad),tagLength:128},key,decodeBase64(envelope.cipher));
+            return JSON.parse(new TextDecoder().decode(plaintext));
+        }catch(error){
+            throw new Error(label('Неправильный пароль или повреждённый файл резервной копии.','Wrong password or damaged backup file.'));
+        }
+    };
     const download = (content, name, type) => {
         const blob = new Blob([content], {type});
         const url = URL.createObjectURL(blob);
@@ -196,23 +227,32 @@
         setTimeout(() => URL.revokeObjectURL(url), 1200);
     };
     const exportBackup = async () => {
-        const source = readEntries();
-        const entries = {};
-        for (const [key, value] of Object.entries(source)) {
-            if (!exportableKey(key)) continue;
-            if (key === 'aeonCoreVault_v3') {
-                try {
-                    const vault = JSON.parse(value);
-                    if (vault.enc === true && vault.salt && vault.iv && vault.cipher) entries[key] = value;
-                } catch (error) {}
+        const password=get('aeon-backup-password').value;
+        const classes=[/[a-z]/.test(password),/[A-Z]/.test(password),/\d/.test(password),/[^A-Za-z0-9]/.test(password)].filter(Boolean).length;
+        if(password.length<14||classes<3){
+            setStatus(label('Пароль должен содержать не менее 14 символов и минимум три группы знаков.','Use at least 14 characters and at least three character groups.'),true);
+            get('aeon-backup-password').focus();
+            return;
+        }
+        const source=readEntries();
+        const entries={};
+        for(const [key,value] of Object.entries(source)){
+            if(!exportableKey(key))continue;
+            if(key==='aeonCoreVault_v3'){
+                try{
+                    const vault=JSON.parse(value);
+                    if(vault.enc===true&&vault.salt&&vault.iv&&vault.cipher)entries[key]=value;
+                }catch(error){}
                 continue;
             }
-            entries[key] = value;
+            entries[key]=value;
         }
-        const core = {app: 'AEON_CORE_LOCAL_BACKUP', version: 1, createdAt: new Date().toISOString(), entries};
-        const checksum = await digest(JSON.stringify(core));
-        download(JSON.stringify({...core, checksum}, null, 2), 'AEON_CORE_LOCAL_BACKUP_' + new Date().toISOString().slice(0, 10) + '.json', 'application/json;charset=utf-8');
-        setStatus(label('Резервная копия скачана. Заметки и черновики внутри JSON не зашифрованы.', 'Backup downloaded. Notes and drafts inside the JSON file are not encrypted.'));
+        const core={app:'AEON_CORE_LOCAL_BACKUP',version:1,createdAt:new Date().toISOString(),entries};
+        const checksum=await digest(JSON.stringify(core));
+        const envelope=await encryptBackupEnvelope({...core,checksum},password);
+        download(JSON.stringify(envelope,null,2),'AEON_CORE_ENCRYPTED_BACKUP_'+new Date().toISOString().slice(0,10)+'.json','application/json;charset=utf-8');
+        get('aeon-backup-password').value='';
+        setStatus(label('Файл резервной копии зашифровано AES-256-GCM. Пароль зберігайте окремо.','Backup file encrypted with AES-256-GCM. Keep the password separately.'));
     };
     const validateExternalBackup = async data => {
         if (!data || typeof data !== 'object' || Array.isArray(data) || data.app !== 'AEON_CORE_LOCAL_BACKUP' || data.version !== 1 || !data.entries || typeof data.entries !== 'object' || Array.isArray(data.entries)) throw new Error(label('Неподдерживаемый формат резервной копии.', 'Unsupported backup format.'));
@@ -233,30 +273,43 @@
         return clean;
     };
     const importBackup = async file => {
-        if (!file) return;
-        if (file.size > maxImportBytes) {
-            setStatus(label('Файл больше 10 МБ.', 'The file is larger than 10 MB.'), true);
+        if(!file)return;
+        if(file.size>maxExternalFileBytes){
+            setStatus(label('Файл больше 15 МБ.','The file is larger than 15 MB.'),true);
             return;
         }
-        try {
-            const data = JSON.parse(await file.text());
-            const entries = await validateExternalBackup(data);
+        const passwordField=get('aeon-backup-password');
+        try{
+            const data=JSON.parse(await file.text());
+            let payload=data;
+            if(data?.app==='AEON_CORE_ENCRYPTED_BACKUP'){
+                if(!passwordField.value){
+                    setStatus(label('Введіть пароль шифрування резервної копії.','Enter the backup encryption password.'),true);
+                    passwordField.focus();
+                    return;
+                }
+                payload=await decryptBackupEnvelope(data,passwordField.value);
+            }else{
+                if(!window.confirm(label('Стару резервну копію не зашифровано. Імпортувати її попри це?','This legacy backup is not encrypted. Import it anyway?')))return;
+            }
+            const entries=await validateExternalBackup(payload);
             await createSnapshot(false);
-            const previous = {};
-            for (const key of Object.keys(entries)) previous[key] = localStorage.getItem(key);
-            try {
-                for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
-            } catch (error) {
-                for (const [key, value] of Object.entries(previous)) {
-                    if (value === null) localStorage.removeItem(key);
-                    else localStorage.setItem(key, value);
+            const previous={};
+            for(const key of Object.keys(entries))previous[key]=localStorage.getItem(key);
+            try{
+                for(const [key,value] of Object.entries(entries))localStorage.setItem(key,value);
+            }catch(error){
+                for(const [key,value] of Object.entries(previous)){
+                    if(value===null)localStorage.removeItem(key);
+                    else localStorage.setItem(key,value);
                 }
                 throw error;
             }
             await createSnapshot(false);
-            setStatus(label('Данные восстановлены. Обновите страницу, чтобы применить все настройки.', 'Data restored. Reload the page to apply all settings.'));
-        } catch (error) {
-            setStatus(error.message || label('Не удалось восстановить резервную копию.', 'Could not restore the backup.'), true);
+            passwordField.value='';
+            setStatus(label('Дані відновлено. Оновіть сторінку, щоб застосувати всі налаштування.','Data restored. Reload the page to apply all settings.'));
+        }catch(error){
+            setStatus(error.message||label('Не вдалося відновити резервну копію.','Could not restore the backup.'),true);
         }
     };
     const restoreSnapshot = async () => {
@@ -304,14 +357,16 @@
         get('aeon-backup-create').textContent = label('СОЗДАТЬ ТОЧКУ', 'CREATE RESTORE POINT');
         get('aeon-backup-restore').textContent = label('ВОССТАНОВИТЬ', 'RESTORE');
         get('aeon-backup-delete').textContent = label('УДАЛИТЬ ТОЧКУ', 'DELETE POINT');
+        get('aeon-backup-password-label').textContent = label('ПАРОЛЬ ШИФРОВАНИЯ РЕЗЕРВНОЙ КОПИИ','BACKUP ENCRYPTION PASSWORD');
+        get('aeon-backup-password-hint').textContent = label('Не менее 14 символов и минимум три группы знаков. Пароль не сохраняется на устройстве.','At least 14 characters and three character groups. The password is not stored on this device.');
         get('aeon-backup-file-title').textContent = label('Файл резервной копии', 'Backup file');
-        get('aeon-backup-file-description').textContent = label('Экспорт переносит только безопасные для перемещения настройки, черновики и заметки. Зашифрованный архив включается только при использовании собственного мастер-пароля; локальный ключ устройства не экспортируется.', 'Export includes only transferable settings, drafts, and notes. The encrypted archive is included only when a custom master password is configured; the device key is never exported.');
+        get('aeon-backup-file-description').textContent = label('Експорт переносить налаштування, чернетки й нотатки в зашифрованому файлі AES-256-GCM. Зашифрований сейф додається лише за власного майстер-пароля; ключ пристрою не експортується.', 'Export transfers settings, drafts, and notes in an AES-256-GCM encrypted file. The vault is included only when a custom master password is configured; the device key is never exported.');
         get('aeon-backup-export').textContent = label('СКАЧАТЬ КОПИЮ', 'DOWNLOAD BACKUP');
         get('aeon-backup-import').textContent = label('ВОССТАНОВИТЬ ИЗ ФАЙЛА', 'RESTORE FROM FILE');
         get('aeon-backup-persistence-title').textContent = label('Хранение на устройстве', 'Keep data on this device');
         get('aeon-backup-persistence-description').textContent = label('Браузер может разрешить сайту попросить постоянное хранилище, чтобы снизить вероятность автоматического удаления данных. Это не заменяет экспорт резервных копий.', 'The browser may allow the site to request persistent storage to reduce the chance of automatic data eviction. This does not replace exporting backups.');
         get('aeon-backup-persistence').textContent = label('ЗАПРОСИТЬ ПОСТОЯННОЕ ХРАНЕНИЕ', 'REQUEST PERSISTENT STORAGE');
-        get('aeon-backup-warning').textContent = label('Важно: внутренние точки находятся в IndexedDB этого же профиля браузера и не являются независимой копией устройства. Экспортируемые заметки и черновики сохраняются в обычном JSON без шифрования. Хранилище браузера может быть очищено пользователем или системой.', 'Important: internal restore points are stored in IndexedDB in the same browser profile and are not an independent device backup. Exported notes and drafts are plain JSON without encryption. Browser storage can be cleared by the user or the system.');
+        get('aeon-backup-warning').textContent = label('Важливо: автоматичні точки зберігаються в IndexedDB цього профілю браузера й не є незалежною копією пристрою. Для перенесення використовуйте зашифрований файл і зберігайте пароль окремо. Браузерне сховище може бути очищене користувачем або системою.', 'Important: automatic restore points stay in this browser profile and are not an independent device backup. Use the encrypted file for transfer and store its password separately. Browser storage can be cleared by the user or the system.');
         get('aeon-backup-select').querySelector('option').textContent = label('Выберите точку восстановления', 'Select a restore point');
     };
     const openPanel = () => {
