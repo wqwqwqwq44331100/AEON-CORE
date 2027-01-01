@@ -62,7 +62,11 @@ const untranslatedEnglish=async page=>page.evaluate(()=>{
 });
 const untranslatedUkrainian=async page=>page.evaluate(()=>{
     const pattern=/[ыэъёЫЭЪЁ]/;
-    const russianOnly=/\b(?:ВЫБРАТЬ|ВЫБЕРИТЕ|СОЗДАТЬ|СОЗДАЙТЕ|СОХРАНИТЬ|СОХРАНЕНО|СОЗДАНО|УДАЛИТЬ|УДАЛЕНО|НАСТРОЙКИ|ОБЛАСТЬ|УПРАВЛЕНИЕ|СОДЕРЖАНИЕ|ПРЕДУПРЕЖДЕНИЕ|ОШИБКА|ЗАГРУЗИТЬ|ЗАГРУЗКА|ИЗМЕНЕНИЯ|СЛЕДУЮЩИЙ|ПРЕДЫДУЩИЙ|ПОИСК|ПРОВЕРИТЬ|ОЧИСТИТЬ|ОТКРЫТЬ|ЗАКРЫТЬ|РЕЗУЛЬТАТЫ|ПРИМЕР|СИМВОЛОВ|СЛОВ|ВРЕМЯ|СЕЙЧАС|ВЫПОЛНЕНО|ЗАПУСТИТЬ|ВВЕДИТЕ|ДОБАВИТЬ)\b/iu;
+    const russianOnly=['ВЫБРАТЬ','ВЫБЕРИТЕ','СОЗДАТЬ','СОЗДАЙТЕ','СОХРАНИТЬ','СОХРАНЕНО','СОЗДАНО','УДАЛИТЬ','УДАЛЕНО','НАСТРОЙКИ','ОБЛАСТЬ','УПРАВЛЕНИЕ','СОДЕРЖАНИЕ','ПРЕДУПРЕЖДЕНИЕ','ОШИБКА','ЗАГРУЗИТЬ','ЗАГРУЗКА','ИЗМЕНЕНИЯ','СЛЕДУЮЩИЙ','ПРЕДЫДУЩИЙ','ПОИСК','ПРОВЕРИТЬ','ОЧИСТИТЬ','ОТКРЫТЬ','ЗАКРЫТЬ','РЕЗУЛЬТАТЫ','ПРИМЕР','СИМВОЛОВ','СЛОВ','ВРЕМЯ','СЕЙЧАС','ВЫПОЛНЕНО','ЗАПУСТИТЬ','ВВЕДИТЕ','ДОБАВИТЬ'];
+    const hasRussianOnlyTerms=value=>{
+        const normalized=' '+value.toLocaleUpperCase('ru').replace(/[^\p{L}\p{N}]+/gu,' ')+' ';
+        return russianOnly.some(term=>normalized.includes(' '+term+' '));
+    };
     const excluded='script,style,textarea,input,code,pre,svg,[contenteditable="true"]';
     const findings=[];
     const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
@@ -71,12 +75,12 @@ const untranslatedUkrainian=async page=>page.evaluate(()=>{
         const parent=node.parentElement;
         const value=node.nodeValue.trim();
         if(!parent||!value||parent.closest(excluded))continue;
-        if(pattern.test(value)||russianOnly.test(value))findings.push({tag:parent.tagName,text:value.slice(0,120)});
+        if(pattern.test(value)||hasRussianOnlyTerms(value))findings.push({tag:parent.tagName,text:value.slice(0,120)});
     }
     const attributes=['placeholder','title','aria-label','aria-description','aria-valuetext','alt','data-topic'];
     for(const element of document.querySelectorAll('*'))for(const name of attributes){
         const value=element.getAttribute(name);
-        if(value&&(pattern.test(value)||russianOnly.test(value)))findings.push({tag:element.tagName,attribute:name,text:value.slice(0,120)});
+        if(value&&(pattern.test(value)||hasRussianOnlyTerms(value)))findings.push({tag:element.tagName,attribute:name,text:value.slice(0,120)});
     }
     return findings.slice(0,80);
 });
