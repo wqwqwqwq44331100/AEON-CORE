@@ -719,6 +719,8 @@ try{
     assert.ok((await ukrainianPage.locator('#studio-output-status').textContent()).trim().startsWith('ГОТОВО • '));
     await ukrainianPage.locator('#studio-format').selectOption('article');
     assert.ok((await ukrainianPage.locator('#philosophy-context').innerText()).includes('ПОНЯТТЄВА РАМКА'));
+    await ukrainianPage.locator('#aeon-generation-context-title').click();
+    assert.equal(await ukrainianPage.locator('#aeon-generation-context').evaluate(element=>element.open),true);
     const ukrainianContextOptions=['summary','definitions','example','counter','stakeholders','scenarios','questions','risk','metrics','glossary','evidence','roadmap','action','checklist'];
     for(const option of ukrainianContextOptions)await ukrainianPage.locator('#aeon-generation-'+option).check();
     const ukrainianContext=await ukrainianPage.evaluate(()=>window.AEON_BUILD_CONTEXT('Етика автоматизованих систем ухвалення рішень','ethics',2));
