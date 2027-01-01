@@ -753,6 +753,7 @@ try{
     await clickTab(ukrainianPage,'local-backup');
     assert.equal((await ukrainianPage.locator('#aeon-backup-title').textContent()).trim(),'Резервне копіювання та відновлення');
     assert.equal((await ukrainianPage.locator('#aeon-backup-password-label').textContent()).trim(),'ПАРОЛЬ ШИФРУВАННЯ РЕЗЕРВНОЇ КОПІЇ');
+    assert.equal((await ukrainianPage.locator('#aeon-backup-file-description').textContent()).trim(),'Експорт переносить налаштування, чернетки й нотатки у файлі, зашифрованому AES-256-GCM. Архів сейфа додається лише за використання власного майстер-пароля; локальний ключ пристрою не експортується.');
     assert.equal((await ukrainianPage.locator('#aeon-backup-local-only').textContent()).trim(),'ЛИШЕ ЛОКАЛЬНО');
     assert.equal((await ukrainianPage.locator('#aeon-backup-create').textContent()).trim(),'СТВОРИТИ ТОЧКУ');
     await ukrainianPage.locator('#aeon-custom-width').evaluate(element=>{element.value='1520';element.dispatchEvent(new Event('input',{bubbles:true}));});
