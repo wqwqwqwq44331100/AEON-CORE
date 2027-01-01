@@ -16,6 +16,8 @@ This is a custom, proprietary project license. It is not the MIT License, GNU GP
 
 This license applies to original materials in the AEON CORE project that are owned by the project's respective rights holders, including the original source code, HTML, JavaScript, CSS, application structure, interface composition, visual design, original graphics, text, documentation, branding, icons, procedural-generation logic, and original project assets.
 
+The original icon.svg logo artwork is specifically identified as created and owned by Ivan Rozumnyi. Its use is limited to the permissions in this license or separate written permission. See the [asset rights register](ASSET-RIGHTS.md). Third-party icons and components are not included in this ownership statement.
+
 Third-party software, fonts, libraries, services, and other materials are not relicensed by this document. They remain subject to their own copyright notices and license terms. If a third-party component has a separate license, that license governs that component.
 
 User-provided text, images, files, notes, and other input are not transferred to the project rights holders by this license.
