@@ -20,6 +20,7 @@ const canonicalDocuments=[
     'legal/LICENSE.md',
     'legal/PRIVACY.md',
     'legal/README.md',
+    'legal/ASSET-RIGHTS.md',
     'legal/SECURITY.md',
     'legal/TERMS_OF_USE.md',
     'legal/UA_COMPLIANCE_CHECKLIST.md',
@@ -55,6 +56,9 @@ const russianWords=words(russianReadme);
 const ukrainianWords=words(ukrainianReadme);
 if(russianWords<englishWords*0.72)errors.push('Russian project handbook is substantially shorter than the English source: '+russianWords+'/'+englishWords+' words.');
 if(ukrainianWords<englishWords*0.72)errors.push('Ukrainian project handbook is substantially shorter than the English source: '+ukrainianWords+'/'+englishWords+' words.');
+const knowledgeGraph=read('assets/js/31-knowledge-graph.js');
+for(const marker of ["tab:'KNOWLEDGE MAP'","tab:'КАРТА ЗНАНИЙ'","tab:'МАПА ЗНАНЬ'","schema:'AEON_CORE_KNOWLEDGE_GRAPH'","data-tool-tab"])if(!knowledgeGraph.includes(marker))errors.push('Knowledge map feature is incomplete: '+marker+'.');
+for(const locale of ['ru','en','uk'])if(!read('docs/'+locale+'/legal/ASSET-RIGHTS.md').includes('icon.svg')||!read('docs/'+locale+'/legal/ASSET-RIGHTS.md').includes('1.png'))errors.push('Asset rights register is incomplete for '+locale+'.');
 const browserSmoke=read('scripts/browser-smoke.mjs');
 if(!browserSmoke.includes('const untranslatedEnglish=')||!browserSmoke.includes('const untranslatedRussian=')||!browserSmoke.includes('const untranslatedUkrainian='))errors.push('Chromium smoke tests must audit visible text and accessible attributes in all three languages.');
 const renderer=read('assets/js/05-core-renderer.js');

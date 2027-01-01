@@ -92,6 +92,7 @@ The Tools workspace includes:
 - **Question generator:** prompts for reflection and analysis.
 - **Research laboratory:** local research briefs, methodology matrices, and literature-review maps.
 - **Storyboard studio:** 4-, 6-, or 8-scene scripts with framing, camera direction, narration, sound, transitions, and accessibility notes.
+- **Knowledge map:** a local node-and-relation workspace with categories, search, editing, JSON import/export, and direct transfer of a structured map into Studio.
 - **Text editor:** live word, character, paragraph, and sentence counts, plus a reading-time estimate; whitespace cleanup; paragraph normalization; case conversion; search and replace.
 - **Word frequency:** counts and displays frequently used words in the current text.
 - **Draft autosave:** stores the editor draft in the current browser profile.
@@ -220,8 +221,8 @@ A secure context such as HTTPS or localhost is required for browser features inc
 | `uk/index.html` | Ukrainian application page |
 | `ru/index.html` | Russian application page |
 | `en/index.html` | English application page |
-| `assets/css/01-foundation.css` through `12-research-storyboard.css` | Ordered shared CSS modules for the gateway and all language routes |
-| `assets/js/01-*.js` through `30-storyboard-studio.js` | Ordered browser modules |
+| `assets/css/01-foundation.css` through `13-knowledge-graph.css` | Ordered shared CSS modules for the gateway and all language routes |
+| `assets/js/01-*.js` through `31-knowledge-graph.js` | Ordered browser modules |
 | `manifest.webmanifest` | Russian PWA metadata |
 | `manifest.en.webmanifest` | English PWA metadata |
 | `sw.js` | Application-shell and same-origin resource caching |
@@ -284,4 +285,4 @@ Third-party components and materials remain subject to their respective licenses
 
 The root route is the Ukrainian default entry point. The Ukrainian, Russian, and English application pages live in `uk/`, `ru/`, and `en/`. Shared styles live in `assets/css/`; numbered browser scripts live in `assets/js/` and preserve the original execution order and globals.
 
-The toolbox also includes a research laboratory, a storyboard studio, local text-version comparison, SHA-256 file integrity checking, autosaved notes and drafts, a persistent focus timer, and a local backup manager. The visual motion engine provides eight procedural scenes with locally saved controls. Selected files are processed in the browser and are not uploaded.
+The toolbox also includes a research laboratory, a storyboard studio, a local knowledge map, local text-version comparison, SHA-256 file integrity checking, autosaved notes and drafts, a persistent focus timer, and a local backup manager. The visual motion engine provides eight procedural scenes with locally saved controls. Selected files are processed in the browser and are not uploaded.
