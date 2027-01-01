@@ -335,7 +335,7 @@ const serviceWorker=read('sw.js');
 if(!serviceWorker.includes("BASE_PATH + 'assets/js/28-ambient-engine.js'"))errors.push('Visual motion engine is missing from the offline cache.');
 for(const file of ['29-research-lab.js','30-storyboard-studio.js'])if(!serviceWorker.includes("BASE_PATH + 'assets/js/"+file+"'"))errors.push(file+' is missing from the offline cache.');
 if(!serviceWorker.includes("BASE_PATH + 'assets/css/12-research-storyboard.css'"))errors.push('Research and storyboard styles are missing from the offline cache.');
-if(!serviceWorker.includes("const CACHE_NAME = 'aeon-core-shell-v51'")||!serviceWorker.includes("BASE_PATH + 'en/index.html'")||!serviceWorker.includes("BASE_PATH + 'uk/index.html'")||!serviceWorker.includes("BASE_PATH + 'manifest.en.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'manifest.uk.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'assets/js/24-local-backup.js'"))errors.push('Offline cache must include all language versions, manifests, and the current cache version.');
+if(!serviceWorker.includes("const CACHE_NAME = 'aeon-core-shell-v52'")||!serviceWorker.includes("BASE_PATH + 'en/index.html'")||!serviceWorker.includes("BASE_PATH + 'uk/index.html'")||!serviceWorker.includes("BASE_PATH + 'manifest.en.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'manifest.uk.webmanifest'")||!serviceWorker.includes("BASE_PATH + 'assets/js/24-local-backup.js'"))errors.push('Offline cache must include all language versions, manifests, and the current cache version.');
 for(const file of cssFiles)if(!serviceWorker.includes("BASE_PATH + 'assets/css/"+file+"'"))errors.push('CSS module is missing from the offline cache: '+file+'.');
 if(serviceWorker.includes('assets/css/site.css'))errors.push('The old monolithic stylesheet remains in the offline cache.');
 if(!read('assets/js/19-toolbox.js').includes("localStorage.setItem(draftKey,editor.value)"))errors.push('Editor draft persistence is missing.');
@@ -350,9 +350,9 @@ if(!css.includes('@keyframes aeon-toolbox-arrive{from{opacity:0}to{opacity:1}}')
 if(!read('assets/js/24-local-backup.js').includes('indexedDB.open'))errors.push('Local IndexedDB backup manager is missing.');
 const backup=read('assets/js/24-local-backup.js');
 if(!backup.includes('const maxSnapshots = 8')||!backup.includes("vault.enc===true")&&!backup.includes("vault.enc === true")||!backup.includes('SHA-256'))errors.push('Local backup retention, encrypted-vault filtering, or checksum validation is missing.');
-if(!backup.includes('const ukrainianCopy=new Map(')||!backup.includes("language()==='uk'?(ukrainianCopy.get(ru)||ru)" )||!backup.includes('ЛИШЕ ЛОКАЛЬНО'))errors.push('Local backup manager must provide native Ukrainian labels, errors, and status text.');
+if(!backup.includes('const ukrainianCopy=new Map(')||!backup.includes("const label=(ru,en,uk)=>language()==='en'?en:language()==='uk'?(uk??ukrainianCopy.get(ru)??ru):ru;")||!backup.includes("label('ТОЛЬКО ЛОКАЛЬНО','LOCAL ONLY','ЛИШЕ ЛОКАЛЬНО')")||!backup.includes("setStatus(language()==='uk' ? 'Дані відновлено.")||!backup.includes("language()==='en' ? 'Data restored."))errors.push('Local backup manager must provide native Ukrainian labels, errors, and status text.');
 if(!exists('scripts/browser-smoke.mjs'))errors.push('Chromium browser smoke tests are missing.');
-if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v51'"))errors.push('Service worker cache version was not updated.');
+if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v52'"))errors.push('Service worker cache version was not updated.');
 for(const page of pages)if(!read(page).includes('AEON CORE SUBSYSTEM © 2026–2027'))errors.push(page+': current copyright range is missing.');
 if(!read('humans.txt').includes('Languages: Ukrainian, Russian, English'))errors.push('Project metadata must list all three supported languages.');
 if(!read('sitemap.xml').includes('<lastmod>2027-01-01</lastmod>'))errors.push('Sitemap must reflect the 2027 release date.');
@@ -375,7 +375,7 @@ if(!storyboardStudio.includes('AEON CORE STORYBOARD')||!storyboardStudio.include
 const knowledgeGraph=read('assets/js/31-knowledge-graph.js');
 if(!knowledgeGraph.includes("AEON_CORE_KNOWLEDGE_GRAPH")||!knowledgeGraph.includes('renderGraph')||!knowledgeGraph.includes('sendToStudio')||!knowledgeGraph.includes('aeon:preferences-imported'))errors.push('Local knowledge map, editing, Studio transfer, or backup restoration is missing.');
 if(!knowledgeGraph.includes("tab:'KNOWLEDGE MAP'")||!knowledgeGraph.includes("tab:'МАПА ЗНАНЬ'"))errors.push('Knowledge map localization is incomplete.');
-if(!read('sw.js').includes("BASE_PATH + 'assets/js/31-knowledge-graph.js'")||!read('sw.js').includes("BASE_PATH + 'assets/css/13-knowledge-graph.css'")||!read('sw.js').includes("aeon-core-shell-v51"))errors.push('Knowledge map assets or current offline cache version are missing.');
+if(!read('sw.js').includes("BASE_PATH + 'assets/js/31-knowledge-graph.js'")||!read('sw.js').includes("BASE_PATH + 'assets/css/13-knowledge-graph.css'")||!read('sw.js').includes("aeon-core-shell-v52"))errors.push('Knowledge map assets or current offline cache version are missing.');
 const rightsRegister=read('AEON_CORE_Asset_Rights_Register_2027-01-01.html');
 if(!exists('1.png')||!rightsRegister.includes('src="1.png"')||!rightsRegister.includes('src="icon.svg"')||!rightsRegister.includes('figcaption'))errors.push('Rights register must load the original logo and signed image with a caption.');
 const ambientSource=read('assets/js/28-ambient-engine.js');
@@ -481,7 +481,7 @@ for(const marker of ["toneModules","architectureModules","generationMemoryKey","
 if(!studioEngine.includes('advanceStudioVariation')||!studioEngine.includes('aeon_core_studio_variation_counter_v1'))errors.push('Studio must use a persistent unique variation seed.');
 if(!zenCore.includes('aeon-zen-reader')||!zenCore.includes("article.id='aeon-zen-reader-content'")||!zenCore.includes('aeon:studio-generated')||!zenCore.includes('zenReturnFocus')||!zenCore.includes('containZenReaderFocus'))errors.push('Zen reader content, Studio refresh, keyboard focus restoration, or focus containment is missing.');
 if(!css.includes('.aeon-zen-reader-content')||!css.includes('.zen-mode .aeon-zen-reader')||!css.includes('body.zen-mode{overflow:hidden')||!css.includes('overscroll-behavior:contain'))errors.push('Zen reading workspace styles and background scroll containment are missing.');
-if(!serviceWorker.includes('aeon-core-shell-v51'))errors.push('Service worker cache version was not updated for the Zen reader, writing controls, and Ukrainian locale.');
+if(!serviceWorker.includes('aeon-core-shell-v52'))errors.push('Service worker cache version was not updated for the Zen reader, writing controls, and Ukrainian locale.');
 for(const page of pages){
     const source=read(page);
     for(const marker of ['id="studio-architecture"','id="studio-variation-level"','id="studio-variation-level-value"','id="zen-toggle"','value="deep"','value="treatise"'])if(!source.includes(marker))errors.push(page+': missing '+marker+'.');
