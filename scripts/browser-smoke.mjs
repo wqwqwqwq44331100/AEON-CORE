@@ -6,7 +6,7 @@ import {chromium} from 'playwright';
 import axe from 'axe-core';
 
 const root=process.cwd();
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8','.md':'text/markdown; charset=utf-8'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8','.png':'image/png','.md':'text/markdown; charset=utf-8'};
 const server=http.createServer((request,response)=>{
     let pathname;
     try{
@@ -40,7 +40,7 @@ const server=http.createServer((request,response)=>{
 await new Promise(resolve=>server.listen(4173,'127.0.0.1',resolve));
 const browser=await chromium.launch({headless:true});
 const failures=[];
-const stylesheetFiles=["01-foundation.css","02-core-visuals.css","03-archive-dialogs.css","04-audio-workbench.css","05-studio-security.css","06-navigation-workspace.css","07-controls-reading.css","08-launch-visual-effects.css","09-generated-content.css","10-toolbox-local-features.css","11-ambient-engine.css","12-research-storyboard.css"];
+const stylesheetFiles=["01-foundation.css","02-core-visuals.css","03-archive-dialogs.css","04-audio-workbench.css","05-studio-security.css","06-navigation-workspace.css","07-controls-reading.css","08-launch-visual-effects.css","09-generated-content.css","10-toolbox-local-features.css","11-ambient-engine.css","12-research-storyboard.css","13-knowledge-graph.css"];
 const untranslatedEnglish=async page=>page.evaluate(()=>{
     const pattern=/[А-Яа-яЁёІіЇїЄєҐґ]/;
     const excluded='script,style,textarea,input,code,pre,svg,[contenteditable="true"]';
@@ -173,6 +173,13 @@ const clickTab=async(page,name)=>{
     await page.locator('[data-tool-panel="'+name+'"]').waitFor({state:'visible'});
 };
 try{
+    const rightsPage=await browser.newPage();
+    await rightsPage.goto('http://127.0.0.1:4173/AEON_CORE_Asset_Rights_Register_2027-01-01.html',{waitUntil:'networkidle'});
+    assert.equal(await rightsPage.locator('.brand-logo').getAttribute('src'),'icon.svg');
+    assert.equal(await rightsPage.locator('.sig-img').getAttribute('src'),'1.png');
+    assert.equal(await rightsPage.locator('.sig-caption').textContent(),'Signature: Ivan Rozumnyi (Rights Holder)');
+    assert.equal(await rightsPage.locator('.sig-img').evaluate(image=>image.complete&&image.naturalWidth===626&&image.naturalHeight===386),true,'The register signature image must load at its intrinsic dimensions.');
+    await rightsPage.close();
     const page=await newPage();
     await page.goto('http://127.0.0.1:4173/ru/',{waitUntil:'networkidle'});
     await assertStylesheets(page);
@@ -751,6 +758,34 @@ try{
     assert.deepEqual(await untranslatedUkrainian(ukrainianPage),[],'Ukrainian feature panels contain untranslated Russian-only text: '+JSON.stringify(await untranslatedUkrainian(ukrainianPage)));
     await ukrainianPage.setViewportSize({width:390,height:844});
     assert.equal(await ukrainianPage.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'Ukrainian interface should not overflow a narrow mobile viewport.');
+    await clickTab(ukrainianPage,'knowledge-graph');
+    assert.equal(await ukrainianPage.locator('#aeon-knowledge-graph-tab').textContent(),'МАПА ЗНАНЬ');
+    assert.equal(await ukrainianPage.locator('#aeon-kg-title').textContent(),'МАПА ЗНАНЬ');
+    await ukrainianPage.locator('#aeon-kg-name').fill('Етика автоматизованих рішень');
+    await ukrainianPage.locator('#aeon-kg-type').selectOption('question');
+    await ukrainianPage.locator('#aeon-kg-detail').fill('Критерії прозорості та відповідальності');
+    await ukrainianPage.locator('#aeon-kg-save').click();
+    await ukrainianPage.locator('#aeon-kg-name').fill('Алгоритмічні системи');
+    await ukrainianPage.locator('#aeon-kg-type').selectOption('concept');
+    await ukrainianPage.locator('#aeon-kg-save').click();
+    await ukrainianPage.locator('#aeon-kg-from').selectOption({label:'Етика автоматизованих рішень'});
+    await ukrainianPage.locator('#aeon-kg-to').selectOption({label:'Алгоритмічні системи'});
+    await ukrainianPage.locator('#aeon-kg-relation-name').fill('визначає вимоги до');
+    await ukrainianPage.locator('#aeon-kg-add-relation').click();
+    assert.equal(await ukrainianPage.locator('#aeon-kg-canvas .aeon-kg-node').count(),2);
+    assert.equal(await ukrainianPage.locator('#aeon-kg-canvas .aeon-kg-link').count(),1);
+    const knowledgeGraphState=await ukrainianPage.evaluate(()=>JSON.parse(localStorage.getItem('aeon_core_knowledge_graph_v1')||'null'));
+    assert.equal(knowledgeGraphState?.schema,'AEON_CORE_KNOWLEDGE_GRAPH');
+    assert.equal(knowledgeGraphState?.nodes?.length,2);
+    assert.equal(knowledgeGraphState?.edges?.length,1);
+    await ukrainianPage.locator('#aeon-kg-search').fill('алгоритмічні');
+    assert.equal(await ukrainianPage.locator('#aeon-kg-canvas .aeon-kg-node').count(),1);
+    await ukrainianPage.locator('#aeon-kg-search').fill('');
+    await ukrainianPage.locator('#aeon-kg-to-studio').click();
+    await ukrainianPage.locator('#studio').waitFor({state:'visible'});
+    const transferredKnowledge=await ukrainianPage.locator('#studio-source-notes').inputValue();
+    assert.ok(transferredKnowledge.includes('Етика автоматизованих рішень'));
+    assert.ok(transferredKnowledge.includes('визначає вимоги до'));
     await ukrainianPage.close();
 
     const recoveryPage=await browser.newPage();

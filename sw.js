@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aeon-core-shell-v50';
+const CACHE_NAME = 'aeon-core-shell-v51';
 const BASE_PATH = new URL('./', self.location.href).pathname;
 const APP_FILES = [
     BASE_PATH,
@@ -13,6 +13,8 @@ const APP_FILES = [
     BASE_PATH + 'manifest.en.webmanifest',
     BASE_PATH + 'manifest.uk.webmanifest',
     BASE_PATH + 'icon.svg',
+    BASE_PATH + '1.png',
+    BASE_PATH + 'AEON_CORE_Asset_Rights_Register_2027-01-01.html',
     BASE_PATH + 'assets/css/01-foundation.css',
     BASE_PATH + 'assets/css/02-core-visuals.css',
     BASE_PATH + 'assets/css/03-archive-dialogs.css',
@@ -25,6 +27,7 @@ const APP_FILES = [
     BASE_PATH + 'assets/css/10-toolbox-local-features.css',
     BASE_PATH + 'assets/css/11-ambient-engine.css',
     BASE_PATH + 'assets/css/12-research-storyboard.css',
+    BASE_PATH + 'assets/css/13-knowledge-graph.css',
     BASE_PATH + 'assets/js/01-core-engine.js',
     BASE_PATH + 'assets/js/02-studio-engine.js',
     BASE_PATH + 'assets/js/03-copyright-data.js',
@@ -54,7 +57,8 @@ const APP_FILES = [
     BASE_PATH + 'assets/js/27-prompt-library.js',
     BASE_PATH + 'assets/js/28-ambient-engine.js',
     BASE_PATH + 'assets/js/29-research-lab.js',
-    BASE_PATH + 'assets/js/30-storyboard-studio.js'
+    BASE_PATH + 'assets/js/30-storyboard-studio.js',
+    BASE_PATH + 'assets/js/31-knowledge-graph.js'
 ];
 
 self.addEventListener('install', event => {

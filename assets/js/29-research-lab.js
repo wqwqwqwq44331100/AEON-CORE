@@ -10,11 +10,11 @@
             tab:'ИССЛЕДОВАНИЯ',
             kicker:'AEON / ИССЛЕДОВАТЕЛЬСКАЯ ЛАБОРАТОРИЯ',
             title:'ЛАБОРАТОРИЯ ИССЛЕДОВАНИЙ',
-            intro:'Создавайте исследовательские планы, методологические матрицы и карты обзора литературы. Генерация выполняется локально и не выдаёт шаблон за проведённое исследование.',
+            intro:'Создавайте исследовательские планы, матрицы методологии и карты литературного обзора. Формируйте структуру работы, исследовательские вопросы и последовательность анализа.',
             topic:'ТЕМА ИССЛЕДОВАНИЯ',
-            topicPlaceholder:'Например: влияние цифровой среды на учебную мотивацию',
+            topicPlaceholder:'',
             goal:'ЦЕЛЬ ИССЛЕДОВАНИЯ',
-            goalPlaceholder:'Что именно требуется выяснить или сравнить?',
+            goalPlaceholder:'',
             method:'МЕТОДОЛОГИЧЕСКИЙ ПОДХОД',
             methods:[['qualitative','Качественный'],['quantitative','Количественный'],['mixed','Смешанный'],['design','Проектный и экспериментальный']],
             scope:'МАСШТАБ ИССЛЕДОВАНИЯ',
@@ -34,17 +34,16 @@
             copyFailed:'Не удалось скопировать материал.',
             empty:'Сначала создайте исследовательский материал.',
             cleared:'Поля очищены.',
-            note:'Генератор создаёт структуру и рабочие гипотезы. Он не ищет источники, не собирает данные и не подтверждает достоверность выводов.'
         },
         en:{
             tab:'RESEARCH LAB',
             kicker:'AEON / RESEARCH LABORATORY',
             title:'RESEARCH LABORATORY',
-            intro:'Build research plans, methodology matrices, and literature-review maps. Generation runs locally and does not present a template as completed research.',
+            intro:'Build research plans, methodology matrices, and literature-review maps. Organize project structure, research questions, and analysis workflows.',
             topic:'RESEARCH TOPIC',
-            topicPlaceholder:'For example: how digital environments influence learning motivation',
+            topicPlaceholder:'',
             goal:'RESEARCH OBJECTIVE',
-            goalPlaceholder:'What exactly should be investigated or compared?',
+            goalPlaceholder:'',
             method:'METHODOLOGICAL APPROACH',
             methods:[['qualitative','Qualitative'],['quantitative','Quantitative'],['mixed','Mixed methods'],['design','Design and experimental']],
             scope:'RESEARCH SCOPE',
@@ -64,17 +63,16 @@
             copyFailed:'Could not copy the material.',
             empty:'Generate research material first.',
             cleared:'Fields cleared.',
-            note:'This generator creates a structure and working hypotheses. It does not search for sources, collect data, or verify conclusions.'
         },
         uk:{
             tab:'ДОСЛІДЖЕННЯ',
             kicker:'AEON / ДОСЛІДНИЦЬКА ЛАБОРАТОРІЯ',
             title:'ДОСЛІДНИЦЬКА ЛАБОРАТОРІЯ',
-            intro:'Створюйте плани досліджень, методологічні матриці та карти огляду літератури. Генерація відбувається локально й не видає шаблон за завершене дослідження.',
+            intro:'Створюйте дослідницькі плани, матриці методології та мапи огляду літератури. Формуйте структуру роботи, дослідницькі запитання й послідовність аналізу.',
             topic:'ТЕМА ДОСЛІДЖЕННЯ',
-            topicPlaceholder:'Наприклад: вплив цифрового середовища на навчальну мотивацію',
+            topicPlaceholder:'',
             goal:'МЕТА ДОСЛІДЖЕННЯ',
-            goalPlaceholder:'Що саме потрібно з’ясувати або порівняти?',
+            goalPlaceholder:'',
             method:'МЕТОДОЛОГІЧНИЙ ПІДХІД',
             methods:[['qualitative','Якісний'],['quantitative','Кількісний'],['mixed','Змішаний'],['design','Проєктний та експериментальний']],
             scope:'МАСШТАБ ДОСЛІДЖЕННЯ',
@@ -94,7 +92,6 @@
             copyFailed:'Не вдалося скопіювати матеріал.',
             empty:'Спочатку створіть дослідницький матеріал.',
             cleared:'Поля очищено.',
-            note:'Генератор створює структуру та робочі гіпотези. Він не шукає джерела, не збирає дані й не перевіряє висновки.'
         }
     };
     const button=document.createElement('button');
@@ -110,7 +107,7 @@
     panel.id='aeon-research-panel';
     panel.dataset.toolPanel='research';
     panel.hidden=true;
-    panel.innerHTML='<div class="aeon-feature-heading"><span class="aeon-toolbox-kicker" id="aeon-research-kicker"></span><h3 id="aeon-research-title"></h3><p id="aeon-research-intro"></p></div><div class="aeon-feature-grid"><div class="aeon-feature-fields"><label for="aeon-research-topic" id="aeon-research-topic-label"></label><input id="aeon-research-topic" maxlength="240"><label for="aeon-research-goal" id="aeon-research-goal-label"></label><textarea id="aeon-research-goal" rows="3" maxlength="1200"></textarea><label for="aeon-research-method" id="aeon-research-method-label"></label><select id="aeon-research-method"></select><label for="aeon-research-scope" id="aeon-research-scope-label"></label><select id="aeon-research-scope"></select><div class="aeon-feature-actions"><button type="button" class="primary" data-research-build="brief" id="aeon-research-generate"></button><button type="button" data-research-build="matrix" id="aeon-research-matrix"></button><button type="button" data-research-build="review" id="aeon-research-review"></button><button type="button" id="aeon-research-random"></button></div></div><div class="aeon-feature-output"><label for="aeon-research-output" id="aeon-research-output-label"></label><textarea id="aeon-research-output" rows="19" maxlength="180000" spellcheck="true"></textarea><div class="aeon-feature-actions"><button type="button" data-research-action="copy" id="aeon-research-copy"></button><button type="button" data-research-action="download" id="aeon-research-download"></button><button type="button" data-research-action="clear" id="aeon-research-clear"></button></div><div class="aeon-feature-status" id="aeon-research-status" role="status" aria-live="polite"></div></div></div><p class="aeon-feature-note" id="aeon-research-note"></p>';
+    panel.innerHTML='<div class="aeon-feature-heading"><span class="aeon-toolbox-kicker" id="aeon-research-kicker"></span><h3 id="aeon-research-title"></h3><p id="aeon-research-intro"></p></div><div class="aeon-feature-grid"><div class="aeon-feature-fields"><label for="aeon-research-topic" id="aeon-research-topic-label"></label><input id="aeon-research-topic" maxlength="240"><label for="aeon-research-goal" id="aeon-research-goal-label"></label><textarea id="aeon-research-goal" rows="3" maxlength="1200"></textarea><label for="aeon-research-method" id="aeon-research-method-label"></label><select id="aeon-research-method"></select><label for="aeon-research-scope" id="aeon-research-scope-label"></label><select id="aeon-research-scope"></select><div class="aeon-feature-actions"><button type="button" class="primary" data-research-build="brief" id="aeon-research-generate"></button><button type="button" data-research-build="matrix" id="aeon-research-matrix"></button><button type="button" data-research-build="review" id="aeon-research-review"></button><button type="button" id="aeon-research-random"></button></div></div><div class="aeon-feature-output"><label for="aeon-research-output" id="aeon-research-output-label"></label><textarea id="aeon-research-output" rows="19" maxlength="180000" spellcheck="true"></textarea><div class="aeon-feature-actions"><button type="button" data-research-action="copy" id="aeon-research-copy"></button><button type="button" data-research-action="download" id="aeon-research-download"></button><button type="button" data-research-action="clear" id="aeon-research-clear"></button></div><div class="aeon-feature-status" id="aeon-research-status" role="status" aria-live="polite"></div></div></div>';
     panels.append(panel);
     const get=id=>document.getElementById(id);
     const topic=get('aeon-research-topic');
@@ -183,7 +180,6 @@
         get('aeon-research-copy').textContent=l.copy;
         get('aeon-research-download').textContent=l.download;
         get('aeon-research-clear').textContent=l.clear;
-        get('aeon-research-note').textContent=l.note;
         setOptions(method,l.methods,method.value||'qualitative');
         setOptions(scope,l.scopes,scope.value||'focused');
         if(!status.textContent)status.textContent=l.ready;
