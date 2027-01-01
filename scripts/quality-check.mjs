@@ -435,7 +435,7 @@ for(const [file,markers] of [
 ])for(const marker of markers)if(!read(file).includes(marker))errors.push(file+' is missing required field '+marker+'.');
 if(!rendererSource.includes("const result = language==='uk'?localizeDeep(sourceResult,'uk'):sourceResult;"))errors.push('The Ukrainian Studio must localize all generated profile fields, not only the output body.');
 if(!rendererSource.includes("ukrainian ? 'ВНУТРІШНЯ АТРИБУЦІЯ'"))errors.push('The active Studio renderer must use a Ukrainian attribution label.');
-if(!rendererSource.includes("language:english?'en':ukrainian?'uk':'ru'"))errors.push('Studio generation events must retain the active Ukrainian, Russian, or English locale.');
+if(!rendererSource.includes("const language = english ? 'en' : ukrainian ? 'uk' : 'ru';")||!rendererSource.includes('detail:{topic,language,words:wordCount}'))errors.push('Studio generation events must retain the active Ukrainian, Russian, or English locale.');
 if(!rendererSource.includes('wordCounter.textContent=`${wordCount} ${english?\'words\':ukrainian?\'слів\':\'слов\'}`'))errors.push('The active Studio renderer must keep the word counter in the selected language.');
 if(!rendererSource.includes("ukrainian ? {orbital:'Орбітальна геометрія'"))errors.push('The active Studio renderer must localize procedural-art archetypes into Ukrainian.');
 const rendererDeclaration=rendererSource.indexOf('function renderWithFormat()');

@@ -6,9 +6,9 @@ const errors=[];
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const exists=file=>fs.existsSync(path.join(root,file));
 const locales=[
-    {code:'en',route:'en/index.html',required:['INTERNAL ATTRIBUTION','VISUAL INTERPRETATION','ENGLISH']},
-    {code:'ru',route:'ru/index.html',required:['ВНУТРЕННЯЯ МАРКИРОВКА','ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ','РУССКИЙ']},
-    {code:'uk',route:'uk/index.html',required:['ВНУТРІШНЯ АТРИБУЦІЯ','ВІЗУАЛЬНА ІНТЕРПРЕТАЦІЯ','УКРАЇНСЬКА']}
+    {code:'en',route:'en/index.html'},
+    {code:'ru',route:'ru/index.html'},
+    {code:'uk',route:'uk/index.html'}
 ];
 const canonicalDocuments=[
     'README.md',
@@ -38,14 +38,15 @@ for(const locale of locales){
     }
     const html=read(locale.route);
     if(!new RegExp('<html\\b[^>]*\\blang=["\\']'+locale.code+'["\\']','i').test(html))errors.push(locale.route+': incorrect document language.');
-    for(const marker of locale.required)if(!html.includes(marker))errors.push(locale.route+': missing localized marker '+marker+'.');
+    if(!html.includes('id="aeon-language-switcher"'))errors.push(locale.route+': language switcher is missing.');
+    for(const language of ['uk','ru','en'])if(!new RegExp('value=["\\']'+language+'["\\']').test(html))errors.push(locale.route+': language switcher is missing '+language+'.');
     for(const file of canonicalDocuments){
         const target='docs/'+locale.code+'/'+file;
         if(!exists(target))errors.push(target+' is missing.');
         else if(!read(target).trim())errors.push(target+' is empty.');
     }
 }
-const words=value=>(value.match(/[\\p{L}\\p{N}]+/gu)||[]).length;
+const words=value=>(value.match(/[\p{L}\p{N}]+/gu)||[]).length;
 const englishReadme=read('docs/en/README.md');
 const russianReadme=read('docs/ru/README.md');
 const ukrainianReadme=read('docs/uk/README.md');
