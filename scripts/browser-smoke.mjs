@@ -289,6 +289,7 @@ try{
     const generated=await page.evaluate(()=>JSON.parse(localStorage.getItem('aeon_core_generator_v1')||'null'));
     assert.ok(generated&&generated.topic==='A persistent generator topic'&&generated.format==='research'&&generated.result.includes('ПЛАН ИССЛЕДОВАНИЯ'));
     await clickTab(page,'local-backup');
+    assert.equal((await page.locator('#aeon-backup-password-label').textContent()).trim(),'ПАРОЛЬ ШИФРОВАНИЯ РЕЗЕРВНОЙ КОПИИ');
     await page.waitForFunction(()=>Number(document.getElementById('aeon-backup-snapshots-count')?.textContent.split('/')[0]||0)>=1,{timeout:15000});
     await page.locator('#aeon-backup-create').click();
     await page.waitForTimeout(500);
@@ -751,6 +752,7 @@ try{
     assert.equal(await ukrainianPage.locator('#aeon-custom-title').textContent(),'Налаштування інтерфейсу');
     await clickTab(ukrainianPage,'local-backup');
     assert.equal((await ukrainianPage.locator('#aeon-backup-title').textContent()).trim(),'Резервне копіювання та відновлення');
+    assert.equal((await ukrainianPage.locator('#aeon-backup-password-label').textContent()).trim(),'ПАРОЛЬ ШИФРУВАННЯ РЕЗЕРВНОЇ КОПІЇ');
     assert.equal((await ukrainianPage.locator('#aeon-backup-local-only').textContent()).trim(),'ЛИШЕ ЛОКАЛЬНО');
     assert.equal((await ukrainianPage.locator('#aeon-backup-create').textContent()).trim(),'СТВОРИТИ ТОЧКУ');
     await ukrainianPage.locator('#aeon-custom-width').evaluate(element=>{element.value='1520';element.dispatchEvent(new Event('input',{bubbles:true}));});
