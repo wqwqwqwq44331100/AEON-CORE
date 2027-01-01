@@ -215,6 +215,12 @@
                 lesson:'Goal: guide the viewer from an initial concept to an independent comprehension check.',
                 trailer:'Goal: create an emotional rhythm, introduce a conceptual tension, and leave a strong closing image.',
                 presentation:'Goal: divide the material into clear visual points that can be discussed independently.'
+            },
+            uk:{
+                explainer:'Мета: послідовно пояснити складну тему зрозумілою візуальною мовою.',
+                lesson:'Мета: провести глядача від початкового поняття до самостійної перевірки розуміння.',
+                trailer:'Мета: створити емоційний ритм, окреслити суперечність ідей і завершити виразним образом.',
+                presentation:'Мета: поділити матеріал на чіткі візуальні тези, які можна обговорювати окремо.'
             }
         }[lang][format.value];
         const sections=[
@@ -242,14 +248,13 @@
             l.production,
             (lang==='en'?'Colour and contrast: ':lang==='uk'?'Колір і контраст: ':'Цвет и контраст: ')+(lang==='en'?'Use one primary accent, a quiet background, and sufficient contrast for captions.':lang==='uk'?'Використовуйте один основний акцент, спокійний фон і достатній контраст для підписів.':'Используйте один основной акцент, спокойный фон и достаточный контраст подписей.'),
             (lang==='en'?'Typography: ':lang==='uk'?'Типографіка: ':'Типографика: ')+(lang==='en'?'Use no more than two type families and keep headings visually distinct from supporting text.':lang==='uk'?'Використовуйте не більше двох шрифтових родин і візуально відокремлюйте заголовки від пояснень.':'Используйте не более двух гарнитур и визуально отделяйте заголовки от пояснений.'),
-            (lang==='en'?'Pacing: ':lang==='uk'?'Темп: ':'Темп: ')+(lang==='en'?'Vary wide, medium, and close frames; allow each key idea time to register.':lang==='uk'?'Чергуюйте загальні, середні й крупні плани; залишайте час для сприйняття кожної важливої думки.':'Чередуйте общие, средние и крупные планы; оставляйте время на восприятие каждой важной мысли.'),
+            (lang==='en'?'Pacing: ':lang==='uk'?'Темп: ':'Темп: ')+(lang==='en'?'Vary wide, medium, and close frames; allow each key idea time to register.':lang==='uk'?'Чергуйте загальні, середні й крупні плани; залишайте час для сприйняття кожної важливої думки.':'Чередуйте общие, средние и крупные планы; оставляйте время на восприятие каждой важной мысли.'),
             (lang==='en'?'Sound: ':lang==='uk'?'Звук: ':'Звук: ')+(lang==='en'?'Keep narration clear, music below speech, and transitions consistent.':lang==='uk'?'Зберігайте чіткість озвучення, розміщуйте музику тихіше за голос і витримуйте єдиний характер переходів.':'Сохраняйте разборчивость речи, размещайте музыку тише голоса и выдерживайте единый характер переходов.'),
             (lang==='en'?'Final review: ':lang==='uk'?'Фінальна перевірка: ':'Финальная проверка: ')+(lang==='en'?'Check factual claims, captions, reading speed, contrast, rights to media, and the duration of each scene.':lang==='uk'?'Перевірте фактичні твердження, субтитри, швидкість читання, контраст, права на медіаматеріали й тривалість кожної сцени.':'Проверьте фактические утверждения, субтитры, скорость чтения, контраст, права на медиаматериалы и длительность сцен.'),
             '',
             l.note
         );
         output.value=sections.join('\n');
-        if(window.AEON_LANG==='uk'&&typeof window.AEON_TRANSLATE==='function')output.value=window.AEON_TRANSLATE(output.value,'uk');
         status.textContent=l.generated;
         variation++;
         save();
