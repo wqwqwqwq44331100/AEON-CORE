@@ -4,7 +4,7 @@
 
 Rights holder and public contact supplied for the project: **Ivan Rozumnyi**. Contact: **exmoril.one@gmail.com**. Country: **Ukraine**.
 
-Copyright © 2026 Ivan Rozumnyi. All rights reserved in original project materials owned by the rights holder, subject to the separate project license and applicable law.
+Copyright © 2026–2027 Ivan Rozumnyi. All rights reserved in original project materials owned by the rights holder, subject to the separate project license and applicable law.
 
 This notice records information supplied by the owner. It is not a government certificate, trademark registration, or independent verification of ownership.
 
