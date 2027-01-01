@@ -721,6 +721,7 @@
         const result = composeText(topic, tone, length, q.id);
         const english = window.AEON_LANG === 'en';
         const ukrainian = window.AEON_LANG === 'uk';
+        const language = english ? 'en' : ukrainian ? 'uk' : 'ru';
         Object.assign(q, result);
         q.studioMaterial = result.text;
         q.subjectWord = topic;
@@ -781,6 +782,7 @@
         if (output) output.value = `«${q.text}»\n\n${q.explanation}\n\n${q.dialectic}\n\n${q.phenomenology}\n\n${q.corollary}\n\n${q.axiom}\n${q.manifest}\n\n${philosophyContextPlainText(q)}\n\n${english ? 'INTERNAL ATTRIBUTION' : ukrainian ? 'ВНУТРІШНЯ АТРИБУЦІЯ' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\n— ${q.author}\nID: ${q.id}\nSIG: ${q.sig}`;
         const status = document.getElementById('studio-output-status');
         const studioWordCount=(q.studioMaterial||'').trim().split(/\s+/).filter(Boolean).length;
+        if(typeof window.AEON_UPDATE_STUDIO_WORD_COUNT==='function')window.AEON_UPDATE_STUDIO_WORD_COUNT(studioWordCount,language);
         if (status) status.textContent = english ? `READY • ${studioWordCount} WORDS • ${q.text.length} CHARACTERS` : ukrainian ? `ГОТОВО • ${studioWordCount} СЛІВ • ${q.text.length} СИМВОЛІВ` : `ГОТОВО • ${studioWordCount} СЛОВ • ${q.text.length} СИМВОЛОВ`;
         window.dispatchEvent(new CustomEvent('aeon:studio-generated',{detail:{topic,language:english?'en':ukrainian?'uk':'ru',words:studioWordCount}}));
         const save = document.querySelector('.btn-save');

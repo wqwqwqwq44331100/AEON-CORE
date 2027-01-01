@@ -209,6 +209,23 @@
     let variation = 0;
     let lastResult = null;
     const choose = list => list[Math.floor(Math.random() * list.length)];
+    const toneLabels={
+        en:{
+            explainer:'Explanatory: define terms clearly, build the idea step by step, and use accessible transitions.',
+            academic:'Academic: set a precise scope, distinguish concepts, and state methodological limits.',
+            practical:'Practical: connect the explanation with conditions, actions, resources, and observable results.',
+            research:'Research: define a question, method, evidence, uncertainty, and remaining knowledge gaps.',
+            popular:'Popular science: explain complex ideas through clear examples and analogies without distorting their meaning.',
+            report:'Report: present the question, key findings, evidence, limitations, and a concise conclusion.',
+            meditative:'Contemplative: connect definitions with experience, attention, and open questions.',
+            dialectical:'Dialectical: compare opposing positions and examine the tension between them.',
+            existential:'Existential: focus on human experience, choice, responsibility, and circumstances.',
+            analytical:'Analytical: separate concepts, factors, evidence, and logical relationships.',
+            poetic:'Poetic: use imagery and metaphor while preserving conceptual coherence.'
+        }
+    };
+    const toneAliases={explainer:'meditative',academic:'analytical',practical:'existential',research:'analytical',popular:'poetic',report:'dialectical'};
+
 
     const toneModules = {
         en: {
@@ -346,13 +363,14 @@
                 sections.push('10. Summary\nThe topic “' + topic + '” should be assessed in its context, with attention to available evidence and the limits of the chosen method.');
             }
             const lang='en';
-            const toneBank=toneModules[lang][tone]||toneModules[lang].analytical;
+            const toneBank=toneModules[lang][toneAliases[tone]||tone]||toneModules[lang].analytical;
             const architecture=architectureSelect?.value||'balanced';
             const structureBank=architectureModules[lang][architecture]||architectureModules[lang].balanced;
             const variation=Math.max(1,Math.min(5,Number(variationLevelSelect?.value||3)));
             const toneCount=length==='short'?1:length==='medium'?2:length==='long'?3:length==='deep'?4:5;
             const toneSelected=toneBank.slice().sort(()=>Math.random()-.5).slice(0,Math.min(toneBank.length,Math.max(1,toneCount+(variation>=4?1:variation<=2?-1:0))));
             toneSelected.forEach((item,index)=>sections.push('STYLE LENS '+(index+1)+' • '+item[0]+'\n'+choose(item[1]).replaceAll('{topic}',topic)));
+            sections.push('WRITING MODE\n'+(toneLabels.en[tone]||toneLabels.en.explainer));
             const structureCount=length==='short'?0:length==='medium'?1:length==='long'?1:length==='deep'?2:3;
             structureBank.slice().sort(()=>Math.random()-.5).slice(0,Math.min(structureCount,structureBank.length)).forEach((item,index)=>sections.push('ANALYSIS ARCHITECTURE '+(index+1)+' • '+item[0]+'\n'+item[1]));
             if(['deep','treatise'].includes(length)){
@@ -380,6 +398,7 @@
             const quality = [
                 'Audience: ' + (audienceNames[audience] || audienceNames.general) + '.',
                 'Purpose: ' + (purposeNames[purpose] || purposeNames.understand) + '.',
+                toneLabels.en[tone] || toneLabels.en.explainer,
                 'Detail level: ' + detail + ' of 6. The visual element is an explanatory metaphor, not independent evidence.'
             ];
             const text = 'AEON CORE • UNIVERSAL CONTENT STUDIO\n' + label.toUpperCase() + ' • ' + topic + '\n\n' + quality.join('\n\n') + '\n\n' + sections.join('\n\n') + '\n\n' + disclaimer + sourceSection;
@@ -411,6 +430,77 @@
                 },
                 disclaimer
             };
+        }
+        if (window.AEON_LANG === 'uk') {
+            const labels={philosophy:'Філософія',medicine:'Медицина та здоров’я',psychology:'Психологія',science:'Наука й дослідження',history:'Історія',technology:'Технології та ІТ',education:'Освіта',business:'Бізнес і управління',finance:'Фінанси й економіка',law:'Право та регулювання',society:'Суспільство й соціологія',ecology:'Екологія та клімат',art:'Мистецтво й дизайн',culture:'Культура та мова',travel:'Подорожі й географія',sport:'Спорт і рух',cooking:'Кулінарія та харчування',nature:'Природа й біологія',engineering:'Інженерія та виробництво',agriculture:'Сільське господарство',religion:'Релігія та релігієзнавство',lifestyle:'Повсякденне життя',general:'Загальна тема'};
+            const fields={philosophy:'поняття, передумови, аргументи та межі тлумачення',medicine:'фізіологія, чинники ризику, доказовість, профілактика та медична допомога',psychology:'поведінка, емоції, пізнавальні процеси, середовище та емпіричні дані',science:'спостереження, гіпотези, методи, результати, невизначеність і відтворюваність',history:'епоха, хронологія, учасники, контекст, джерела та історіографічні дискусії',technology:'архітектура, дані, алгоритми, інтерфейси, безпека й експлуатаційні обмеження',education:'навчальні цілі, попередні знання, пояснення, вправи та оцінювання результатів',business:'потреби користувачів, цінність, операції, ресурси, показники та ризики',finance:'вартість, дохідність, ризик, часовий горизонт, припущення та регуляторні умови',law:'юрисдикція, чинна редакція норм, правові поняття, процедура та обставини справи',society:'соціальні групи, інституції, нерівність можливостей, інтереси та суспільні наслідки',ecology:'екосистеми, біорізноманіття, ресурси, кліматичні чинники та довгострокові наслідки',art:'форма, композиція, матеріали, художній контекст і способи інтерпретації',culture:'мова, традиції, культурний контекст, історична зміна та різноманіття практик',travel:'маршрут, логістика, сезонність, доступність, безпека та місцеві умови',sport:'навантаження, техніка, відновлення, тренувальний процес і ризики травм',cooking:'інгредієнти, технологія, температура, харчова безпека та потреби людей',nature:'види, середовища існування, екологічні взаємодії та біологічні процеси',engineering:'вимоги, конструкція, матеріали, допуски, випробування та безпека',agriculture:'ґрунт, клімат, культура, сезонність, ресурси та місцеві умови вирощування',religion:'традиції, тексти, практики, історичні школи та різноманіття вірувань',lifestyle:'звички, час, ресурси, середовище, цілі та індивідуальні обмеження',general:'визначення, контекст, чинники, приклади, обмеження та способи перевірки'};
+            const label=labels[key]||labels.general;
+            const field=fields[key]||fields.general;
+            const profile={
+                label,field,
+                frame:'Тему «'+topic+'» потрібно розглядати в конкретному контексті: визначити предмет, ключові поняття, умови та коло людей або систем, яких вона стосується. Для цього напряму важливі '+field+'.',
+                method:'Розділіть спостережувані відомості, пояснення та оцінки. Уточніть терміни, часові й предметні межі, зіставте альтернативні підходи та поясніть, які дані підтримують кожен висновок.',
+                example:'Умовний приклад для теми «'+topic+'»: опишіть вихідні умови, учасників, доступні ресурси та можливі наслідки. Поясніть, яку частину загального принципу демонструє приклад і чого він не доводить.',
+                risk:'Не узагальнюйте один приклад на всі ситуації, не подавайте припущення як встановлений факт і не приховуйте невизначеність. Спеціалізовані рішення потребують перевірки за актуальними першоджерелами та, за потреби, фахової оцінки.',
+                action:'Сформулюйте перевірювану мету, визначте початкові умови, оберіть невеликий співмірний крок і заздалегідь встановіть критерій, за яким оціните результат.',
+                evidence:'Перевіряйте важливі твердження за первинними документами, офіційними даними, актуальною документацією, академічними дослідженнями та незалежними джерелами. Зважайте на дату, метод, вибірку й обмеження.',
+                question:'Які дані, альтернативні пояснення або обставини могли б змінити висновок щодо теми «'+topic+'»?',
+                visual:'Візуальна композиція допомагає побачити зв’язки між поняттями та процесами. Вона є пояснювальною метафорою, а не документальним свідченням, точним кресленням чи самостійним доказом.'
+            };
+            const audience=$('#studio-audience')?.value||'general';
+            const purpose=$('#studio-purpose')?.value||'understand';
+            const length=$('#studio-length')?.value||'medium';
+            const tone=toneSelect.value||'explainer';
+            const detail=Number($('#studio-detail')?.value||4);
+            const sourceNotes=clean($('#studio-source-notes')?.value||'').slice(0,4000);
+            const audienceNames={general:'широка аудиторія',beginner:'початківці',student:'учні та студенти',specialist:'профільні читачі',professional:'професійна аудиторія'};
+            const audienceText={general:'Пояснюйте терміни в міру появи та розкривайте складні зв’язки на зрозумілих прикладах.',beginner:'Починайте з базових визначень, пояснюйте передумови та не вимагайте знань, яких ще не було введено.',student:'Виділяйте основні поняття, послідовність навчання, запитання для самоперевірки та вправи.',specialist:'Показуйте методологічні межі, критерії якості, спеціалізовані поняття та обмеження застосування.',professional:'Ураховуйте ресурси, стандарти, операційні ризики, критерії результату та можливість перевірки.'};
+            const purposeNames={understand:'зрозуміле пояснення',study:'навчання й опанування теми',research:'дослідницький аналіз',practice:'практичне застосування',compare:'порівняння підходів',present:'підготовка доповіді',plan:'планування дій'};
+            const purposeText={understand:'Поясніть основні поняття, зв’язки та межі застосування без зайвого ускладнення.',study:'Побудуйте послідовність від базових визначень до самостійного застосування та перевірки розуміння.',research:'Сформулюйте дослідницьке питання, робочу гіпотезу, метод, критерії аналізу й прогалини в даних.',practice:'Пов’яжіть принципи з умовами виконання, потрібними ресурсами, критеріями успіху й ризиками.',compare:'Зіставте варіанти за спільними критеріями, покажіть переваги, обмеження та умови доречного використання.',present:'Побудуйте логічну послідовність для виступу: проблема, контекст, основні тези, приклад і висновок.',plan:'Розкладіть завдання на етапи, визначте ресурси, обмеження, контрольні точки й альтернативні дії.'};
+            const toneNames={explainer:'Пояснювальний',academic:'Академічний',practical:'Практичний',research:'Дослідницький',popular:'Науково-популярний',report:'Доповідний',meditative:'Споглядальний',dialectical:'Діалектичний',existential:'Екзистенційний',analytical:'Аналітичний',poetic:'Поетичний'};
+            const toneLens={explainer:'Послідовно розкрийте терміни, поясніть причинно-наслідкові зв’язки та побудуйте зрозумілі переходи між частинами.',academic:'Визначте предмет і межі розгляду, розрізніть поняття, обґрунтуйте метод та чітко позначте обмеження висновків.',practical:'Зосередьтеся на умовах застосування, ресурсах, порядку дій, критеріях результату та типових помилках.',research:'Сформулюйте питання й робочу гіпотезу, опишіть метод, джерела даних, невизначеність і прогалини в знаннях.',popular:'Пояснюйте складні ідеї доступними прикладами й аналогіями, не спрощуючи фактичний зміст.',report:'Викладіть проблему, основні результати, підстави, обмеження та стислий підсумок у логічній послідовності.',meditative:'Пов’яжіть визначення з досвідом, увагою та питаннями, які варто залишити відкритими.',dialectical:'Зіставте сильні версії протилежних позицій і дослідіть умови можливого синтезу.',existential:'Розгляньте людський досвід, свободу вибору, відповідальність та обставини, що обмежують можливості.',analytical:'Розділіть поняття, чинники, свідчення й логічні зв’язки, а потім перевірте альтернативні пояснення.',poetic:'Використовуйте образність і метафори, зберігаючи точність ключових понять та цілісність думки.'};
+            const architecture=$('#studio-architecture')?.value||'balanced';
+            const architectureNames={balanced:'Збалансована',research:'Дослідницька',dialectical:'Діалектична',reflective:'Рефлексивна',practical:'Практична'};
+            const architectureText={balanced:'Послідовно поєднайте визначення, контекст, альтернативні пояснення та практичний висновок.',research:'Побудуйте виклад від питання й гіпотези до методу, свідчень, обмежень та наступних кроків перевірки.',dialectical:'Покажіть тезу, найсильніше заперечення, умови їхньої слушності та обґрунтований синтез.',reflective:'Відокремте спостереження від оцінки, назвіть особисті припущення та покажіть, як вони впливають на інтерпретацію.',practical:'Визначте вихідні умови, етапи дії, потрібні ресурси, ризики та спосіб перевірити результат.'};
+            const summary='ТЕМА: '+topic+'\nГАЛУЗЬ: '+profile.label+'\nМЕТА: '+purposeNames[purpose]+'\nАУДИТОРІЯ: '+audienceNames[audience]+'\nСТИЛЬ: '+toneNames[tone]+'\nАРХІТЕКТУРА: '+architectureNames[architecture];
+            const sections=[
+                ['1. Предмет і контекст','Тему «'+topic+'» розглянуто в межах напряму «'+profile.label+'». Визначте предмет, умови, часовий масштаб і людей або системи, яких стосується питання. Ключові аспекти: '+field+'.'],
+                ['2. Поняттєва рамка',profile.frame],
+                ['3. Метод розгляду',profile.method],
+                ['4. Приклад і пояснення',profile.example],
+                ['5. Ризики та поширені помилки',profile.risk],
+                ['6. Практичне застосування',profile.action],
+                ['7. Перевірка відомостей',profile.evidence],
+                ['8. Запитання для самостійного аналізу',profile.question],
+                ['9. Як читати візуальну частину',profile.visual]
+            ];
+            const selected=length==='short'?[0,1,3,4,6,7]:[0,1,2,3,4,5,6,7,8];
+            let paragraphs=selected.map(index=>sections[index][0]+'\n'+sections[index][1]);
+            if(['long','deep','treatise'].includes(length)){
+                paragraphs.splice(3,0,'Додатковий аналіз\nРозділіть сталі спостереження та висновки, які залежать від місця, часу, методу або індивідуальних обставин. Порівнюйте підходи лише після уточнення контексту.');
+                paragraphs.splice(6,0,'Порівняння підходів\nОпис, причинне пояснення та оцінювання є різними завданнями. Зробіть припущення явними, перевірте альтернативи й сформулюйте висновок після аналізу свідчень.');
+                paragraphs.push('10. Підсумок\nТему «'+topic+'» слід оцінювати в контексті конкретних умов, доступних свідчень і меж обраного методу.');
+            }
+            paragraphs.push('СТИЛЬОВИЙ РЕЖИМ • '+toneNames[tone]+'\n'+toneLens[tone]);
+            paragraphs.push('АРХІТЕКТУРА АНАЛІЗУ • '+architectureNames[architecture]+'\n'+architectureText[architecture]);
+            if(['deep','treatise'].includes(length)){
+                paragraphs.push('11. Порівняння сценаріїв\nЗіставте сприятливий, звичайний і складний сценарії. Вкажіть, які припущення змінюються та які результати залишаються стійкими.');
+                paragraphs.push('12. Якість висновку\nРозділіть безпосередні спостереження, оцінені зв’язки, інтерпретації та відкриті запитання. Не робіть висновків, яких не підтримує обраний метод.');
+                paragraphs.push('13. Практичний синтез\nВизначте невеликий оборотний крок, потрібні ресурси, залучених людей та показник, за яким можна оцінити результат.');
+                paragraphs.push('14. Запитання для подальшої роботи\nЯкі відсутні відомості можуть змінити висновок? Яку групу або контекст не враховано? Що потрібно зберегти для повторної перевірки?');
+            }
+            if(length==='treatise'){
+                paragraphs.push('15. Карта понять\nПов’яжіть центральну ідею із суміжними поняттями, механізмами та умовами. Поясніть, де межі між поняттями корисні, а де залишаються предметом дискусії.');
+                paragraphs.push('16. Історична й контекстна перспектива\nПокажіть, як значення теми змінюється в різні періоди, інституціях або спільнотах. Не переносіть сучасні категорії на минулі контексти без пояснення.');
+                paragraphs.push('17. Перспективи зацікавлених сторін\nОпишіть інтереси, відповідальність, ресурси й уразливості груп, яких стосується питання. Загальний показник може приховувати нерівномірний розподіл наслідків.');
+                paragraphs.push('18. Обмеження та план дослідження\nВкажіть, які висновки поки неможливі, і перелічіть спостереження, порівняння або першоджерела, що можуть поліпшити аналіз.');
+            }
+            const quality=['Рівень подачі: '+audienceNames[audience]+'. '+audienceText[audience],'Призначення матеріалу: '+purposeNames[purpose]+'. '+purposeText[purpose],toneLens[tone],'Рівень деталізації візуальної композиції: '+detail+' із 6. Візуальний елемент є пояснювальною метафорою, а не самостійним доказом.'];
+            const sourceSection=sourceNotes?'\n\nМатеріали, надані користувачем\n'+sourceNotes+'\nСтатус: наданий контекст включено до запиту, але його достовірність, актуальність і права на використання автоматично не перевірялися.':'';
+            const disclaimer=key==='medicine'?'Медичне застереження: це загальний інформаційний матеріал, а не діагноз чи призначення лікування. Не починайте, не припиняйте й не змінюйте приймання ліків на підставі генерації. За тяжких, невідкладних або швидко прогресуючих симптомів зверніться по медичну допомогу.':key==='law'?'Правове застереження: це загальний інформаційний виклад, а не юридичний висновок. Для практичного застосування перевірте чинну редакцію законодавства відповідної юрисдикції та обставини конкретної справи.':key==='finance'?'Фінансове застереження: матеріал призначений для загального ознайомлення й не є індивідуальною інвестиційною, податковою або кредитною рекомендацією. Усі числа, умови та ризики потребують самостійної перевірки.':key==='psychology'?'Психологічне застереження: матеріал не є діагностикою або заміною індивідуальної допомоги фахівця. Не робіть висновків про стан людини за однією ознакою чи прикладом.':key==='engineering'?'Інженерне застереження: матеріал не є робочим проєктом, розрахунком безпеки або сертифікацією. Критичні рішення мають перевірятися профільним фахівцем і за застосовними стандартами.':'Обмеження: матеріал сформовано локально на основі вбудованих шаблонів; автоматичний пошук і зовнішня перевірка фактів не виконуються. Дати, числа, цитати та спеціальні вимоги слід звірити з першоджерелами.';
+            const materialText='AEON CORE • УНІВЕРСАЛЬНА ТВОРЧА СТУДІЯ\n'+profile.label.toUpperCase()+' • '+topic+'\n\n'+quality.join('\n\n')+'\n\n'+paragraphs.join('\n\n')+'\n\n'+disclaimer+sourceSection;
+            const contextText=typeof window.AEON_BUILD_CONTEXT==='function'?window.AEON_BUILD_CONTEXT(topic,key,version):'';
+            return {profile,category:key,audience,purpose,tone,length,sourceNotes,text:[materialText,contextText].filter(Boolean).join('\n\n'),lead:topic+': основні поняття, контекст і межі застосування розкрито через '+profile.label.toLowerCase()+'.',explanation:profile.frame+' Цільова аудиторія: '+audienceNames[audience]+'.',dialectic:'Ключове аналітичне запитання: '+profile.method+' Порівнюйте пояснення, а не обирайте найзручніше без перевірки.',phenomenology:'Приклад для розуміння: '+profile.example,corollary:'Практичний висновок: '+profile.action,axiom:'ПЕРЕВІРКА ДЖЕРЕЛ: '+profile.evidence,manifest:'МЕЖІ: '+profile.risk+' '+disclaimer,context:{name:profile.label,angle:'Розгляд теми «'+topic+'» через напрям «'+profile.label.toLowerCase()+'».',core:profile.frame,tension:profile.method,example:profile.example,visual:profile.visual,question:profile.question,limit:profile.risk},disclaimer};
         }
         const p = profiles[key] || profiles.general;
         const audience = $('#studio-audience')?.value || 'general';
@@ -448,13 +538,14 @@
             paragraphs.push('10. Краткое резюме\nТему «'+topic+'» следует оценивать в контексте конкретных условий, доступных свидетельств и ограничений выбранного метода.');
         }
         const lang='ru';
-        const toneBank=toneModules[lang][tone]||toneModules[lang].analytical;
+        const toneBank=toneModules[lang][toneAliases[tone]||tone]||toneModules[lang].analytical;
         const architecture=architectureSelect?.value||'balanced';
         const structureBank=architectureModules[lang][architecture]||architectureModules[lang].balanced;
         const variation=Math.max(1,Math.min(5,Number(variationLevelSelect?.value||3)));
         const toneCount=length==='short'?1:length==='medium'?2:length==='long'?3:length==='deep'?4:5;
         const toneSelected=toneBank.slice().sort(()=>Math.random()-.5).slice(0,Math.min(toneBank.length,Math.max(1,toneCount+(variation>=4?1:variation<=2?-1:0))));
         toneSelected.forEach((item,index)=>paragraphs.push('СМЫСЛОВОЙ РАКУРС '+(index+1)+' • '+item[0]+'\n'+choose(item[1]).replaceAll('{topic}',topic)));
+        paragraphs.push('РЕЖИМ ИЗЛОЖЕНИЯ\n'+toneText[tone]);
         const structureCount=length==='short'?0:length==='medium'?1:length==='long'?1:length==='deep'?2:3;
         structureBank.slice().sort(()=>Math.random()-.5).slice(0,Math.min(structureCount,structureBank.length)).forEach((item,index)=>paragraphs.push('АРХИТЕКТУРА АНАЛИЗА '+(index+1)+' • '+item[0]+'\n'+item[1]));
         if(['deep','treatise'].includes(length)){
@@ -522,10 +613,7 @@
         };
     };
 
-    const buildMaterial = (topic,key,version)=>{
-        const result=buildMaterialSource(topic,key,version);
-        return activeLanguage()==='uk'?localizeDeep(result,'uk'):result;
-    };
+    const buildMaterial = (topic,key,version)=>buildMaterialSource(topic,key,version);
 
     const updateContextPanel = q => {
         const panel = $('#philosophy-context');
@@ -553,6 +641,7 @@
         }
         counter.textContent=`${count} ${language==='en'?'words':language==='uk'?'слів':'слов'}`;
     };
+    window.AEON_UPDATE_STUDIO_WORD_COUNT=updateStudioWordCount;
 
     const renderGenerated = () => {
         const english = window.AEON_LANG === 'en';
@@ -638,7 +727,7 @@
     const formatTextSource = (baseText, key, topic, profile) => {
         const format = $('#studio-format')?.value || 'article';
         if (window.AEON_LANG === 'en') {
-            const summary = 'TOPIC: ' + topic + '\nAREA: ' + profile.label + '\nPURPOSE: ' + ($('#studio-purpose')?.selectedOptions?.[0]?.textContent || 'Explanation') + '\nAUDIENCE: ' + ($('#studio-audience')?.selectedOptions?.[0]?.textContent || 'General audience') + '\nWRITING STYLE: ' + (toneText[toneSelect.value] || toneText.meditative) + '\nTEXT ARCHITECTURE: ' + ($('#studio-architecture')?.selectedOptions?.[0]?.textContent || 'Balanced');
+            const summary = 'TOPIC: ' + topic + '\nAREA: ' + profile.label + '\nPURPOSE: ' + ($('#studio-purpose')?.selectedOptions?.[0]?.textContent || 'Explanation') + '\nAUDIENCE: ' + ($('#studio-audience')?.selectedOptions?.[0]?.textContent || 'General audience') + '\nWRITING STYLE: ' + (toneLabels.en[toneSelect.value] || toneLabels.en.meditative) + '\nTEXT ARCHITECTURE: ' + ($('#studio-architecture')?.selectedOptions?.[0]?.textContent || 'Balanced');
             if (format === 'essay') return 'ESSAY\n' + summary + '\n\n' + baseText.replace('AEON CORE • UNIVERSAL CONTENT STUDIO\n','');
             if (format === 'report') return 'ANALYTICAL REPORT\n' + summary + '\n\nSUMMARY\nThis material organizes the key concepts, methods, examples, limitations, and ways to verify information about “' + topic + '”.\n\nMAIN CONTENT\n' + baseText + '\n\nCONCLUSION\nConclusions apply only within the stated conditions and should be checked against primary sources.';
             if (format === 'lesson') return 'LEARNING MATERIAL\n' + summary + '\n\nLEARNING OBJECTIVES\n1. Define the topic “' + topic + '”.\n2. Understand its key mechanisms and relationships.\n3. Provide an example and identify limitations.\n\nEXPLANATION\n' + baseText + '\n\nSELF-CHECK QUESTIONS\n1. How can the main concept be defined?\n2. Which factors influence the subject?\n3. Which example illustrates the principle?\n4. Which limitations should be considered?';
@@ -646,6 +735,21 @@
             if (format === 'faq') return 'QUESTIONS AND ANSWERS\n' + summary + '\n\nQUESTION: What does “' + topic + '” mean?\nANSWER: ' + profile.frame + '\n\nQUESTION: How should the topic be studied?\nANSWER: ' + profile.method + '\n\nQUESTION: How does it appear in practice?\nANSWER: ' + profile.example + '\n\nQUESTION: Which mistakes should be avoided?\nANSWER: ' + profile.risk + '\n\nQUESTION: Where should information be checked?\nANSWER: ' + profile.evidence + '\n\nDETAILED CONTEXT\n' + baseText;
             if (format === 'checklist') return 'TOPIC CHECKLIST: ' + topic + '\n' + summary + '\n\n□ Define the subject and context.\n□ Clarify the key terms.\n□ Identify the main factors and mechanisms.\n□ Provide a relevant example.\n□ Compare alternative explanations.\n□ Check important claims against primary sources.\n□ State limitations and remaining questions.\n\n' + baseText;
             if (format === 'presentation') return 'PRESENTATION OUTLINE\n' + summary + '\n\nSLIDE 1 • TITLE AND OBJECTIVE\n' + topic + '\n\nSLIDE 2 • CONTEXT\n' + profile.frame + '\n\nSLIDE 3 • MAIN IDEAS\n' + profile.method + '\n\nSLIDE 4 • EXAMPLE\n' + profile.example + '\n\nSLIDE 5 • LIMITATIONS\n' + profile.risk + '\n\nSLIDE 6 • CONCLUSION AND QUESTIONS\n' + profile.question + '\n\nSPEAKER NOTES\n' + baseText;
+            return baseText;
+        }
+        if(window.AEON_LANG==='uk'){
+            const purposeNames={understand:'зрозуміле пояснення',study:'навчання й опанування теми',research:'дослідницький аналіз',practice:'практичне застосування',compare:'порівняння підходів',present:'підготовка доповіді',plan:'планування дій'};
+            const audienceNames={general:'широка аудиторія',beginner:'початківці',student:'учні та студенти',specialist:'профільні читачі',professional:'професійна аудиторія'};
+            const toneNames={explainer:'Пояснювальний',academic:'Академічний',practical:'Практичний',research:'Дослідницький',popular:'Науково-популярний',report:'Доповідний',meditative:'Споглядальний',dialectical:'Діалектичний',existential:'Екзистенційний',analytical:'Аналітичний',poetic:'Поетичний'};
+            const architectureNames={balanced:'Збалансована',research:'Дослідницька',dialectical:'Діалектична',reflective:'Рефлексивна',practical:'Практична'};
+            const summary='ТЕМА: '+topic+'\nГАЛУЗЬ: '+profile.label+'\nМЕТА: '+purposeNames[$('#studio-purpose')?.value||'understand']+'\nАУДИТОРІЯ: '+audienceNames[$('#studio-audience')?.value||'general']+'\nСТИЛЬ: '+toneNames[toneSelect.value]+'\nАРХІТЕКТУРА: '+architectureNames[$('#studio-architecture')?.value||'balanced'];
+            if(format==='essay')return 'ЕСЕ\n'+summary+'\n\n'+baseText.replace('AEON CORE • УНІВЕРСАЛЬНА ТВОРЧА СТУДІЯ\n','');
+            if(format==='report')return 'АНАЛІТИЧНА ДОПОВІДЬ\n'+summary+'\n\nКОРОТКИЙ ВИСНОВОК\nМатеріал систематизує основні поняття, методи розгляду, приклади, обмеження та способи перевірки теми «'+topic+'».\n\nОСНОВНА ЧАСТИНА\n'+baseText+'\n\nПІДСУМОК\nВисновки чинні лише за описаних умов і потребують звірки з актуальними першоджерелами.';
+            if(format==='lesson')return 'НАВЧАЛЬНИЙ МАТЕРІАЛ\n'+summary+'\n\nЦІЛІ НАВЧАННЯ\n1. Визначити тему «'+topic+'».\n2. Пояснити основні механізми та зв’язки.\n3. Навести приклад і визначити обмеження.\n\nПОЯСНЕННЯ\n'+baseText+'\n\nЗАПИТАННЯ ДЛЯ САМОПЕРЕВІРКИ\n1. Як визначити ключове поняття?\n2. Які чинники впливають на явище?\n3. Який приклад ілюструє принцип?\n4. Які обмеження слід урахувати?';
+            if(format==='guide')return 'ПРАКТИЧНИЙ ПОСІБНИК\n'+summary+'\n\nПЕРЕД ПОЧАТКОМ\nУточніть вихідні умови, доступні дані, обмеження та критерії результату.\n\nОСНОВНИЙ МАТЕРІАЛ\n'+baseText+'\n\nПЕРЕВІРКА РЕЗУЛЬТАТУ\nЗіставте результат із початковим завданням, перевірте крайні випадки та зафіксуйте питання, що потребують фахівця або актуального джерела.';
+            if(format==='faq')return 'ЗАПИТАННЯ ТА ВІДПОВІДІ\n'+summary+'\n\nЗАПИТАННЯ: Що означає «'+topic+'»?\nВІДПОВІДЬ: '+profile.frame+'\n\nЗАПИТАННЯ: Як досліджувати цю тему?\nВІДПОВІДЬ: '+profile.method+'\n\nЗАПИТАННЯ: Як це проявляється на практиці?\nВІДПОВІДЬ: '+profile.example+'\n\nЗАПИТАННЯ: Яких помилок слід уникати?\nВІДПОВІДЬ: '+profile.risk+'\n\nЗАПИТАННЯ: Де перевіряти відомості?\nВІДПОВІДЬ: '+profile.evidence+'\n\nРОЗГОРНУТИЙ КОНТЕКСТ\n'+baseText;
+            if(format==='checklist')return 'КОНТРОЛЬНИЙ СПИСОК ЗА ТЕМОЮ «'+topic+'»\n'+summary+'\n\n□ Визначити предмет і контекст.\n□ Уточнити ключові терміни.\n□ Виділити основні чинники та механізми.\n□ Навести доречний приклад.\n□ Порівняти альтернативні пояснення.\n□ Перевірити твердження за першоджерелами.\n□ Позначити обмеження й ризики.\n□ Сформулювати висновок, співмірний зі свідченнями.\n\nПОЯСНЕННЯ\n'+baseText;
+            if(format==='presentation')return 'ПЛАН ПРЕЗЕНТАЦІЇ\n'+summary+'\n\nСЛАЙД 1 • ТЕМА Й МЕТА\n'+topic+'\n\nСЛАЙД 2 • КОНТЕКСТ\n'+profile.frame+'\n\nСЛАЙД 3 • МЕТОД І ОСНОВНІ ЧИННИКИ\n'+profile.method+'\n\nСЛАЙД 4 • ПРИКЛАД\n'+profile.example+'\n\nСЛАЙД 5 • РИЗИКИ ТА ОБМЕЖЕННЯ\n'+profile.risk+'\n\nСЛАЙД 6 • ВИСНОВОК І ЗАПИТАННЯ\n'+profile.question+'\n\nМАТЕРІАЛ ДЛЯ ПІДГОТОВКИ ВИСТУПУ\n'+baseText;
             return baseText;
         }
         const summary = `ТЕМА: ${topic}\nОБЛАСТЬ: ${profile.label}\nЦЕЛЬ: ${purposeLabel()}\nАУДИТОРИЯ: ${audienceLabel()}\nСТИЛЬ ТЕКСТА: ${toneText[toneSelect.value] || toneText.meditative}\nАРХИТЕКТУРА ТЕКСТА: ${$('#studio-architecture')?.selectedOptions?.[0]?.textContent || 'Сбалансированная'}`;
@@ -659,10 +763,7 @@
         return baseText;
     };
 
-    const formatText = (baseText,key,topic,profile)=>{
-        const result=formatTextSource(baseText,key,topic,profile);
-        return activeLanguage()==='uk'?translateSource(result,'uk'):result;
-    };
+    const formatText = (baseText,key,topic,profile)=>formatTextSource(baseText,key,topic,profile);
     const originalBuild = buildMaterial;
     const originalRenderGenerated = renderGenerated;
     function renderWithFormat() {
@@ -677,17 +778,9 @@
         variation++;
         const key = categoryFor(topic, $('#studio-category')?.value || 'auto');
         const sourceResult = originalBuild(topic, key, variation);
-        const result = language==='uk'?localizeDeep(sourceResult,'uk'):sourceResult;
-        const nativeUkrainianStyleLead = {
-            meditative: 'СПОГЛЯДАЛЬНИЙ РАКУРС • ТЕМА «'+topic+'» — УВАГА, ДОСВІД І НЕВИЗНАЧЕНІСТЬ',
-            dialectical: 'Проблема «'+topic+'» — ЗІТКНЕННЯ ПОЗИЦІЙ ТА УМОВИ СИНТЕЗУ',
-            existential: 'Запитання «'+topic+'» — ЛЮДСЬКИЙ ДОСВІД, ВИБІР І ВІДПОВІДАЛЬНІСТЬ',
-            analytical: 'Аналіз теми «'+topic+'» — ПОНЯТТЯ, ЧИННИКИ ТА СВІДЧЕННЯ',
-            poetic: 'Ідея «'+topic+'» — ОБРАЗ, КОНТРАСТ І МЕТАФОРА'
-        };
+        const result = sourceResult;
         const formattedText = formatText(sourceResult.text, key, topic, sourceResult.profile);
-        const localizedText = ukrainian ? (nativeUkrainianStyleLead[tone] || nativeUkrainianStyleLead.meditative)+'\n\n'+formattedText : formattedText;
-        result.text = makeDistinctMaterial(localizedText,topic,language);
+        result.text = makeDistinctMaterial(formattedText,topic,language);
         const q = currentBlock;
         q.subjectWord = topic;
         q.text = result.lead;
@@ -747,8 +840,7 @@
         const wordCount=(result.text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[]).length;
         if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${wordCount} WORDS • ${result.text.length} CHARACTERS` : ukrainian ? `ГОТОВО • ${result.profile.label.toUpperCase()} • ${wordCount} СЛІВ • ${result.text.length} СИМВОЛІВ` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${wordCount} СЛОВ • ${result.text.length} СИМВОЛОВ`;
         window.dispatchEvent(new CustomEvent('aeon:studio-generated',{detail:{topic,language,words:wordCount}}));
-        const wordCounter=$('#studio-word-count');
-        if(wordCounter)wordCounter.textContent=`${wordCount} ${english?'words':ukrainian?'слів':'слов'}`;
+        updateStudioWordCount(wordCount,language);
         const save = $('.btn-save');
         if (save && Array.isArray(db)) save.textContent = db.some(item => item.id === q.id) ? (english ? '★ IN VAULT' : ukrainian ? '★ У СЕЙФІ' : '★ В СЕЙФЕ') : (english ? '☆ SAVE' : ukrainian ? '☆ ЗБЕРЕГТИ' : '☆ СОХРАНИТЬ');
         if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : ukrainian ? `Матеріал створено • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);

@@ -504,6 +504,8 @@ try{
     const untranslatedAfterGeneration=await untranslatedEnglish(englishPage);
     assert.deepEqual(untranslatedAfterGeneration,[],'English interface contains untranslated text after Studio generation: '+JSON.stringify(untranslatedAfterGeneration));
     assert.ok(generatedEnglish.includes('INTERNAL ATTRIBUTION'));
+    assert.ok(generatedEnglish.includes('AEON CORE • UNIVERSAL CONTENT STUDIO'));
+    assert.ok((await englishPage.locator('#studio-word-count').textContent()).includes('words'));
     assert.ok((await englishPage.locator('.visual-hud span:first-child').textContent()).startsWith('ARCHETYPE:'));
     assert.ok((await englishPage.locator('.visual-caption').innerText()).includes('VISUAL INTERPRETATION'));
     assert.ok(!/[А-Яа-яЁёІіЇїЄєҐґ]/.test(await englishPage.locator('.visual-caption').innerText()));
@@ -661,6 +663,8 @@ try{
     await ukrainianPage.waitForFunction(()=>Boolean(document.getElementById('studio-output')?.value.trim()),null,{timeout:15000});
     const generatedUkrainian=await ukrainianPage.locator('#studio-output').inputValue();
     assert.ok(generatedUkrainian.includes('ВНУТРІШНЯ АТРИБУЦІЯ'));
+    assert.ok(generatedUkrainian.includes('УНІВЕРСАЛЬНА ТВОРЧА СТУДІЯ'));
+    assert.ok((await ukrainianPage.locator('#studio-word-count').textContent()).includes('слів'));
     assert.ok(generatedUkrainian.includes('ТЕМА')||generatedUkrainian.includes('МЕТА'),'Ukrainian content must contain localized Studio topic fields.');
     assert.equal((await ukrainianPage.evaluate(()=>window.__aeonStudioEvent))?.language,'uk','Studio generation event must retain the Ukrainian locale.');
     assert.ok((await ukrainianPage.locator('.visual-caption').innerText()).includes('ВІЗУАЛЬНА ІНТЕРПРЕТАЦІЯ'));
