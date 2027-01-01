@@ -6,7 +6,7 @@ Operating country: Ukraine
 Website: https://wqwqwqwq44331100.github.io/AEON-CORE/
 Repository: https://github.com/wqwqwqwq44331100/AEON-CORE
 Project type: Static, client-side browser application
-Languages: Russian, English
+Languages: Ukrainian, Russian, English
 
 /* TECHNOLOGY */
 Structure: HTML, CSS, JavaScript

@@ -3,7 +3,7 @@
     const language=()=>document.documentElement.lang==='en'?'en':document.documentElement.lang==='uk'?'uk':'ru';
     const t=(ru,en,uk)=>language()==='en'?en:language()==='uk'?uk:ru;
     const CONSENT_KEY = 'aeonCoreCopyrightConsent_v1';
-    const CONSENT_VERSION = 'aeon-core-rights-2026-12';
+    const CONSENT_VERSION = 'aeon-core-rights-2027-01';
     const SETTINGS_KEY = 'aeonCorePreferences_v1';
     const STUDIO_KEYS = ['studio-topic','studio-tone','studio-length','studio-art-style','studio-detail','studio-category','studio-audience','studio-purpose','studio-format'];
     const defaults = {musicEnabled:true,musicVolume:58,autoEnabled:false,zenEnabled:false,studio:{}};
