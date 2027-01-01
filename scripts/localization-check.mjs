@@ -38,8 +38,7 @@ for(const locale of locales){
     }
     const html=read(locale.route);
     if(!new RegExp('<html\\b[^>]*\\blang=["\\']'+locale.code+'["\\']','i').test(html))errors.push(locale.route+': incorrect document language.');
-    if(!html.includes('id="aeon-language-switcher"'))errors.push(locale.route+': language switcher is missing.');
-    for(const language of ['uk','ru','en'])if(!new RegExp('value=["\\']'+language+'["\\']').test(html))errors.push(locale.route+': language switcher is missing '+language+'.');
+    if(!html.includes('21-language.js'))errors.push(locale.route+': localized runtime is not included.');
     for(const file of canonicalDocuments){
         const target='docs/'+locale.code+'/'+file;
         if(!exists(target))errors.push(target+' is missing.');
@@ -58,14 +57,14 @@ if(ukrainianWords<englishWords*0.72)errors.push('Ukrainian project handbook is s
 const renderer=read('assets/js/05-core-renderer.js');
 for(const marker of [
     "english ? 'INTERNAL ATTRIBUTION' : ukrainian ? 'ВНУТРІШНЯ АТРИБУЦІЯ' : 'ВНУТРЕННЯЯ МАРКИРОВКА'",
-    "language:english?'en':ukrainian?'uk':'ru'",
+    "detail:{topic,language,words:wordCount}",
     "VISUAL INTERPRETATION",
     "ВІЗУАЛЬНА ІНТЕРПРЕТАЦІЯ",
     "ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ",
     "wordCounter.textContent="
 ])if(!renderer.includes(marker))errors.push('Active Studio localization is missing: '+marker+'.');
 const runtime=read('assets/js/21-language.js');
-if(!runtime.includes('window.AEON_TRANSLATE = phrase;')||!runtime.includes('const ukrainianDictionary = new Map(')||!runtime.includes('const ukrainianFragments = ['))errors.push('Three-language runtime translation dictionaries are incomplete.');
+if(!runtime.includes('window.AEON_TRANSLATE = phrase;')||!runtime.includes('const ukrainianDictionary = new Map(')||!runtime.includes('const ukrainianFragments = [')||!runtime.includes("select.id = 'aeon-language-switcher';")||!runtime.includes('<option value="uk">')||!runtime.includes('<option value="ru">')||!runtime.includes('<option value="en">'))errors.push('Three-language runtime dictionaries or language selector options are incomplete.');
 if(!read('assets/js/29-research-lab.js').includes("window.AEON_TRANSLATE(output.value,'uk')"))errors.push('Research laboratory output must pass through Ukrainian localization.');
 if(!read('assets/js/30-storyboard-studio.js').includes("window.AEON_TRANSLATE(output.value,'uk')"))errors.push('Storyboard output must pass through Ukrainian localization.');
 if(!read('assets/js/04-audio-engine.js').includes('Створити наступну музичну композицію'))errors.push('Audio controls are missing their Ukrainian accessible name.');

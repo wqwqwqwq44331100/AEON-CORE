@@ -9,7 +9,7 @@ This matrix defines the minimum checks for changes to the published application.
 | Source structure | node scripts/quality-check.mjs |
 | Public metadata and documents | node scripts/site-metadata-check.mjs |
 | Browser behavior | Chromium smoke workflow and manual checks of changed features |
-| Localization | Ukrainian, Russian, and English labels, dynamic content, errors, and generated output |
+| Localization | node scripts/localization-check.mjs; Ukrainian, Russian, and English labels, dynamic content, errors, and generated output |
 | [Accessibility](ACCESSIBILITY.md) | Keyboard navigation, accessible names, visible focus, contrast, reduced motion, axe-core, and Lighthouse |
 | Responsive layout | Narrow mobile viewport, tablet, and desktop |
 | Persistence | Reload and restore of preferences, drafts, notes, and archive data |
@@ -21,6 +21,7 @@ This matrix defines the minimum checks for changes to the published application.
 ## Required CI workflows
 
 - Source quality checks validates source structure, syntax, language manifests, unique identifiers, and local resource references.
+- Localization checks verify the three language routes, active generator labels, tool outputs, and the canonical documentation sets.
 - Browser smoke tests exercises key interactions in Chromium.
 - Deploy static content to Pages publishes the repository's static files.
 - Lighthouse site audit reviews performance, accessibility, best practices, and SEO after deployment and on its configured schedule.

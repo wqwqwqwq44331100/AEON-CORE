@@ -142,7 +142,8 @@ The interface also includes swipe navigation, keyboard controls, an automatic ge
 The interface is available in Ukrainian, Russian, and English. The `/uk/`, `/ru/`, and `/en/` routes share the same application modules:
 
 - **AUTO** uses the preferred language reported by the browser.
-- **РУССКИЙ** selects Russian.
+- **UKRAINIAN** selects Ukrainian.
+- **RUSSIAN** selects Russian.
 - **ENGLISH** selects English.
 
 The selection is stored in the current browser profile. A website cannot directly read the Windows display-language setting. AUTO uses `navigator.language` and `navigator.languages`; browser language preferences commonly follow the operating-system language, but may be configured independently.
@@ -222,9 +223,11 @@ A secure context such as HTTPS or localhost is required for browser features inc
 | `assets/js/01-*.js` through `30-storyboard-studio.js` | Ordered browser modules |
 | `manifest.webmanifest` | Russian PWA metadata |
 | `manifest.en.webmanifest` | English PWA metadata |
+| `manifest.uk.webmanifest` | Ukrainian PWA metadata |
 | `sw.js` | Application-shell and same-origin resource caching |
 | `icon.svg` | Application icon |
 | `scripts/quality-check.mjs` | Static structure, syntax, and reference checks |
+| `scripts/localization-check.mjs` | Three-language routes, active generator labels, tools, and canonical documents |
 | `scripts/browser-smoke.mjs` | Chromium browser interaction and persistence checks |
 | `.github/workflows/browser-smoke.yml` | Browser smoke test workflow |
 | `.github/workflows/static.yml` | GitHub Pages deployment workflow |
@@ -253,6 +256,7 @@ The repository uses GitHub Actions to run the following checks:
 
 - JavaScript syntax, both language-specific web manifests, unique HTML IDs, service-worker asset coverage, and local asset references.
 - Chromium browser smoke tests for autosave and restore, extended generation, localized prompt search, appearance settings, cross-device profile export/import, audio playback, animation, and mobile layout.
+- A dedicated localization check verifies the three routes, active Studio output, tool labels, and the canonical documentation set in each language.
 - GitHub's existing default CodeQL configuration scans supported source code for security issues. An additional advanced workflow is not used because GitHub's default CodeQL setup is already enabled.
 - Lighthouse audits of performance, accessibility, best practices, and SEO on the published site.
 - Dependabot checks for GitHub Actions updates and opens pull requests when newer versions are available.
