@@ -55,6 +55,8 @@ const russianWords=words(russianReadme);
 const ukrainianWords=words(ukrainianReadme);
 if(russianWords<englishWords*0.72)errors.push('Russian project handbook is substantially shorter than the English source: '+russianWords+'/'+englishWords+' words.');
 if(ukrainianWords<englishWords*0.72)errors.push('Ukrainian project handbook is substantially shorter than the English source: '+ukrainianWords+'/'+englishWords+' words.');
+const browserSmoke=read('scripts/browser-smoke.mjs');
+if(!browserSmoke.includes('const untranslatedEnglish=')||!browserSmoke.includes('const untranslatedRussian=')||!browserSmoke.includes('const untranslatedUkrainian='))errors.push('Chromium smoke tests must audit visible text and accessible attributes in all three languages.');
 const renderer=read('assets/js/05-core-renderer.js');
 if(!renderer.includes('const updateStudioWordCount =')||!renderer.includes("counter.id='studio-word-count';"))errors.push('Studio word counter is not created for the generated result panel.');
 for(const marker of [

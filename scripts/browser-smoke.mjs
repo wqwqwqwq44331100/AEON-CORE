@@ -60,6 +60,25 @@ const untranslatedEnglish=async page=>page.evaluate(()=>{
     }
     return findings.slice(0,80);
 });
+const untranslatedRussian=async page=>page.evaluate(()=>{
+    const pattern=/[іїєґІЇЄҐ]/;
+    const excluded='script,style,textarea,input,code,pre,svg,[contenteditable="true"]';
+    const findings=[];
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    let node;
+    while((node=walker.nextNode())){
+        const parent=node.parentElement;
+        const value=node.nodeValue.trim();
+        if(!parent||!value||parent.closest(excluded))continue;
+        if(pattern.test(value))findings.push({tag:parent.tagName,text:value.slice(0,120)});
+    }
+    const attributes=['placeholder','title','aria-label','aria-description','aria-valuetext','alt','data-topic'];
+    for(const element of document.querySelectorAll('*'))for(const name of attributes){
+        const value=element.getAttribute(name);
+        if(value&&pattern.test(value))findings.push({tag:element.tagName,attribute:name,text:value.slice(0,120)});
+    }
+    return findings.slice(0,80);
+});
 const untranslatedUkrainian=async page=>page.evaluate(()=>{
     const pattern=/[ыэъёЫЭЪЁ]/;
     const russianOnly=['ВЫБРАТЬ','ВЫБЕРИТЕ','СОЗДАТЬ','СОЗДАЙТЕ','СОХРАНИТЬ','СОХРАНЕНО','СОЗДАНО','УДАЛИТЬ','УДАЛЕНО','НАСТРОЙКИ','ОБЛАСТЬ','УПРАВЛЕНИЕ','СОДЕРЖАНИЕ','ПРЕДУПРЕЖДЕНИЕ','ОШИБКА','ЗАГРУЗИТЬ','ЗАГРУЗКА','ИЗМЕНЕНИЯ','СЛЕДУЮЩИЙ','ПРЕДЫДУЩИЙ','ПОИСК','ПРОВЕРИТЬ','ОЧИСТИТЬ','ОТКРЫТЬ','ЗАКРЫТЬ','РЕЗУЛЬТАТЫ','ПРИМЕР','СИМВОЛОВ','СЛОВ','ВРЕМЯ','СЕЙЧАС','ВЫПОЛНЕНО','ЗАПУСТИТЬ','ВВЕДИТЕ','ДОБАВИТЬ'];
@@ -159,6 +178,7 @@ try{
     await assertStylesheets(page);
     await launch(page);
     await runAccessibilityAudit(page,'Russian route');
+    assert.deepEqual(await untranslatedRussian(page),[],'Russian route contains untranslated Ukrainian text: '+JSON.stringify(await untranslatedRussian(page)));
     await page.locator('#zen-toggle').click();
     await page.waitForFunction(()=>document.body.classList.contains('zen-mode'));
     assert.equal(await page.locator('#zen-toggle').getAttribute('aria-pressed'),'true');
@@ -301,6 +321,7 @@ try{
     await clickTab(page,'customization');
     assert.equal(await page.locator('#aeon-customization-tab').textContent(),'ОФОРМЛЕНИЕ');
     await runAccessibilityAudit(page,'Russian route with toolbox customization',false);
+    assert.deepEqual(await untranslatedRussian(page),[],'Russian tools contain untranslated Ukrainian text: '+JSON.stringify(await untranslatedRussian(page)));
     assert.equal(await page.locator('#aeon-motion-title').textContent(),'ДВИЖОК ВИЗУАЛЬНОГО ДВИЖЕНИЯ');
     await page.locator('#aeon-language-switcher').selectOption('en');
     await page.waitForURL('**/en/');
