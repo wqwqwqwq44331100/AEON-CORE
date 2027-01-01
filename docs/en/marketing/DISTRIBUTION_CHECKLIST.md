@@ -7,9 +7,9 @@ This is a preparation checklist. It does not claim that submissions have been ma
 ## Website readiness
 
 - [ ] Confirm the official GitHub Pages deployment is successful.
-- [ ] Verify the root, Russian, and English canonical URLs.
+- [ ] Verify the root, Ukrainian, Russian, and English canonical URLs.
 - [ ] Verify robots.txt and sitemap.xml.
-- [ ] Review the latest Lighthouse results for all three public routes.
+- [ ] Review the latest Lighthouse results for all four public routes.
 - [ ] Test the application on current desktop and mobile browsers.
 - [ ] Prepare original, current screenshots and an accessible short demonstration.
 - [ ] Prepare a 1200 × 630 social preview image and inspect platform crops before use.
