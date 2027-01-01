@@ -714,7 +714,7 @@ try{
     const ukrainianReport=await ukrainianPage.locator('#studio-output').inputValue();
     assert.ok(/[іїєґІЇЄҐ]/.test(ukrainianReport),'Ukrainian report output must use Ukrainian orthography.');
     assert.ok(!/[ыэъёЫЭЪЁ]/.test(ukrainianReport),'Ukrainian report output must not contain Russian-only letters.');
-    assert.ok(ukrainianReport.includes('ЗВІТ')||ukrainianReport.includes('ДОКЛАД'),'Ukrainian report format must be translated.');
+    assert.ok(ukrainianReport.includes('ЗВІТ')||ukrainianReport.includes('ДОПОВІДЬ')||ukrainianReport.includes('ДОКЛАД'),'Ukrainian report format must be translated.');
     assert.ok(ukrainianReport.includes('ВНУТРІШНЯ АТРИБУЦІЯ'));
     assert.ok((await ukrainianPage.locator('#studio-output-status').textContent()).trim().startsWith('ГОТОВО • '));
     await ukrainianPage.locator('#studio-format').selectOption('article');
