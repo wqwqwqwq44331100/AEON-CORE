@@ -7,6 +7,7 @@
 - [Юридическое уведомление](LEGAL_NOTICE.md)
 - [Авторские права](COPYRIGHT.md)
 - [Лицензия проекта](LICENSE.md)
+- [Реестр прав на активы](ASSET-RIGHTS.md)
 - [Политика безопасности](SECURITY.md)
 - [Контрольный список требований Украины](UA_COMPLIANCE_CHECKLIST.md)
 

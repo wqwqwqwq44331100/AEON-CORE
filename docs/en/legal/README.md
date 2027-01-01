@@ -7,6 +7,7 @@
 - [Legal notice](LEGAL_NOTICE.md)
 - [Copyright](COPYRIGHT.md)
 - [Project license](LICENSE.md)
+- [Asset rights register](ASSET-RIGHTS.md)
 - [Security policy](SECURITY.md)
 - [Ukraine compliance checklist](UA_COMPLIANCE_CHECKLIST.md)
 
