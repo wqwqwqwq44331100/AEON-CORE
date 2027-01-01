@@ -481,6 +481,14 @@
                 paragraphs.splice(6,0,'Порівняння підходів\nОпис, причинне пояснення та оцінювання є різними завданнями. Зробіть припущення явними, перевірте альтернативи й сформулюйте висновок після аналізу свідчень.');
                 paragraphs.push('10. Підсумок\nТему «'+topic+'» слід оцінювати в контексті конкретних умов, доступних свідчень і меж обраного методу.');
             }
+            const styleOpenings={
+                meditative:'СПОГЛЯДАЛЬНИЙ РАКУРС • ТЕМА «'+topic+'» — УВАГА, ДОСВІД І НЕВИЗНАЧЕНІСТЬ',
+                dialectical:'Проблема «'+topic+'» — ЗІТКНЕННЯ ПОЗИЦІЙ ТА УМОВИ СИНТЕЗУ',
+                existential:'Запитання «'+topic+'» — ЛЮДСЬКИЙ ДОСВІД, ВИБІР І ВІДПОВІДАЛЬНІСТЬ',
+                analytical:'Аналіз теми «'+topic+'» — ПОНЯТТЯ, ЧИННИКИ ТА СВІДЧЕННЯ',
+                poetic:'Ідея «'+topic+'» — ОБРАЗ, КОНТРАСТ І МЕТАФОРА'
+            };
+            paragraphs.push((styleOpenings[tone]||styleOpenings.meditative)+'\n'+toneLens[tone]);
             paragraphs.push('СТИЛЬОВИЙ РЕЖИМ • '+toneNames[tone]+'\n'+toneLens[tone]);
             paragraphs.push('АРХІТЕКТУРА АНАЛІЗУ • '+architectureNames[architecture]+'\n'+architectureText[architecture]);
             if(['deep','treatise'].includes(length)){
