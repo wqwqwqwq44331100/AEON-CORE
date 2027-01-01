@@ -176,8 +176,8 @@ try{
     const rightsPage=await browser.newPage();
     await rightsPage.goto('http://127.0.0.1:4173/AEON_CORE_Asset_Rights_Register_2027-01-01.html',{waitUntil:'networkidle'});
     assert.equal(await rightsPage.locator('.brand-logo').getAttribute('src'),'icon.svg');
-    assert.equal(await rightsPage.locator('#original-logo-table code').allTextContents(),['icon.svg']);
-    assert.equal(await rightsPage.locator('#signature-asset-table code').allTextContents(),['1.png']);
+    assert.deepEqual(await rightsPage.locator('#original-logo-table code').allTextContents(),['icon.svg']);
+    assert.deepEqual(await rightsPage.locator('#signature-asset-table code').allTextContents(),['1.png']);
     assert.equal(await rightsPage.locator('#original-logo-title').textContent(),'Original logo');
     assert.equal(await rightsPage.locator('#signature-asset-title').textContent(),'Signature image');
     assert.equal(await rightsPage.locator('#original-code-title').textContent(),'Original source code and other project materials');
