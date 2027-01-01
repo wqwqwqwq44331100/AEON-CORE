@@ -309,7 +309,7 @@
             passwordField.value='';
             setStatus(language()==='uk' ? 'Дані відновлено. Оновіть сторінку, щоб застосувати всі налаштування.' : language()==='en' ? 'Data restored. Reload the page to apply all settings.' : 'Данные восстановлены. Обновите страницу, чтобы применить все настройки.');
         }catch(error){
-            setStatus(error.message||label('Не вдалося відновити резервну копію.','Could not restore the backup.'),true);
+            setStatus(error.message||(language()==='uk'?'Не вдалося відновити резервну копію.':language()==='en'?'Could not restore the backup.':'Не удалось восстановить резервную копию.'),true);
         }
     };
     const restoreSnapshot = async () => {
