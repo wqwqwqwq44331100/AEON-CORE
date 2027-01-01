@@ -1,6 +1,6 @@
 # AEON CORE Copyright Notice
 
-[Русский](COPYRIGHT.ru.md) | [Українська](COPYRIGHT.uk.md) | **English**
+[Русский](docs/ru/legal/COPYRIGHT.md) | [Українська](docs/uk/legal/COPYRIGHT.md) | **English**
 
 Rights holder and public contact supplied for the project: **Ivan Rozumnyi**. Contact: **exmoril.one@gmail.com**. Country: **Ukraine**.
 
@@ -9,6 +9,14 @@ Copyright © 2026–2027 Ivan Rozumnyi. All rights reserved in original project 
 This notice records information supplied by the owner. It is not a government certificate, trademark registration, or independent verification of ownership.
 
 The notice covers original code, documentation, text, graphics, visual design, interface composition, icons, procedural materials, and branding only to the extent that the relevant rights are owned by Ivan Rozumnyi or have been validly transferred or licensed to him.
+
+## Original logo and project assets
+
+**icon.svg is the original AEON CORE logo artwork created by Ivan Rozumnyi.** The project owner confirms that he authored this SVG artwork and holds the rights to it. The detailed asset record is in [ASSET-RIGHTS.md](ASSET-RIGHTS.md).
+
+The same reservation applies to other original project materials created and owned by Ivan Rozumnyi, including original source code, interface layouts, visual compositions, project-authored text, documentation, and procedural generation logic. Rights apply to original protectable expression, not abstract ideas, methods, functionality, common interface patterns, standards, facts, or third-party material.
+
+Use of the logo and other original assets is limited to the AEON CORE project license or separate written permission from the relevant rights holder. Public repository access is not a general licence to extract, rebrand, adapt, redistribute, or commercially reuse the logo.
 
 Third-party code, fonts, libraries, icons, media, and other materials remain subject to their own authors' rights and licenses. User materials are not transferred to the project owner by use of the application. Contributors and contractors may retain rights to their own work unless a valid agreement or applicable law provides otherwise.
 
