@@ -744,8 +744,9 @@ try{
     await ukrainianPage.locator('#aeon-storyboard-topic').fill('Міська екосистема та зміна клімату');
     await ukrainianPage.locator('#aeon-storyboard-count').selectOption('6');
     await ukrainianPage.locator('#aeon-storyboard-generate').click();
+    assert.equal(await ukrainianPage.evaluate(()=>window.AEON_LANG),'uk','Storyboard generation must retain the Ukrainian locale.');
     const ukrainianStoryboard=await ukrainianPage.locator('#aeon-storyboard-output').inputValue();
-    assert.ok(ukrainianStoryboard.includes('РОЗКАДРУВАННЯ AEON CORE'));
+    assert.ok(ukrainianStoryboard.includes('РОЗКАДРУВАННЯ AEON CORE'),'Ukrainian storyboard heading is missing: '+JSON.stringify(ukrainianStoryboard.slice(0,320)));
     assert.ok(ukrainianStoryboard.includes('СЦЕНА 06'));
     assert.ok(ukrainianStoryboard.includes('ВИРОБНИЧА КАРТА'));
     assert.equal((await ukrainianPage.locator('#aeon-prompt-library-title').textContent()).trim(),'БІБЛІОТЕКА ІДЕЙ І ЗАПИТАНЬ');
