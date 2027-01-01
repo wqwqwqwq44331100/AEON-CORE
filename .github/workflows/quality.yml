@@ -108,3 +108,6 @@ jobs:
 
       - name: Check accessibility source requirements
         run: node scripts/accessibility-check.mjs
+
+      - name: Check Ukrainian, Russian, and English localization
+        run: node scripts/localization-check.mjs

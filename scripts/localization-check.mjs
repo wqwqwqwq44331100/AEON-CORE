@@ -1,0 +1,78 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root=process.cwd();
+const errors=[];
+const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+const exists=file=>fs.existsSync(path.join(root,file));
+const locales=[
+    {code:'en',route:'en/index.html',required:['INTERNAL ATTRIBUTION','VISUAL INTERPRETATION','ENGLISH']},
+    {code:'ru',route:'ru/index.html',required:['ВНУТРЕННЯЯ МАРКИРОВКА','ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ','РУССКИЙ']},
+    {code:'uk',route:'uk/index.html',required:['ВНУТРІШНЯ АТРИБУЦІЯ','ВІЗУАЛЬНА ІНТЕРПРЕТАЦІЯ','УКРАЇНСЬКА']}
+];
+const canonicalDocuments=[
+    'README.md',
+    'community/CODE_OF_CONDUCT.md',
+    'community/CONTRIBUTING.md',
+    'community/SUPPORT.md',
+    'legal/COPYRIGHT.md',
+    'legal/LEGAL_NOTICE.md',
+    'legal/LICENSE.md',
+    'legal/PRIVACY.md',
+    'legal/README.md',
+    'legal/SECURITY.md',
+    'legal/TERMS_OF_USE.md',
+    'legal/UA_COMPLIANCE_CHECKLIST.md',
+    'marketing/DISTRIBUTION_CHECKLIST.md',
+    'marketing/PROMOTION_KIT.md',
+    'operations/HOSTING_AND_DEPLOYMENT.md',
+    'operations/RELEASE_RUNBOOK.md',
+    'product/PRODUCT_BRIEF.md',
+    'quality/ACCESSIBILITY.md',
+    'quality/QUALITY_ASSURANCE.md'
+];
+for(const locale of locales){
+    if(!exists(locale.route)){
+        errors.push(locale.route+' is missing.');
+        continue;
+    }
+    const html=read(locale.route);
+    if(!new RegExp('<html\\b[^>]*\\blang=["\\']'+locale.code+'["\\']','i').test(html))errors.push(locale.route+': incorrect document language.');
+    for(const marker of locale.required)if(!html.includes(marker))errors.push(locale.route+': missing localized marker '+marker+'.');
+    for(const file of canonicalDocuments){
+        const target='docs/'+locale.code+'/'+file;
+        if(!exists(target))errors.push(target+' is missing.');
+        else if(!read(target).trim())errors.push(target+' is empty.');
+    }
+}
+const words=value=>(value.match(/[\\p{L}\\p{N}]+/gu)||[]).length;
+const englishReadme=read('docs/en/README.md');
+const russianReadme=read('docs/ru/README.md');
+const ukrainianReadme=read('docs/uk/README.md');
+const englishWords=words(englishReadme);
+const russianWords=words(russianReadme);
+const ukrainianWords=words(ukrainianReadme);
+if(russianWords<englishWords*0.72)errors.push('Russian project handbook is substantially shorter than the English source: '+russianWords+'/'+englishWords+' words.');
+if(ukrainianWords<englishWords*0.72)errors.push('Ukrainian project handbook is substantially shorter than the English source: '+ukrainianWords+'/'+englishWords+' words.');
+const renderer=read('assets/js/05-core-renderer.js');
+for(const marker of [
+    "english ? 'INTERNAL ATTRIBUTION' : ukrainian ? 'ВНУТРІШНЯ АТРИБУЦІЯ' : 'ВНУТРЕННЯЯ МАРКИРОВКА'",
+    "language:english?'en':ukrainian?'uk':'ru'",
+    "VISUAL INTERPRETATION",
+    "ВІЗУАЛЬНА ІНТЕРПРЕТАЦІЯ",
+    "ВИЗУАЛЬНАЯ ИНТЕРПРЕТАЦИЯ",
+    "wordCounter.textContent="
+])if(!renderer.includes(marker))errors.push('Active Studio localization is missing: '+marker+'.');
+const runtime=read('assets/js/21-language.js');
+if(!runtime.includes('window.AEON_TRANSLATE = phrase;')||!runtime.includes('const ukrainianDictionary = new Map(')||!runtime.includes('const ukrainianFragments = ['))errors.push('Three-language runtime translation dictionaries are incomplete.');
+if(!read('assets/js/29-research-lab.js').includes("window.AEON_TRANSLATE(output.value,'uk')"))errors.push('Research laboratory output must pass through Ukrainian localization.');
+if(!read('assets/js/30-storyboard-studio.js').includes("window.AEON_TRANSLATE(output.value,'uk')"))errors.push('Storyboard output must pass through Ukrainian localization.');
+if(!read('assets/js/04-audio-engine.js').includes('Створити наступну музичну композицію'))errors.push('Audio controls are missing their Ukrainian accessible name.');
+if(!read('assets/js/07-reading-tools.js').includes('Відкрити текст у зручному режимі читання'))errors.push('Reading tools are missing their Ukrainian accessible labels.');
+if(errors.length){
+    for(const error of errors)console.error('ERROR: '+error);
+    process.exitCode=1;
+}else{
+    console.log('Localization checks passed for Ukrainian, Russian, and English routes, active generation, tool outputs, and '+canonicalDocuments.length+' canonical documents per locale.');
+    console.log('Project handbook word counts — English: '+englishWords+', Russian: '+russianWords+', Ukrainian: '+ukrainianWords+'.');
+}

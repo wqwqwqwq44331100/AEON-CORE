@@ -62,6 +62,7 @@ const untranslatedEnglish=async page=>page.evaluate(()=>{
 });
 const untranslatedUkrainian=async page=>page.evaluate(()=>{
     const pattern=/[ыэъёЫЭЪЁ]/;
+    const russianOnly=/\b(?:ВЫБРАТЬ|ВЫБЕРИТЕ|СОЗДАТЬ|СОЗДАЙТЕ|СОХРАНИТЬ|СОХРАНЕНО|СОЗДАНО|УДАЛИТЬ|УДАЛЕНО|НАСТРОЙКИ|ОБЛАСТЬ|УПРАВЛЕНИЕ|СОДЕРЖАНИЕ|ПРЕДУПРЕЖДЕНИЕ|ОШИБКА|ЗАГРУЗИТЬ|ЗАГРУЗКА|ИЗМЕНЕНИЯ|СЛЕДУЮЩИЙ|ПРЕДЫДУЩИЙ|ПОИСК|ПРОВЕРИТЬ|ОЧИСТИТЬ|ОТКРЫТЬ|ЗАКРЫТЬ|РЕЗУЛЬТАТЫ|ПРИМЕР|СИМВОЛОВ|СЛОВ|ВРЕМЯ|СЕЙЧАС|ВЫПОЛНЕНО|ЗАПУСТИТЬ|ВВЕДИТЕ|ДОБАВИТЬ)\b/iu;
     const excluded='script,style,textarea,input,code,pre,svg,[contenteditable="true"]';
     const findings=[];
     const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
@@ -70,12 +71,12 @@ const untranslatedUkrainian=async page=>page.evaluate(()=>{
         const parent=node.parentElement;
         const value=node.nodeValue.trim();
         if(!parent||!value||parent.closest(excluded))continue;
-        if(pattern.test(value))findings.push({tag:parent.tagName,text:value.slice(0,120)});
+        if(pattern.test(value)||russianOnly.test(value))findings.push({tag:parent.tagName,text:value.slice(0,120)});
     }
     const attributes=['placeholder','title','aria-label','aria-description','aria-valuetext','alt','data-topic'];
     for(const element of document.querySelectorAll('*'))for(const name of attributes){
         const value=element.getAttribute(name);
-        if(value&&pattern.test(value))findings.push({tag:element.tagName,attribute:name,text:value.slice(0,120)});
+        if(value&&(pattern.test(value)||russianOnly.test(value)))findings.push({tag:element.tagName,attribute:name,text:value.slice(0,120)});
     }
     return findings.slice(0,80);
 });
@@ -630,11 +631,15 @@ try{
     assert.ok((await ukrainianPage.locator('#studio .studio-lead').textContent()).includes('Створюйте пояснення'),'Ukrainian Studio introduction must be rendered natively.');
     await ukrainianPage.locator('#studio-topic').fill('Етика систем автоматизованого ухвалення рішень');
     await ukrainianPage.locator('#studio-tone').selectOption('meditative');
+    await ukrainianPage.evaluate(()=>{window.__aeonStudioEvent=null;window.addEventListener('aeon:studio-generated',event=>{window.__aeonStudioEvent=event.detail;},{once:true});});
     await ukrainianPage.locator('#studio-generate').click();
     await ukrainianPage.waitForFunction(()=>Boolean(document.getElementById('studio-output')?.value.trim()),null,{timeout:15000});
     const generatedUkrainian=await ukrainianPage.locator('#studio-output').inputValue();
     assert.ok(generatedUkrainian.includes('ВНУТРІШНЯ АТРИБУЦІЯ'));
     assert.ok(generatedUkrainian.includes('ТЕМА')||generatedUkrainian.includes('МЕТА'),'Ukrainian content must contain localized Studio topic fields.');
+    assert.equal((await ukrainianPage.evaluate(()=>window.__aeonStudioEvent))?.language,'uk','Studio generation event must retain the Ukrainian locale.');
+    assert.ok((await ukrainianPage.locator('.visual-caption').innerText()).includes('ВІЗУАЛЬНА ІНТЕРПРЕТАЦІЯ'));
+    assert.ok((await ukrainianPage.locator('#studio-word-count').textContent()).includes('слів'),'Ukrainian word count must use Ukrainian grammar.');
     assert.equal(await ukrainianPage.locator('#studio-source-label').textContent(),'ДОДАТКОВИЙ КОНТЕКСТ АБО МАТЕРІАЛИ');
     assert.ok((await ukrainianPage.locator('#studio-source-notes').getAttribute('placeholder')).startsWith('Додайте вихідні дані'));
     assert.ok((await ukrainianPage.locator('#studio-category option').first().textContent()).includes('Визначити'));
