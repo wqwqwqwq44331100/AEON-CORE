@@ -128,7 +128,7 @@ const newPage=async()=>{
     const page=await browser.newPage();
     await page.addInitScript(()=>{
         try{
-            localStorage.setItem('aeonCoreCopyrightConsent_v1',JSON.stringify({version:'aeon-core-rights-2026-12',accepted:true,acceptedAt:new Date().toISOString()}));
+            localStorage.setItem('aeonCoreCopyrightConsent_v1',JSON.stringify({version:'aeon-core-rights-2027-01',accepted:true,acceptedAt:new Date().toISOString()}));
             localStorage.setItem('aeonCoreMusicEnabled','false');
         }catch(error){}
     });
@@ -388,7 +388,7 @@ try{
     await englishPage.locator('#aeon-generation-context > summary').click();
     assert.equal(await englishPage.locator('#aeon-generation-context').evaluate(node=>node.open),true);
     assert.equal((await englishPage.locator('#studio .studio-title').textContent()).trim(),'Universal Knowledge Studio');
-    assert.equal(await englishPage.locator('script[src*="05-core-renderer.js"]').getAttribute('src'),'../assets/js/05-core-renderer.js?v=20261225-uk-studio-v7');
+    assert.equal(await englishPage.locator('script[src*="05-core-renderer.js"]').getAttribute('src'),'../assets/js/05-core-renderer.js?v=20270101-trilingual-studio-v8');
     assert.equal(await englishPage.evaluate(()=>typeof window.AEON_GENERATE_STUDIO),'function');
     assert.equal(await englishPage.evaluate(()=>typeof window.AEON_GENERATE_STUDIO),'function');
     assert.equal((await englishPage.locator('label[for="studio-topic"]').textContent()).trim(),'TOPIC, QUESTION, OR TASK');
