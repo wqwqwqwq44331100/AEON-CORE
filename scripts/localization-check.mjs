@@ -68,6 +68,7 @@ for(const marker of [
 const runtime=read('assets/js/21-language.js');
 if(!runtime.includes('window.AEON_TRANSLATE = phrase;')||!runtime.includes('const ukrainianDictionary = new Map(')||!runtime.includes('const ukrainianFragments = [')||!runtime.includes("select.id = 'aeon-language-switcher';")||!runtime.includes('<option value="uk">')||!runtime.includes('<option value="ru">')||!runtime.includes('<option value="en">'))errors.push('Three-language runtime dictionaries or language selector options are incomplete.');
 if(!read('assets/js/29-research-lab.js').includes("window.AEON_TRANSLATE(output.value,'uk')"))errors.push('Research laboratory output must pass through Ukrainian localization.');
+if(!read('assets/js/29-research-lab.js').includes("['focused','Вузька предметна галузь']"))errors.push('Research Lab Ukrainian scope terminology is missing.');
 if(!read('assets/js/30-storyboard-studio.js').includes("window.AEON_TRANSLATE(output.value,'uk')"))errors.push('Storyboard output must pass through Ukrainian localization.');
 if(!read('assets/js/04-audio-engine.js').includes('Створити наступну музичну композицію'))errors.push('Audio controls are missing their Ukrainian accessible name.');
 if(!read('assets/js/07-reading-tools.js').includes('Відкрити текст у зручному режимі читання'))errors.push('Reading tools are missing their Ukrainian accessible labels.');
