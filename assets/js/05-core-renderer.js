@@ -711,7 +711,7 @@
         if (previewCanvas && typeof renderProceduralArt === 'function') renderProceduralArt(previewCanvas, visualData);
         output.value = result.text + `\n\n${english ? 'INTERNAL ATTRIBUTION' : ukrainian ? 'ВНУТРІШНЯ АТРИБУЦІЯ' : 'ВНУТРЕННЯЯ МАРКИРОВКА'}\nID: ${q.id}\nSIG: ${q.sig}`;
         const wordCount=(result.text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[]).length;
-        updateStudioWordCount(wordCount,language);
+        if (typeof showToast === 'function') showToast(english ? `Content created • ${result.profile.label}` : ukrainian ? `Матеріал створено • ${result.profile.label}` : `Материал создан • ${result.profile.label}`);
         window.dispatchEvent(new CustomEvent('aeon:studio-generated',{detail:{topic,language,words:wordCount}}));
         const status = $('#studio-output-status');
         if (status) status.textContent = english ? `READY • ${result.profile.label.toUpperCase()} • ${wordCount} WORDS • ${result.text.length} CHARACTERS` : ukrainian ? `ГОТОВО • ${result.profile.label.toUpperCase()} • ${wordCount} СЛІВ • ${result.text.length} СИМВОЛІВ` : `ГОТОВО • ${result.profile.label.toUpperCase()} • ${wordCount} СЛОВ • ${result.text.length} СИМВОЛОВ`;

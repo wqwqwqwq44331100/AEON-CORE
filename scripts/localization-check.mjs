@@ -58,7 +58,8 @@ if(ukrainianWords<englishWords*0.72)errors.push('Ukrainian project handbook is s
 const browserSmoke=read('scripts/browser-smoke.mjs');
 if(!browserSmoke.includes('const untranslatedEnglish=')||!browserSmoke.includes('const untranslatedRussian=')||!browserSmoke.includes('const untranslatedUkrainian='))errors.push('Chromium smoke tests must audit visible text and accessible attributes in all three languages.');
 const renderer=read('assets/js/05-core-renderer.js');
-if(!renderer.includes('const updateStudioWordCount =')||!renderer.includes("counter.id='studio-word-count';"))errors.push('Studio word counter is not created for the generated result panel.');
+if(!renderer.includes('const updateStudioWordCount =')||!renderer.includes('window.AEON_UPDATE_STUDIO_WORD_COUNT=updateStudioWordCount;'))errors.push('Studio word counter is not exposed to every generation path.');
+if(!renderer.includes("if (window.AEON_LANG === 'uk') {")||!renderer.includes('const fields={')||!renderer.includes('УНІВЕРСАЛЬНА ТВОРЧА СТУДІЯ'))errors.push('The Ukrainian Studio lacks its native category-aware material builder.');
 for(const marker of [
     "english ? 'INTERNAL ATTRIBUTION' : ukrainian ? 'ВНУТРІШНЯ АТРИБУЦІЯ' : 'ВНУТРЕННЯЯ МАРКИРОВКА'",
     "detail:{topic,language,words:wordCount}",
