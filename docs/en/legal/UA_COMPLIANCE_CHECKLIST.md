@@ -2,13 +2,13 @@
 
 [Українська](../../uk/legal/UA_COMPLIANCE_CHECKLIST.md) | [Русский](../../ru/legal/UA_COMPLIANCE_CHECKLIST.md) | **English**
 
-Review date: 25 December 2026. This is an engineering readiness checklist, not a legal opinion or guarantee of compliance.
+Review date: 1 January 2027. This is an engineering readiness checklist, not a legal opinion or guarantee of compliance.
 
 ## Owner details supplied
 
 Public name: Ivan Rozumnyi. Contact: exmoril.one@gmail.com. Initial operating country: Ukraine. Current hosting: GitHub Pages. The application is free and has no online checkout, payment or paid subscription.
 
-Not supplied: official Ukrainian spelling of the name, FOP/company status, registration or tax numbers, registered address, postal address, tax regime, and business activity code. These details must not be invented.
+Before any paid service or e-commerce activity, confirm the operator's official name, legal form, registration and tax details, and any address that must be disclosed. Publish only verified details that apply to the actual operator.
 
 ## Copyright
 
@@ -32,7 +32,7 @@ Ukrainian Law No. 2704-VIII, Article 27(6)-(7), sets website requirements for Uk
 
 Commissioner's guidance: https://mova-ombudsman.gov.ua/informaciya-shchodo-vikoristannya-derzhavnoyi-movi-na-veb-sajtah-ta-u-mobilnih-zastosunkah
 
-The application currently has Russian and English versions and no Ukrainian interface. If Article 27 applies to the operator, a Ukrainian application version and default route for users in Ukraine are needed. Translated legal documents do not replace the product interface.
+The application publishes Ukrainian at `/uk/` and at the root route. The root `index.html` uses Ukrainian and directs visitors to `/uk/`; Russian and English remain available at `/ru/` and `/en/`. The Ukrainian interface and default route are present in the current release. Whether Article 27(6)-(7) imposes additional duties depends on the operator's legal status and activity and should be reviewed before offering goods or services in Ukraine.
 
 ## E-commerce
 
@@ -44,10 +44,10 @@ Before monetization, online orders, or paid services, determine the appropriate 
 
 ## Consumer protection
 
-Law No. 3153-IX contains a commencement condition: one year after publication but not before martial law ends or is cancelled. Martial law was extended in October 2026 from 31 October for 90 days, so as of 25 December 2026 this law should not be described as already in force.
+Law No. 3153-IX contains a commencement condition: one year after publication, but not before martial law ends or is cancelled. As reviewed on 1 January 2027, Presidential Decree No. 1060/2026 extends martial law from 31 October 2026 for 90 days, through 29 January 2027. The martial-law condition has therefore not yet occurred on this review date; recheck the commencement rule before relying on the law's provisions.
 
 Law: https://zakon.rada.gov.ua/laws/show/3153-20#Text  
-Presidential Decree No. 1060/2026: https://www.president.gov.ua/documents/10602026-62221
+Presidential Decree No. 1060/2026: https://zakon.rada.gov.ua/laws/show/1060/2026
 
 Recheck the current law before paid activity begins.
 
@@ -65,7 +65,7 @@ Official GDPR text: https://eur-lex.europa.eu/eli/reg/2016/679/oj
 - [ ] Confirm whether the operator is an individual, FOP, or legal entity.
 - [ ] Confirm registered/postal address where publication is required.
 - [ ] Confirm tax details, tax regime, and activity codes where applicable.
-- [ ] Add a Ukrainian interface and default route for users in Ukraine if Article 27 applies.
+- [x] Publish the Ukrainian interface and default route for users in Ukraine; `/` opens `/uk/`.
 - [ ] Check whether the name and logo can be registered.
 - [ ] Review all third-party components and licenses.
 - [ ] Obtain legal and accounting review before taking payments.

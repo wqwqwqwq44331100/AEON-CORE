@@ -2,13 +2,11 @@
 
 [Українська](../../uk/legal/TERMS_OF_USE.md) | [Русский](../../ru/legal/TERMS_OF_USE.md) | **English**
 
-Last reviewed: 25 December 2026
+Last reviewed: 1 January 2027
 
 ## Owner and contact
 
 Project owner and public contact: **Ivan Rozumnyi**. Country of operation and initial distribution: **Ukraine**. Email: **exmoril.one@gmail.com**. Official website: https://wqwqwqwq44331100.github.io/AEON-CORE/.
-
-This document records the individual project contact supplied by the owner. It does not represent that the owner is a registered FOP, company, or other legal entity. No registration number, tax number, or business postal address has been supplied for publication.
 
 ## Current service
 
