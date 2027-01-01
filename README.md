@@ -30,6 +30,7 @@ The application is a static client-side project. Its generators use templates, s
 - [Legal documents index](docs/legal/README.md)
 - [Website terms](TERMS_OF_USE.md)
 - [Copyright notice](COPYRIGHT.md)
+- [Original asset rights register](ASSET-RIGHTS.md)
 - [Legal notice](LEGAL_NOTICE.md)
 - [Ukraine compliance checklist](docs/legal/UA_COMPLIANCE_CHECKLIST.uk.md)
 
