@@ -6,8 +6,6 @@ Rights holder and public contact supplied for the project: **Ivan Rozumnyi**. Co
 
 Copyright © 2026–2027 Ivan Rozumnyi. All rights reserved in original project materials owned by the rights holder, subject to the separate project license and applicable law.
 
-This notice records information supplied by the owner. It is not a government certificate, trademark registration, or independent verification of ownership.
-
 The notice covers original code, documentation, text, graphics, visual design, interface composition, icons, procedural materials, and branding only to the extent that the relevant rights are owned by Ivan Rozumnyi or have been validly transferred or licensed to him.
 
 ## Original logo and project assets
@@ -26,4 +24,4 @@ The separate AEON CORE project license defines permitted use. This notice grants
 
 Permission or copyright reports: **exmoril.one@gmail.com**. Include the material, exact URL or repository path, the nature of the request, and supporting authority where relevant. This contact route does not replace statutory procedures.
 
-No claim is made that AEON CORE or its logo is a registered trademark. Trademark status must be checked separately before commercial brand use. Do not use the ® symbol without confirmed registration.
+Copyright in the original logo and project materials is distinct from trademark rights.
