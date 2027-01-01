@@ -2,7 +2,7 @@ AEON CORE PERSONAL & NON-COMMERCIAL PROJECT LICENSE
 Version 1.0
 Effective date: 23 December 2026
 
-Copyright © 2026 Ivan Rozumnyi. All rights reserved in original project materials owned by the rights holder.
+Copyright © 2026–2027 Ivan Rozumnyi. All rights reserved in original project materials owned by the rights holder.
 
 Project owner and licensing contact: Ivan Rozumnyi
 Contact: exmoril.one@gmail.com
