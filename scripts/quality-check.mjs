@@ -290,7 +290,7 @@ for(const [file,language,startUrl] of [['manifest.webmanifest','ru','./ru/'],['m
 
 const language=read('assets/js/21-language.js');
 if(!language.includes("['en','uk'].includes(document.documentElement.lang) ? document.documentElement.lang : 'ru'"))errors.push('Separate fixed language pages are missing.');
-if(!language.includes('["Универсальная студия знаний","Universal Knowledge Studio"]'))errors.push('Ukrainian and English Universal Knowledge Studio heading translations are missing.');
+if(!language.includes('["Универсальная студия знаний","Universal Knowledge Studio"]')||!language.includes('["Универсальная студия знаний","Універсальна студія знань"]'))errors.push('Ukrainian and English Universal Knowledge Studio heading translations are missing.');
 for(const page of pages){
     const expectedHeading=page==='en/index.html'?'<h2 class="studio-title">Universal Knowledge Studio</h2>':'<h2 class="studio-title">Универсальная студия знаний</h2>';
     if(!read(page).includes(expectedHeading))errors.push(page+': Universal Knowledge Studio heading is missing.');
@@ -319,7 +319,7 @@ const studioRussianBranch=studioRenderer.indexOf('const p = profiles[key] || pro
 const studioRenderStart=studioRenderer.indexOf('function renderWithFormat()');
 const studioRenderTone=studioRenderer.indexOf('const tone = toneSelect.value || \'explainer\';',studioRenderStart);
 if(studioBuildStart<0||studioEnglishBranch<0||studioToneDeclaration<studioBuildStart||studioToneDeclaration>studioEnglishBranch||studioRussianBranch<studioToneDeclaration||studioRenderStart<0||studioRenderTone<studioRenderStart)errors.push('Studio tone must be initialized in both the profile builder and the renderer.');
-if(!studioRenderer.includes('VISUAL INTERPRETATION •')||!studioRenderer.includes('ВІЗУАЛЬНА ІНТЕРПРЕТАЦІЯ •')||!studioRenderer.includes('nativeUkrainianStyleLead')||!studioRenderer.includes("english ? '★ IN VAULT' : ukrainian ? '★ У СЕЙФІ'")||!studioRenderer.includes("english ? {orbital:'Orbital geometry'"))errors.push('Studio-generated labels must use the active interface language.');
+if(!studioRenderer.includes('VISUAL INTERPRETATION •')||!studioRenderer.includes('ВІЗУАЛЬНА ІНТЕРПРЕТАЦІЯ •')||!studioRenderer.includes('const styleOpenings={')||!studioRenderer.includes('Проблема «')||!studioRenderer.includes('Запитання «')||!studioRenderer.includes('Аналіз теми «')||!studioRenderer.includes('Ідея «')||!studioRenderer.includes("english ? '★ IN VAULT' : ukrainian ? '★ У СЕЙФІ'")||!studioRenderer.includes("english ? {orbital:'Orbital geometry'"))errors.push('Studio-generated labels must use the active interface language.');
 if(!language.includes("['РЕЖИМ ЧТЕНИЯ','READING MODE']"))errors.push('English reading-mode translations are incomplete.');
 if(!language.includes("language === 'en' ? 'RUSSIAN' : language === 'uk' ? 'РОСІЙСЬКА' : 'РУССКИЙ'"))errors.push('Language selector options are not localized.');
 if(!language.includes("language === 'en' ? 'UKRAINIAN' : language === 'ru' ? 'УКРАИНСКИЙ' : 'УКРАЇНСЬКА'"))errors.push('Ukrainian language selector option is not localized.');
