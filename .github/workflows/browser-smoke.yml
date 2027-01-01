@@ -3,16 +3,6 @@ name: Browser smoke tests
 on:
   push:
     branches: ["main"]
-    paths:
-      - "ru/**"
-      - "en/**"
-      - "uk/**"
-      - "404.html"
-      - "assets/**"
-      - "scripts/**"
-      - "sw.js"
-      - "manifest*.webmanifest"
-      - ".github/workflows/browser-smoke.yml"
   pull_request:
     paths:
       - "ru/**"
