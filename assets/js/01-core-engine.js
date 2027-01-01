@@ -621,11 +621,11 @@ const bufToB64 = buf => {
 
 const b64ToBuf = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 
-const deriveAesKey = async (pass, saltBytes) => {
+const deriveAesKey = async (pass, saltBytes, iterations = 210000) => {
     const enc = new TextEncoder();
     const keyMaterial = await window.crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
     return window.crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt: saltBytes, iterations: 210000, hash: 'SHA-512' },
+        { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-512' },
         keyMaterial,
         { name: 'AES-GCM', length: 256 },
         false,
@@ -633,17 +633,23 @@ const deriveAesKey = async (pass, saltBytes) => {
     );
 };
 
+const vaultKdfIterations = 220000;
+const vaultAad = 'AEON_CORE_VAULT_V4|AES-256-GCM|PBKDF2-HMAC-SHA512|220000';
+
 const encryptPayloadObject = async (plainObj, secretKey, isCustomPass) => {
     const rawJson = JSON.stringify(plainObj);
     const sig = computeSig(rawJson);
     if (window.crypto && window.crypto.subtle) {
         const salt = window.crypto.getRandomValues(new Uint8Array(24));
         const iv = window.crypto.getRandomValues(new Uint8Array(12));
-        const key = await deriveAesKey(secretKey, salt);
-        const cipher = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(rawJson));
+        const key = await deriveAesKey(secretKey, salt, vaultKdfIterations);
+        const cipher = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(vaultAad), tagLength: 128 }, key, new TextEncoder().encode(rawJson));
         return {
-            v: 3,
+            v: 4,
             algo: 'AES-256-GCM+PBKDF2-SHA512',
+            kdf: 'PBKDF2-HMAC-SHA512',
+            kdfIterations: vaultKdfIterations,
+            aadVersion: 1,
             enc: Boolean(isCustomPass),
             salt: bufToB64(salt),
             iv: bufToB64(iv),
@@ -659,8 +665,14 @@ const decryptPayloadObject = async (pkg, secretKey) => {
     if (pkg.fallback) {
         jsonStr = multiLayerDecryptText(pkg.data, secretKey);
     } else if (pkg.salt && pkg.iv && pkg.cipher && window.crypto && window.crypto.subtle) {
-        const key = await deriveAesKey(secretKey, b64ToBuf(pkg.salt));
-        const plainBuf = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBuf(pkg.iv) }, key, b64ToBuf(pkg.cipher));
+        const isV4 = pkg.v === 4;
+        if (isV4 && (pkg.kdf !== 'PBKDF2-HMAC-SHA512' || pkg.kdfIterations !== vaultKdfIterations || pkg.aadVersion !== 1)) throw new Error('unsupported_vault_parameters');
+        const iterations = isV4 ? vaultKdfIterations : 210000;
+        const key = await deriveAesKey(secretKey, b64ToBuf(pkg.salt), iterations);
+        const parameters = isV4
+            ? {name:'AES-GCM',iv:b64ToBuf(pkg.iv),additionalData:new TextEncoder().encode(vaultAad),tagLength:128}
+            : {name:'AES-GCM',iv:b64ToBuf(pkg.iv)};
+        const plainBuf = await window.crypto.subtle.decrypt(parameters, key, b64ToBuf(pkg.cipher));
         jsonStr = new TextDecoder().decode(plainBuf);
     }
     if (!jsonStr) throw new Error('decrypt_failed');
