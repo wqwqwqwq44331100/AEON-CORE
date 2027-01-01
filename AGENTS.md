@@ -35,7 +35,7 @@
 
 ## Documentation and validation
 
-- The ordered browser modules now extend through `30-storyboard-studio.js`; keep `ru/index.html`, `en/index.html`, `sw.js`, quality checks, and browser smoke tests synchronized when adding modules.
+- The ordered browser modules now extend through `30-storyboard-studio.js`; keep `uk/index.html`, `ru/index.html`, `en/index.html`, `sw.js`, quality checks, and browser smoke tests synchronized when adding modules.
 - New customization and prompt-library UI must support Ukrainian, Russian, and English and persist only approved non-secret preferences locally. Cross-device profile transfer is explicit JSON export/import with checksum validation; do not add background cloud synchronization or transfer credentials.
 
 - Keep the Ukrainian, Russian, and English README documents aligned in meaning and feature coverage.

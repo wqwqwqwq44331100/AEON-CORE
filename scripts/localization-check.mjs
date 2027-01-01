@@ -71,6 +71,17 @@ if(!read('assets/js/29-research-lab.js').includes("window.AEON_TRANSLATE(output.
 if(!read('assets/js/30-storyboard-studio.js').includes("window.AEON_TRANSLATE(output.value,'uk')"))errors.push('Storyboard output must pass through Ukrainian localization.');
 if(!read('assets/js/04-audio-engine.js').includes('Створити наступну музичну композицію'))errors.push('Audio controls are missing their Ukrainian accessible name.');
 if(!read('assets/js/07-reading-tools.js').includes('Відкрити текст у зручному режимі читання'))errors.push('Reading tools are missing their Ukrainian accessible labels.');
+
+const trilingualDocumentation=['AGENTS.md','docs/ru/README.md','docs/ru/marketing/PROMOTION_KIT.md','docs/en/marketing/PROMOTION_KIT.md','docs/uk/marketing/PROMOTION_KIT.md'];
+for(const file of trilingualDocumentation){
+    const content=read(file);
+    if(/\bbilingual\b|двуязыч[а-яё]*/iu.test(content))errors.push(file+' still describes the product or interface as bilingual.');
+}
+const promptLibrary=read('assets/js/27-prompt-library.js');
+const promptEntries=promptLibrary.match(/^\s*\['[^']+','[^']+','[^']+','[^']+','[^']+'\],?$/gm)||[];
+const ukrainianPromptBlock=promptLibrary.match(/const ukrainianPrompts\s*=\s*\[([\s\S]*?)\];/);
+const ukrainianPromptEntries=ukrainianPromptBlock?.[1].match(/"(?:\\.|[^"\\])*"/g)||[];
+if(promptEntries.length!==40||ukrainianPromptEntries.length!==40)errors.push('The idea library must contain exactly 40 complete Ukrainian, Russian, and English prompts.');
 if(errors.length){
     for(const error of errors)console.error('ERROR: '+error);
     process.exitCode=1;
