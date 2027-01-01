@@ -37,7 +37,8 @@ for(const locale of locales){
         continue;
     }
     const html=read(locale.route);
-    if(!new RegExp('<html\\b[^>]*\\blang=["\\']'+locale.code+'["\\']','i').test(html))errors.push(locale.route+': incorrect document language.');
+    const languageMatch=html.match(/<html\b[^>]*\blang\s*=\s*["']([^"']+)["']/i);
+    if(languageMatch?.[1]!==locale.code)errors.push(locale.route+': incorrect document language.');
     if(!html.includes('21-language.js'))errors.push(locale.route+': localized runtime is not included.');
     for(const file of canonicalDocuments){
         const target='docs/'+locale.code+'/'+file;
