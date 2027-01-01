@@ -228,7 +228,7 @@ for(const page of pages){
         }
     }
     for(const name of jsFiles){
-        const expectedSource=name==='05-core-renderer.js'?'../assets/js/05-core-renderer.js?v=20270101-trilingual-studio-v8':name==='21-language.js'?'../assets/js/21-language.js?v=20270101-trilingual-localization-v4':'../assets/js/'+name;
+        const expectedSource=name==='05-core-renderer.js'?'../assets/js/05-core-renderer.js?v=20270101-writing-modes-v9':name==='21-language.js'?'../assets/js/21-language.js?v=20270101-trilingual-localization-v4':'../assets/js/'+name;
         if(!parsed.scripts.some(script=>script.attributes.src===expectedSource))errors.push(page+': missing script '+name+'.');
     }
     const ids=parsed.tags.map(tag=>tag.attributes.id).filter(value=>typeof value==='string'&&!value.includes(String.fromCharCode(36)));
@@ -349,7 +349,7 @@ if(!css.includes('.aeon-toolbox-tabs{position:relative;z-index:20;isolation:isol
 if(!css.includes('@keyframes aeon-toolbox-arrive{from{opacity:0}to{opacity:1}}')||css.includes('.aeon-toolbox-tab:hover{border-color:rgba(0,230,255,.42);transform:translateY(-1px)}'))errors.push('Toolbox entrance and tab hover effects must not shift pointer target geometry.');
 if(!read('assets/js/24-local-backup.js').includes('indexedDB.open'))errors.push('Local IndexedDB backup manager is missing.');
 const backup=read('assets/js/24-local-backup.js');
-if(!backup.includes('const maxSnapshots = 8')||!backup.includes("vault.enc === true")||!backup.includes('SHA-256'))errors.push('Local backup retention, encrypted-vault filtering, or checksum validation is missing.');
+if(!backup.includes('const maxSnapshots = 8')||!backup.includes("vault.enc===true")&&!backup.includes("vault.enc === true")||!backup.includes('SHA-256'))errors.push('Local backup retention, encrypted-vault filtering, or checksum validation is missing.');
 if(!backup.includes('const ukrainianCopy=new Map(')||!backup.includes("language()==='uk'?(ukrainianCopy.get(ru)||ru)" )||!backup.includes('ЛИШЕ ЛОКАЛЬНО'))errors.push('Local backup manager must provide native Ukrainian labels, errors, and status text.');
 if(!exists('scripts/browser-smoke.mjs'))errors.push('Chromium browser smoke tests are missing.');
 if(!read('sw.js').includes("const CACHE_NAME = 'aeon-core-shell-v51'"))errors.push('Service worker cache version was not updated.');
@@ -453,7 +453,7 @@ if(!rendererSource.includes("ukrainian ? {orbital:'Орбітальна геом
 const rendererDeclaration=rendererSource.indexOf('function renderWithFormat()');
 const rendererExport=rendererSource.indexOf('window.AEON_GENERATE_STUDIO = renderWithFormat;');
 if(rendererDeclaration<0||rendererExport<rendererDeclaration||rendererSource.includes('const renderWithFormat ='))errors.push('Studio renderer must use a hoisted function declaration before it is exposed on window.');
-if(!serviceWorker.includes("BASE_PATH + 'assets/js/05-core-renderer.js?v=20270101-trilingual-studio-v8'")||!serviceWorker.includes("BASE_PATH + 'assets/js/21-language.js?v=20270101-trilingual-localization-v4'"))errors.push('Offline cache must precache the versioned Studio renderer and Ukrainian language runtime.');
+if(!serviceWorker.includes("BASE_PATH + 'assets/js/05-core-renderer.js?v=20270101-writing-modes-v9'")||!serviceWorker.includes("BASE_PATH + 'assets/js/21-language.js?v=20270101-trilingual-localization-v4'"))errors.push('Offline cache must precache the versioned Studio renderer and Ukrainian language runtime.');
 if(!read('en/index.html').includes('AEON CORE is a local-first creative workspace'))errors.push('English page metadata is incomplete.');
 if(!read('en/index.html').includes('aeon-language-visibility-gate')||!read('uk/index.html').includes('aeon-language-visibility-gate')||!read('ru/index.html').includes('aeon-language-visibility-gate')||!css.includes('html.aeon-language-pending body{visibility:hidden!important}'))errors.push('All language routes must wait for the first core render before revealing the page.');
 if(!language.includes('const revealPage = () => {')||!language.includes('core.childElementCount > 0')||!language.includes("root.classList.remove('aeon-language-pending')"))errors.push('Localized language rendering gates must be released after the first translated core render.');
