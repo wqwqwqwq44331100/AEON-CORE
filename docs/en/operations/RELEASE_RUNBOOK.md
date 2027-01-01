@@ -12,17 +12,20 @@ The project currently deploys the main branch continuously through GitHub Action
 2. Check the custom project license and all third-party asset notices.
 3. Run node scripts/quality-check.mjs.
 4. Run node scripts/site-metadata-check.mjs.
-5. Run the Chromium suite using the commands in CONTRIBUTING.md.
-6. Check Ukrainian, Russian, and English pages, language switching, mobile layout, keyboard access, and reduced-motion behavior.
-7. Verify local data, archive encryption, import limits, export contents, and restore behavior when related code changed.
-8. Confirm that no credentials, user data, generated backups, or local browser files are included.
+5. Run node scripts/documentation-link-check.mjs.
+6. Run node scripts/accessibility-check.mjs.
+7. Run node scripts/localization-check.mjs.
+8. Run the Chromium suite using the commands in CONTRIBUTING.md.
+9. Check Ukrainian, Russian, and English pages, language switching, mobile layout, keyboard access, and reduced-motion behavior.
+10. Verify local data, archive encryption, import limits, export contents, and restore behavior when related code changed.
+11. Confirm that no credentials, user data, generated backups, or local browser files are included.
 
 ## Deployment
 
 1. Merge or push the reviewed change to main.
 2. Check the Source quality checks and Browser smoke tests workflows.
 3. Check Deploy static content to Pages.
-4. Open the deployment URL and test the root, /ru/, and /en/ routes.
+4. Open the deployment URL and test the root, /uk/, /ru/, and /en/ routes.
 5. Review the Lighthouse workflow result triggered after a successful Pages deployment.
 6. Verify robots.txt and sitemap.xml.
 
