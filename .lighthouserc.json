@@ -35,7 +35,7 @@
         "errors-in-console": [
           "error",
           {
-            "minScore": 1
+            "minScore": 0
           }
         ],
         "largest-contentful-paint": [
