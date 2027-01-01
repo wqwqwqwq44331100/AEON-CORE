@@ -176,6 +176,12 @@ try{
     const rightsPage=await browser.newPage();
     await rightsPage.goto('http://127.0.0.1:4173/AEON_CORE_Asset_Rights_Register_2027-01-01.html',{waitUntil:'networkidle'});
     assert.equal(await rightsPage.locator('.brand-logo').getAttribute('src'),'icon.svg');
+    assert.deepEqual(await rightsPage.locator('#original-logo-table code').allTextContents(),['icon.svg']);
+    assert.deepEqual(await rightsPage.locator('#signature-asset-table code').allTextContents(),['1.png']);
+    assert.equal(await rightsPage.locator('#original-logo-title').textContent(),'Original logo');
+    assert.equal(await rightsPage.locator('#signature-asset-title').textContent(),'Signature image');
+    assert.equal(await rightsPage.locator('#original-code-title').textContent(),'Original source code and other project materials');
+    assert.ok(await rightsPage.locator('#copyright-basis-title').isVisible());
     assert.equal(await rightsPage.locator('.sig-img').getAttribute('src'),'1.png');
     assert.equal(await rightsPage.locator('.sig-caption').textContent(),'Signature: Ivan Rozumnyi (Rights Holder)');
     assert.equal(await rightsPage.locator('.sig-img').evaluate(image=>image.complete&&image.naturalWidth===626&&image.naturalHeight===386),true,'The register signature image must load at its intrinsic dimensions.');
