@@ -1108,6 +1108,7 @@
         };
         applyLegalLocalization();
         window.addEventListener('aeon:languagechange',applyLegalLocalization);
+        window.addEventListener('aeon:languagechange',()=>window.AEON_REFRESH_ACTIVE_MODAL?.());
     }
     const footerLinks = document.querySelector('.legal-links');
     if (footerLinks && !footerLinks.querySelector('[data-security-link]')) {
