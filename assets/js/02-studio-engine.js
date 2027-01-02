@@ -8,6 +8,8 @@
         failedUnlocks: 0,
         blockedUntil: 0
     };
+    const studioLanguage=()=>['en','uk'].includes(window.AEON_LANG)?window.AEON_LANG:'ru';
+    const studioText=(ru,en,uk)=>studioLanguage()==='en'?en:studioLanguage()==='uk'?uk:ru;
     const studioVariationKey='aeon_core_studio_variation_counter_v1';
     try {
         const savedVariation=Number(localStorage.getItem(studioVariationKey)||0);
@@ -743,7 +745,7 @@
         const tone = document.getElementById('studio-tone')?.value || 'meditative';
         const length = document.getElementById('studio-length')?.value || 'medium';
         if (!topic) {
-            showToast(window.AEON_LANG === 'en' ? 'Enter a topic to generate content' : 'Введите тему для генерации');
+            showToast(studioText('Введите тему для генерации','Enter a topic to generate content','Введіть тему для створення матеріалу'));
             topicInput?.focus();
             return;
         }
@@ -780,7 +782,7 @@
         const title = document.querySelector('.quote-content');
         const author = document.querySelector('.quote-author');
         if (title) title.textContent = `«${q.text}»`;
-        if (author) author.textContent = `${q.author} • ${english ? 'School' : 'Школа'}: ${q.domain}`;
+        if (author) author.textContent = `${q.author} • ${studioText('Школа','School','Школа')}: ${q.domain}`;
         const exp = document.querySelector('.quote-explanation');
         if (exp) {
             const ps = exp.querySelectorAll('p');
@@ -797,7 +799,7 @@
         if (domain) domain.textContent = q.domain;
         const hud = document.querySelector('.visual-hud span:first-child');
         const sigHud = document.querySelector('.visual-hud span:last-child');
-        if (hud) hud.textContent = `${english ? 'ARCHETYPE' : 'АРХЕТИП'}: ${q.archetype}`;
+        if (hud) hud.textContent = `${studioText('АРХЕТИП','ARCHETYPE','АРХЕТИП')}: ${q.archetype}`;
         if (sigHud) sigHud.textContent = `SIG: ${q.sig.slice(0, 10)}`;
         const philosophyPanel = document.getElementById('philosophy-context');
         if (philosophyPanel) philosophyPanel.innerHTML = renderPhilosophyContext(q);
@@ -843,7 +845,8 @@
 
     const randomTopic = () => {
         const englishTopics = ['The future of human consciousness','Ethics of artificial intelligence','Freedom and responsibility','Memory and personal identity','Technology and society','How scientific ideas are tested','Creativity in a digital world','The limits of knowledge'];
-        const pool = window.AEON_LANG === 'en' ? englishTopics : topics;
+        const ukrainianTopics = ['Майбутнє людської свідомості','Етика штучного інтелекту','Свобода та відповідальність','Пам’ять і особиста ідентичність','Технології та суспільство','Як перевіряють наукові ідеї','Творчість у цифровому світі','Межі людського знання','Приватність і цифрова етика','Час, досвід і пам’ять'];
+        const pool = studioLanguage()==='en'?englishTopics:studioLanguage()==='uk'?ukrainianTopics:topics;
         const topic = pool[Math.floor(Math.random() * pool.length)];
         const input = document.getElementById('studio-topic');
         if (input) input.value = topic;
@@ -851,11 +854,11 @@
 
     const downloadStudioImage = () => {
         const canvas = document.getElementById('main-art-canvas');
-        if (!canvas || !currentBlock) return showToast(window.AEON_LANG === 'en' ? 'Generate an image first' : 'Сначала создайте изображение');
+        if (!canvas || !currentBlock) return showToast(studioText('Сначала создайте изображение','Generate an image first','Спочатку створіть зображення'));
         canvas.toBlob(blob => {
-            if (!blob) return showToast(window.AEON_LANG === 'en' ? 'Could not prepare the PNG image' : 'Не удалось подготовить PNG');
+            if (!blob) return showToast(studioText('Не удалось подготовить PNG','Could not prepare the PNG image','Не вдалося підготувати PNG'));
             downloadBlob(blob, `AEON_STUDIO_${currentBlock.id}.png`);
-            showToast(window.AEON_LANG === 'en' ? 'Procedural image saved as PNG' : 'Процедурное изображение сохранено в PNG');
+            showToast(studioText('Процедурное изображение сохранено в PNG','Procedural image saved as PNG','Процедурне зображення збережено у PNG'));
         }, 'image/png');
     };
 
@@ -871,12 +874,14 @@
         } catch (e) {}
         const subtle = Boolean(window.crypto && window.crypto.subtle);
         const secure = Boolean(window.isSecureContext);
-        const english = window.AEON_LANG === 'en';
+        const english = studioLanguage() === 'en';
+        const ukrainian = studioLanguage() === 'uk';
+        const localized=(ru,en,uk)=>english?en:ukrainian?uk:ru;
         const rows = [
-            ['WEB CRYPTO', subtle ? (english ? 'AVAILABLE' : 'ДОСТУПЕН') : (english ? 'UNAVAILABLE' : 'НЕДОСТУПЕН'), subtle],
-            ['SECURE CONTEXT', secure ? 'HTTPS / SECURE' : (english ? 'NOT CONFIRMED' : 'НЕ ПОДТВЕРЖДЁН'), secure],
-            ['LOCAL STORAGE', storage ? (english ? 'AVAILABLE' : 'ДОСТУПЕН') : (english ? 'RESTRICTED' : 'ОГРАНИЧЕН'), storage],
-            ['VAULT', isVaultLocked ? (english ? 'LOCKED' : 'ЗАБЛОКИРОВАН') : vaultPassphrase ? (english ? 'MASTER PASSWORD ACTIVE' : 'МАСТЕР-ПАРОЛЬ АКТИВЕН') : (english ? 'NO MASTER PASSWORD' : 'БЕЗ МАСТЕР-ПАРОЛЯ'), Boolean(vaultPassphrase) || isVaultLocked]
+            ['WEB CRYPTO',subtle?localized('ДОСТУПЕН','AVAILABLE','ДОСТУПНА'):localized('НЕДОСТУПЕН','UNAVAILABLE','НЕДОСТУПНА'),subtle],
+            ['SECURE CONTEXT',secure?'HTTPS / SECURE':localized('НЕ ПОДТВЕРЖДЁН','NOT CONFIRMED','НЕ ПІДТВЕРДЖЕНО'),secure],
+            ['LOCAL STORAGE',storage?localized('ДОСТУПЕН','AVAILABLE','ДОСТУПНЕ'):localized('ОГРАНИЧЕН','RESTRICTED','ОБМЕЖЕНЕ'),storage],
+            ['VAULT',isVaultLocked?localized('ЗАБЛОКИРОВАН','LOCKED','ЗАБЛОКОВАНО'):vaultPassphrase?localized('МАСТЕР-ПАРОЛЬ АКТИВЕН','MASTER PASSWORD ACTIVE','МАЙСТЕР-ПАРОЛЬ АКТИВНИЙ'):localized('БЕЗ МАСТЕР-ПАРОЛЯ','NO MASTER PASSWORD','БЕЗ МАЙСТЕР-ПАРОЛЯ'),Boolean(vaultPassphrase)||isVaultLocked]
         ];
         grid.innerHTML = rows.map(([label, value, ok]) => `<div class="security-status-item"><span>${label}</span><strong class="${ok ? 'ok' : 'warn'}">${value}</strong></div>`).join('');
     };
@@ -887,7 +892,7 @@
         const password = input?.value || '';
         const classes = [/[a-z]/.test(password), /[A-Z]/.test(password), /\d/.test(password), /[^A-Za-z0-9]/.test(password)].filter(Boolean).length;
         if (password.length < 12 || classes < 3) {
-            showToast(window.AEON_LANG === 'en' ? 'Use at least 12 characters and 3 character groups: lowercase, uppercase, digits, or symbols' : 'Используйте не менее 12 символов и минимум 3 типа: строчные, заглавные, цифры, специальные знаки');
+            showToast(studioText('Используйте не менее 12 символов и минимум 3 типа: строчные, заглавные, цифры, специальные знаки','Use at least 12 characters and 3 character groups: lowercase, uppercase, digits, or symbols','Використовуйте щонайменше 12 символів і 3 категорії: малі, великі літери, цифри або спеціальні знаки'));
             input?.focus();
             return;
         }
@@ -910,7 +915,7 @@
             if (studio.failedUnlocks >= 5) {
                 studio.failedUnlocks = 0;
                 studio.blockedUntil = Date.now() + 30000;
-                showToast(window.AEON_LANG === 'en' ? 'A temporary pause follows five failed attempts' : 'Временная пауза после пяти неудачных попыток');
+                showToast(studioText('Временная пауза после пяти неудачных попыток','A temporary pause follows five failed attempts','Після п’яти невдалих спроб увімкнено тимчасову паузу'));
             }
         } else if (!isVaultLocked) {
             studio.failedUnlocks = 0;
@@ -924,12 +929,12 @@
     window.importJSON = event => {
         const file = event?.target?.files?.[0];
         if (file && file.size > 5 * 1024 * 1024) {
-            showToast(window.AEON_LANG === 'en' ? 'File too large: the maximum import size is 5 MB' : 'Файл слишком большой: максимальный размер импорта 5 МБ');
+            showToast(studioText('Файл слишком большой: максимальный размер импорта 5 МБ','File too large: the maximum import size is 5 MB','Файл завеликий: максимальний розмір імпорту — 5 МБ'));
             event.target.value = '';
             return;
         }
         if (file && !/\.(json|aeon)$/i.test(file.name)) {
-            showToast(window.AEON_LANG === 'en' ? 'Only JSON and AEON files are supported' : 'Поддерживаются только файлы JSON и AEON');
+            showToast(studioText('Поддерживаются только файлы JSON и AEON','Only JSON and AEON files are supported','Підтримуються лише файли JSON та AEON'));
             event.target.value = '';
             return;
         }
@@ -940,7 +945,7 @@
     window.toggleSave = async id => {
         if (!studio.active || !currentBlock || currentBlock.id !== id) return baseToggleSave(id);
         if (isVaultLocked) {
-            showToast(window.AEON_LANG === 'en' ? 'The vault is locked • Unlock it first' : 'Сейф заблокирован • Сначала откройте его');
+            showToast(studioText('Сейф заблокирован • Сначала откройте его','The vault is locked • Unlock it first','Сейф заблоковано • Спочатку розблокуйте його'));
             return;
         }
         const index = db.findIndex(item => item.id === id);
@@ -956,13 +961,13 @@
             drawLib();
             draw();
             applyCurrentStudio();
-            showToast(index >= 0 ? (window.AEON_LANG === 'en' ? 'Entry removed from the vault' : 'Запись удалена из сейфа') : (window.AEON_LANG === 'en' ? 'Studio block saved to the encrypted vault' : 'Студийный блок сохранён в зашифрованный сейф'));
+            showToast(index >= 0 ? (studioText('Запись удалена из сейфа','Entry removed from the vault','Запис видалено із сейфа')) : (studioText('Студийный блок сохранён в зашифрованный сейф','Studio block saved to the encrypted vault','Блок Студії збережено до зашифрованого сейфа')));
         } catch (error) {
             db = previous;
             drawLib();
             draw();
             applyCurrentStudio();
-            showToast(window.AEON_LANG === 'en' ? 'Could not save the Studio block' : 'Не удалось сохранить студийный блок');
+            showToast(studioText('Не удалось сохранить студийный блок','Could not save the Studio block','Не вдалося зберегти блок Студії'));
         }
     };
 
@@ -972,7 +977,7 @@
         studio.idleTimer = setTimeout(() => {
             if (vaultPassphrase && !isVaultLocked) {
                 window.lockVault();
-                showToast(window.AEON_LANG === 'en' ? 'Vault locked automatically after 10 minutes of inactivity' : 'Сейф автоматически заблокирован после 10 минут бездействия');
+                showToast(studioText('Сейф автоматически заблокирован после 10 минут бездействия','Vault locked automatically after 10 minutes of inactivity','Сейф автоматично заблоковано після 10 хвилин бездіяльності'));
                 updateSecurityDashboard();
             }
         }, 10 * 60 * 1000);
@@ -985,7 +990,7 @@
     document.getElementById('studio-generate')?.addEventListener('click', () => {
         const input = document.getElementById('studio-topic');
         if (!safeTopic(input?.value)) {
-            showToast(window.AEON_LANG === 'en' ? 'Enter a topic or choose a random one' : 'Введите тему или выберите случайную');
+            showToast(studioText('Введите тему или выберите случайную','Enter a topic or choose a random one','Введіть тему або оберіть випадкову'));
             input?.focus();
             return;
         }
@@ -1002,7 +1007,7 @@
         if (!currentBlock) return;
         advanceStudioVariation();
         if (!studio.active) {
-            const topic = safeTopic(document.getElementById('studio-topic')?.value) || currentBlock.subjectWord || 'смысл и реальность';
+            const topic = safeTopic(document.getElementById('studio-topic')?.value) || currentBlock.subjectWord || studioText('смысл и реальность','meaning and reality','сенс і реальність');
             document.getElementById('studio-topic').value = topic;
             studio.active = true;
             studio.current = {
@@ -1049,22 +1054,22 @@
     });
     document.getElementById('studio-copy')?.addEventListener('click', () => {
         const value = document.getElementById('studio-output')?.value || '';
-        if (!value) return showToast(window.AEON_LANG === 'en' ? 'Generate text first' : 'Сначала создайте текст');
-        copyText(value, window.AEON_LANG === 'en' ? 'Studio text copied' : 'Текст студии скопирован');
+        if (!value) return showToast(studioText('Сначала создайте текст','Generate text first','Спочатку створіть текст'));
+        copyText(value, studioText('Текст студии скопирован','Studio text copied','Текст Студії скопійовано'));
     });
     document.getElementById('studio-download-art')?.addEventListener('click', downloadStudioImage);
     document.getElementById('studio-save-block')?.addEventListener('click', () => {
         if (!currentBlock) return;
         if (!studio.active) {
             const input = document.getElementById('studio-topic');
-            if (!safeTopic(input?.value)) return showToast(window.AEON_LANG === 'en' ? 'Generate a Studio block first' : 'Сначала создайте студийный блок');
+            if (!safeTopic(input?.value)) return showToast(studioText('Сначала создайте студийный блок','Generate a Studio block first','Спочатку створіть блок Студії'));
             renderStudioResult();
         }
         window.toggleSave(currentBlock.id);
     });
     document.getElementById('security-refresh')?.addEventListener('click', () => {
         updateSecurityDashboard();
-        showToast(window.AEON_LANG === 'en' ? 'Local configuration check refreshed' : 'Проверка локальной конфигурации обновлена');
+        showToast(studioText('Проверка локальной конфигурации обновлена','Local configuration check refreshed','Перевірку локальної конфігурації оновлено'));
     });
 
     const headerActions = document.querySelector('.header-actions');
@@ -1073,13 +1078,13 @@
         securityButton.type = 'button';
         securityButton.className = 'btn';
         securityButton.id = 'security-nav-btn';
-        securityButton.textContent = window.AEON_LANG === 'en' ? 'Security' : 'Безопасность';
+        securityButton.textContent = studioText('Безопасность','Security','Безпека');
         securityButton.addEventListener('click', () => document.getElementById('security-center')?.scrollIntoView({ behavior: 'smooth' }));
         headerActions.appendChild(securityButton);
         const studioButton = document.createElement('button');
         studioButton.type = 'button';
         studioButton.className = 'btn';
-        studioButton.textContent = window.AEON_LANG === 'en' ? 'Studio' : 'Студия';
+        studioButton.textContent = studioText('Студия','Studio','Студія');
         studioButton.addEventListener('click', () => document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' }));
         headerActions.appendChild(studioButton);
     }
@@ -1100,7 +1105,7 @@
     if (footerLinks && !footerLinks.querySelector('[data-security-link]')) {
         const link = document.createElement('a');
         link.href = '#security-center';
-        link.textContent = window.AEON_LANG === 'en' ? 'Security center' : 'Центр безопасности';
+        link.textContent = studioText('Центр безопасности','Security center','Центр безпеки');
         link.dataset.securityLink = 'true';
         footerLinks.appendChild(link);
     }
@@ -1114,7 +1119,7 @@
             if (currentBlock) {
                 drawAdvancedArt(document.getElementById('studio-preview-canvas'), currentBlock, true);
                 const status = document.getElementById('studio-output-status');
-                if (status) status.textContent = window.AEON_LANG === 'en' ? 'BASE ENGINE READY' : 'БАЗОВЫЙ ДВИЖОК ГОТОВ';
+                if (status) status.textContent = studioText('БАЗОВЫЙ ДВИЖОК ГОТОВ','BASE ENGINE READY','БАЗОВИЙ РУШІЙ ГОТОВИЙ');
             }
         }, 120);
     });
