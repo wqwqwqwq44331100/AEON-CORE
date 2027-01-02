@@ -6,6 +6,7 @@
     const toneSelect = $('#studio-tone');
     const output = $('#studio-output');
     if (!studio || !topicInput || !toneSelect || !output || document.getElementById('studio-category')) return;
+    let variation = 0;
     const activeLanguage=()=>window.AEON_LANG||document.documentElement.lang||'ru';
     const translateSource=(value,target=activeLanguage())=>{
         const source=String(value??'');
