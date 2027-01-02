@@ -1,6 +1,6 @@
 
 (() => {
-    const language=()=>window.AEON_LANG||document.documentElement.lang||'ru';
+    const language=()=>['en','uk'].includes(window.AEON_LANG)?window.AEON_LANG:['en','uk'].includes(document.documentElement.lang)?document.documentElement.lang:'ru';
     const t=(ru,en,uk)=>language()==='en'?en:language()==='uk'?uk:ru;
     const updateAudioLanguage=()=>{
         const button=document.getElementById('music-next-track');

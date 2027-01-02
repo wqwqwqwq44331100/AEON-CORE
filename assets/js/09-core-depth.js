@@ -31,6 +31,7 @@
         button.title = pinned ? t('Открепить текстовую панель','Unpin the text panel','Відкріпити текстову панель') : t('Закрепить текстовую панель при прокрутке','Pin the text panel while scrolling','Закріпити текстову панель під час прокручування');
     };
     window.addEventListener('resize', syncPinControl, {passive: true});
+    window.addEventListener('aeon:languagechange',syncPinControl);
     bindPinControl();
     if ('MutationObserver' in window) {
         const observer = new MutationObserver(() => requestAnimationFrame(bindPinControl));

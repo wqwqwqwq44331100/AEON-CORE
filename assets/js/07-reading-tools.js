@@ -1,7 +1,7 @@
 
 (() => {
     const $ = (selector, root = document) => root.querySelector(selector);
-    const language=()=>document.documentElement.lang==='en'?'en':document.documentElement.lang==='uk'?'uk':'ru';
+    const language=()=>['en','uk'].includes(window.AEON_LANG)?window.AEON_LANG:['en','uk'].includes(document.documentElement.lang)?document.documentElement.lang:'ru';
     const t=(ru,en,uk)=>language()==='en'?en:language()==='uk'?uk:ru;
     const numberLocale=()=>language()==='en'?'en-US':language()==='uk'?'uk-UA':'ru-RU';
     const output = $('#studio-output');
@@ -31,7 +31,8 @@
     const stats = document.createElement('div');
     stats.className = 'aeon-output-stats';
     stats.setAttribute('aria-live', 'polite');
-    stats.innerHTML = `<span>${t('СЛОВА','WORDS','СЛОВА')} <strong id="aeon-stat-words">0</strong></span><span>${t('СИМВОЛЫ','CHARACTERS','СИМВОЛИ')} <strong id="aeon-stat-chars">0</strong></span><span>${t('АБЗАЦЫ','PARAGRAPHS','АБЗАЦИ')} <strong id="aeon-stat-paragraphs">0</strong></span>`;
+    const updateStatsLabels=()=>{stats.innerHTML=`<span>${t('СЛОВА','WORDS','СЛОВА')} <strong id="aeon-stat-words">0</strong></span><span>${t('СИМВОЛЫ','CHARACTERS','СИМВОЛИ')} <strong id="aeon-stat-chars">0</strong></span><span>${t('АБЗАЦЫ','PARAGRAPHS','АБЗАЦИ')} <strong id="aeon-stat-paragraphs">0</strong></span>`;updateStats();};
+    updateStatsLabels();
     output.insertAdjacentElement('afterend', stats);
 
     const actionRow = $('.studio-export-row', outputPanel);
@@ -66,6 +67,26 @@
     let readerFontSize = 18;
     let readerLeading = 1.82;
     let previousFocus = null;
+
+    const updateReaderFoot=()=>{
+        const value=output.value.trim();
+        readerFoot.textContent=overlay.classList.contains('is-open')&&value?String(countWords(value).toLocaleString(numberLocale())+' '+t('слов','words','слів')+' • '+[...value].length.toLocaleString(numberLocale())+' '+t('символов','characters','символів')+' • AEON CORE'):t('Текст отображается с сохранением абзацев и переносов строк.','Text is displayed with paragraphs and line breaks preserved.','Текст відображається зі збереженням абзаців і переносів рядків.');
+    };
+    const updateReaderLanguage=()=>{
+        updateStatsLabels();
+        const kicker=$('.aeon-reader-kicker');
+        if(kicker)kicker.textContent='AEON CORE • '+t('ПРОСТРАНСТВО ЧТЕНИЯ','READING SPACE','ПРОСТІР ЧИТАННЯ');
+        if(!readerTitle.dataset.customTitle)readerTitle.textContent=t('Чтение материала','Reading view','Читання матеріалу');
+        closeButton.setAttribute('aria-label',t('Закрыть режим чтения','Close reading view','Закрити режим читання'));
+        $('#aeon-reader-smaller').textContent='A− '+t('МЕНЬШЕ','SMALLER','МЕНШЕ');
+        $('#aeon-reader-larger').textContent='A+ '+t('БОЛЬШЕ','LARGER','БІЛЬШЕ');
+        $('#aeon-reader-leading').textContent=t('ИНТЕРВАЛ','LINE SPACING','ІНТЕРВАЛ');
+        $('#aeon-reader-copy').textContent=t('КОПИРОВАТЬ','COPY','КОПІЮВАТИ');
+        $('#aeon-reader-print').textContent=t('ПЕЧАТЬ','PRINT','ДРУК');
+        const help=$('#aeon-topic-help');
+        if(help)help.textContent=t('Уточняйте тему конкретным вопросом, периодом, регионом или аудиторией. Чем яснее исходная задача, тем последовательнее получится материал.','Clarify the topic with a specific question, time period, region, or audience. The clearer the starting point, the more coherent the result.','Уточнюйте тему конкретним запитанням, періодом, регіоном або аудиторією. Що чіткіше сформульовано початкове завдання, то послідовнішим буде результат.');
+        updateReaderFoot();
+    };
     try {
         const saved = JSON.parse(localStorage.getItem('aeon_reader_preferences') || '{}');
         if (Number.isFinite(saved.fontSize)) readerFontSize = Math.min(26, Math.max(15, saved.fontSize));
@@ -88,11 +109,12 @@
         readerContent.textContent = value;
         const topic = $('#studio-topic')?.value.trim();
         readerTitle.textContent = topic ? topic.slice(0, 100) : t('Чтение материала','Reading view','Читання матеріалу');
-        readerFoot.textContent = `${countWords(value).toLocaleString(numberLocale())} ${t('слов','words','слів')} • ${[...value].length.toLocaleString(numberLocale())} ${t('символов','characters','символів')} • AEON CORE`;
+        readerTitle.dataset.customTitle=topic?'true':'';
         applyReaderSettings();
         overlay.classList.add('is-open');
         overlay.setAttribute('aria-hidden', 'false');
         document.body.classList.add('aeon-reader-open');
+        updateReaderFoot();
         closeButton.focus();
     };
     const closeReader = () => {
@@ -205,6 +227,8 @@
     });
 
     updateStats();
+    updateReaderLanguage();
+    window.addEventListener('aeon:languagechange',updateReaderLanguage);
     const status = $('#studio-output-status');
     if (status && 'MutationObserver' in window) {
         new MutationObserver(updateStats).observe(status, {childList: true, subtree: true, characterData: true});
