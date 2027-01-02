@@ -3,6 +3,17 @@ if (window.top !== window.self) {
     try { window.top.location = window.self.location; } catch (e) {}
 }
 
+const aeonCoreLanguage = () => {
+    const language = window.AEON_LANG || document.documentElement.lang || 'ru';
+    return language === 'en' || language === 'uk' ? language : 'ru';
+};
+const aeonCoreText = (ru,en,uk) => {
+    const language = aeonCoreLanguage();
+    return language === 'en' ? en : language === 'uk' ? uk : ru;
+};
+window.AEON_CORE_LANGUAGE = aeonCoreLanguage;
+window.AEON_CORE_TEXT = aeonCoreText;
+
 const escapeHtml = str => String(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -16,6 +27,7 @@ const isModalOpen = () => {
 };
 
 const showToast = m => {
+    if (typeof m === 'string' && aeonCoreLanguage() !== 'ru' && typeof window.AEON_TRANSLATE === 'function') m = window.AEON_TRANSLATE(m,aeonCoreLanguage());
     const area = document.getElementById('toast-area');
     if (!area) return;
     const d = document.createElement('div');
@@ -2087,14 +2099,31 @@ window.copyLink = () => {
 
 window.copyCurrentBlock = () => {
     if (!currentBlock) return;
-    const full = `«${currentBlock.text}»\n— ${currentBlock.author}\n\nШкола: ${currentBlock.domain} | Архетип: ${currentBlock.archetype}\nСистемный анализ контекста: ${currentBlock.explanation}\n\nДиалектическая триада: ${currentBlock.dialectic}\nФеноменологический срез: ${currentBlock.phenomenology}\n${currentBlock.corollary}\n\n${currentBlock.axiom}\nМанифест: ${currentBlock.manifest}\n\nПрямая ссылка: ${location.href}\n[⟁ AEON CORE • ID: #${currentBlock.id} (${currentBlock.id.length} симв.) • SIG: ${currentBlock.sig}]`;
-    return copyText(`${full}\n\n${philosophyContextPlainText(currentBlock)}`, 'Весь философский трактат и ссылка скопированы');
+    const q = currentBlock;
+    const full = [
+        '«' + q.text + '»',
+        '— ' + q.author,
+        '',
+        aeonCoreText('Школа','School','Напрям') + ': ' + q.domain + ' | ' + aeonCoreText('Архетип','Archetype','Архетип') + ': ' + q.archetype,
+        aeonCoreText('Системный анализ контекста','Systems context analysis','Системний аналіз контексту') + ': ' + q.explanation,
+        '',
+        aeonCoreText('Диалектическая триада','Dialectical triad','Діалектична тріада') + ': ' + q.dialectic,
+        aeonCoreText('Феноменологический срез','Phenomenological view','Феноменологічний зріз') + ': ' + q.phenomenology,
+        q.corollary,
+        '',
+        q.axiom,
+        aeonCoreText('Манифест','Manifesto','Маніфест') + ': ' + q.manifest,
+        '',
+        aeonCoreText('Прямая ссылка','Direct link','Пряме посилання') + ': ' + location.href,
+        '[⟁ AEON CORE • ID: #' + q.id + ' (' + q.id.length + ' ' + aeonCoreText('симв.','chars','симв.') + ') • SIG: ' + q.sig + ']'
+    ].join('\n');
+    return copyText(full + '\n\n' + philosophyContextPlainText(q),aeonCoreText('Весь философский трактат и ссылка скопированы','The complete essay and link were copied','Повний трактат і посилання скопійовано'));
 };
 
 window.toggleThesisSummary = () => {
     const panel = document.getElementById('aeon-thesis-summary');
     const button = document.querySelector('#core-render .aeon-thesis-trigger');
-    if (!panel || !currentBlock) return showToast('Сначала создайте смысловой блок');
+    if (!panel || !currentBlock) return showToast(aeonCoreText('Сначала создайте смысловой блок','Create a Core block first','Спочатку створіть смисловий блок'));
     if (!panel.hidden) {
         panel.hidden = true;
         button?.setAttribute('aria-expanded', 'false');
