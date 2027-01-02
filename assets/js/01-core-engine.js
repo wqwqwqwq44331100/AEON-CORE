@@ -4,8 +4,8 @@ if (window.top !== window.self) {
 }
 
 const aeonCoreLanguage = () => {
-    const language = window.AEON_LANG || document.documentElement.lang || 'ru';
-    return language === 'en' || language === 'uk' ? language : 'ru';
+    const language = String(window.AEON_LANG || document.documentElement.lang || 'ru').toLowerCase();
+    return language === 'en' || language.startsWith('en-') ? 'en' : language === 'uk' || language.startsWith('uk-') ? 'uk' : 'ru';
 };
 const aeonCoreText = (ru,en,uk) => {
     const language = aeonCoreLanguage();
@@ -384,7 +384,7 @@ const createMusicTrack = () => {
     musicNextTrackAt = endAt - fade;
     const indicator = document.getElementById('music-track-name');
     const indicatorWrap = document.getElementById('music-track-indicator');
-    if (indicator) indicator.textContent = `СЕЙЧАС ИГРАЕТ: ${track.label}`;
+    if (indicator) indicator.textContent = aeonCoreText('СЕЙЧАС ИГРАЕТ:','NOW PLAYING:','ЗАРАЗ ВІДТВОРЮЄТЬСЯ:') + ' ' + (typeof window.AEON_TRANSLATE === 'function' ? window.AEON_TRANSLATE(track.label,aeonCoreLanguage()) : track.label);
     if (indicatorWrap) indicatorWrap.classList.add('active');
     syncAudioButton();
 };
@@ -460,7 +460,7 @@ window.initSystem = () => {
 const syncAudioButton = () => {
     const btn = document.getElementById('audio-toggle');
     const active = Boolean(actx && actx.state === 'running');
-    const language=window.AEON_LANG||document.documentElement.lang||'ru';
+    const language=aeonCoreLanguage();
     const english=language==='en';
     const ukrainian=language==='uk';
     if (btn) {
@@ -476,9 +476,14 @@ const syncAudioButton = () => {
     const indicator = document.getElementById('music-track-indicator');
     const label = document.getElementById('music-track-name');
     if (indicator) indicator.classList.toggle('active', active);
-    if (label && !active && !musicCurrentTrack) label.textContent = english?'MUSIC IS WAITING TO START':ukrainian?'МУЗИКА ОЧІКУЄ НА ЗАПУСК':'МУЗЫКА ОЖИДАЕТ ЗАПУСКА';
-    else if (label && !active) label.textContent = (english?'PAUSED: ':'ПАУЗА: ') + musicCurrentTrack.label;
+    if (label && !musicCurrentTrack) label.textContent = aeonCoreText('МУЗЫКА ОЖИДАЕТ ЗАПУСКА','MUSIC IS WAITING TO START','МУЗИКА ОЧІКУЄ НА ЗАПУСК');
+    else if (label && musicCurrentTrack) {
+        const trackName = typeof window.AEON_TRANSLATE === 'function' ? window.AEON_TRANSLATE(musicCurrentTrack.label,language) : musicCurrentTrack.label;
+        label.textContent = (active ? aeonCoreText('СЕЙЧАС ИГРАЕТ:','NOW PLAYING:','ЗАРАЗ ВІДТВОРЮЄТЬСЯ:') : aeonCoreText('ПАУЗА:','PAUSED:','ПРИЗУПИНЕНО:')) + ' ' + trackName;
+    }
 };
+
+window.addEventListener('aeon:languagechange',syncAudioButton);
 
 initMusicVolumeControl();
 
@@ -706,15 +711,17 @@ const updateShieldUI = () => {
     if (!dot || !lbl) return;
     if (isVaultLocked) {
         dot.classList.add('locked');
-        lbl.textContent = 'VAULT: AES-256 LOCKED';
+        lbl.textContent = aeonCoreText('СЕЙФ: AES-256 ЗАБЛОКИРОВАН','VAULT: AES-256 LOCKED','СЕЙФ: AES-256 ЗАБЛОКОВАНО');
     } else if (vaultPassphrase) {
         dot.classList.remove('locked');
-        lbl.textContent = 'VAULT: AES-256 MASTER KEY';
+        lbl.textContent = aeonCoreText('СЕЙФ: AES-256 • МАСТЕР-ПАРОЛЬ','VAULT: AES-256 MASTER KEY','СЕЙФ: AES-256 • МАЙСТЕР-ПАРОЛЬ');
     } else {
         dot.classList.remove('locked');
-        lbl.textContent = 'VAULT: AES-256 & SHA-512';
+        lbl.textContent = aeonCoreText('СЕЙФ: AES-256 & SHA-512','VAULT: AES-256 & SHA-512','СЕЙФ: AES-256 & SHA-512');
     }
 };
+
+window.addEventListener('aeon:languagechange',updateShieldUI);
 
 const ID_CHARS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const genId = () => {
@@ -816,182 +823,6 @@ const subjects = [
     { w: "Становление", g: "n", gen: "становления", ins: "становлением", domain: "СТАНОВЛЕНИЕ", motif: "lemniscate", archPool: [3, 8, 11, 14] },
     { w: "Созерцание", g: "n", gen: "созерцания", ins: "созерцанием", domain: "ЭТИКА СОЗЕРЦАНИЯ", motif: "mandala", archPool: [0, 6, 11, 13] },
     { w: "Прозрение", g: "n", gen: "прозрения", ins: "прозрением", domain: "ЭПИСТЕМОЛОГИЯ", motif: "prism", archPool: [0, 7, 12, 15] }
-];
-
-const verbs = [
-    "уничтожает", "формирует", "отвергает", "поглощает", "трансформирует", "скрывает",
-    "растворяет", "искажает", "отражает", "порождает", "высвобождает", "оправдывает",
-    "превосходит", "ниспровергает", "игнорирует", "имитирует", "реконструирует", "ломает",
-    "стирает", "повторяет", "усиливает", "обесценивает", "переписывает", "абстрагирует",
-    "деконструирует", "синтезирует", "кристаллизует", "обнуляет", "замедляет", "переплавляет",
-    "обнажает", "дробит", "синхронизирует", "вытесняет", "переопределяет", "рассеивает",
-    "замыкает", "пробуждает", "расщепляет", "удерживает", "преодолевает", "высвечивает",
-    "размывает", "упорядочивает", "обезоруживает", "одухотворяет", "расширяет", "преобразует",
-    "сжимает", "раскрывает", "исчерпывает", "уравновешивает", "испытывает", "возвышает",
-    "очищает", "пронизывает", "перепланирует", "развенчивает", "укореняет", "направляет"
-];
-
-const objects = [
-    "само понятие времени", "наши глубинные страхи", "границы возможного", "любые попытки контроля",
-    "потребность в утешении", "остатки иллюзорной надежды", "саму основу бытия", "хрупкость мгновения",
-    "привычные законы физики", "каждую искусственную догму", "наш слепой выбор", "фоновый цифровой шум",
-    "устаревшую мораль", "невидимые рамки восприятия", "законы причинно-следственной связи", "ошибки прошлого",
-    "статистическую вероятность", "первозданный хаос Вселенной", "человеческий фактор", "архитектуру разума",
-    "ткань пространства-времени", "коллективное бессознательное", "иллюзию линейного прогресса",
-    "призрачные горизонты памяти", "механику самообмана", "гравитацию привычек", "структуру языка",
-    "инерцию мышления", "границы человеческого эго", "проекции внешнего мира", "поверхностную логику",
-    "страх перед неизвестностью", "замкнутые контуры сознания", "многослойные симулякры эпохи",
-    "автоматизм повседневных реакций", "тяжесть накопленного опыта", "иллюзорную прочность материи",
-    "привычную геометрию смыслов", "несовершенство человеческой памяти", "хрупкие конструкции убеждений",
-    "тишину между мыслями", "невидимые нити предопределения", "искусственные барьеры восприятия",
-    "сопротивление внутренней пустоты", "фрагментированную картину мира", "инерцию прошлых решений",
-    "внешние атрибуты реальности", "пределы рационального анализа", "зеркальные лабиринты ума",
-    "условность любых определений"
-];
-
-const consequences = [
-    "оставляя после себя абсолютный покой.",
-    "что неизбежно ведёт к глубокой ментальной перезагрузке.",
-    "открывая прямой путь к подлинному внутреннему освобождению.",
-    "лишая разум последней искусственной и временной опоры.",
-    "чтобы обнажить истинную, первозданную геометрию вещей.",
-    "становясь невидимой точкой отсчёта для следующего цикла.",
-    "навсегда утверждая космическую тишину внутри наблюдателя.",
-    "стирая прежние границы через контролируемый распад форм.",
-    "запуская необратимую цепную реакцию внутреннего прозрения.",
-    "что означает рождение чистой, незамутнённой ясности.",
-    "тем самым аннулируя любой накопленный системный сбой.",
-    "превращаясь в чистую потенциальную энергию мысли.",
-    "восстанавливая изначальный, неискажённый порядок вещей.",
-    "перестраивая саму матрицу человеческого восприятия.",
-    "провозглашая осознанный выход за пределы симуляции.",
-    "превращая слепую случайность в высшую закономерность.",
-    "завершая долгую эволюцию внутреннего наблюдателя.",
-    "возвращая сознанию способность видеть без готовых ярлыков.",
-    "раскрывая скрытую симметрию между хаосом и порядком.",
-    "создавая пространство, в котором вопрос важнее ответа.",
-    "освобождая взгляд от тяжести чужих интерпретаций.",
-    "переводя внутренний конфликт в состояние чистого созерцания.",
-    "формируя новую ось устойчивости посреди неопределённости.",
-    "соединяя разрозненные фрагменты опыта в единый контур."
-];
-
-const philosophicalDepths = [
-    "В этом тихом сдвиге исчезает сама необходимость доказывать собственное существование внешнему миру.",
-    "Тот, кто способен выдержать эту ясность без защитных фильтров, перестаёт быть пленником собственной тени.",
-    "Любая попытка удержать прежнюю форму лишь ускоряет её превращение в чистый, необратимый опыт.",
-    "Настоящее понимание начинается ровно там, где заканчиваются готовые ответы и привычные слова.",
-    "Мы слишком долго принимали колеблющееся отражение на воде за истинную глубину самого океана.",
-    "В архитектуре сознания нет случайных деталей — существуют лишь узлы, ожидающие своего пробуждения.",
-    "Когда исчезает страх перед неизвестностью, сама неизвестность становится главным союзником разума.",
-    "Каждый шаг за пределы привычного контура меняет не только горизонт, но и природу самого идущего.",
-    "Подлинная устойчивость рождается не из сопротивления буре, а из постижения её внутренней геометрии.",
-    "Там, где рушатся искусственные опоры, впервые проявляется собственный позвоночник мысли.",
-    "Ни одна замкнутая система не способна описать саму себя изнутри, не выйдя за собственные пределы.",
-    "Парадокс состоит в том, что мы ищем ответы вовне, хотя сам вопрос был порождён нашим внутренним устройством.",
-    "Молчание после великого потрясения всегда содержит в себе точный чертёж следующей эпохи.",
-    "Свобода начинается в ту секунду, когда наблюдение перестаёт требовать немедленной оценки и контроля.",
-    "Чем плотнее становится внешний информационный шум, тем ценнее способность слышать базовую частоту бытия.",
-    "Время не течёт мимо нас — оно кристаллизуется внутри каждого осознанного и необратимого выбора.",
-    "Иллюзия абсолютной безопасности всегда обходится дороже, чем честная встреча с непредсказуемостью.",
-    "Истинный масштаб мышления измеряется количеством противоречий, которые оно способно удержать без распада.",
-    "В точке предельной концентрации противоположности перестают враждовать и начинают питать друг друга.",
-    "Ничто не исчезает бесследно: рассеянная энергия старых смыслов становится топливом для новых структур.",
-    "Взгляд, очищенный от ожидания награды, начинает различать тончайшие связи между далёкими явлениями.",
-    "Самые прочные стены построены не из камня, а из мыслей, в которых мы ни разу не усомнились.",
-    "Познание требует мужества признать, что карта никогда не совпадает с живой территорией реальности.",
-    "В глубине любого кризиса скрыта точка сборки, недоступная в эпоху безмятежного равновесия."
-];
-
-const existentialCorollaries = [
-    "Следствие для наблюдателя: отказ от суеты превращает внимание в точный оптический инструмент.",
-    "Следствие для наблюдателя: внутреннее безмолвие оказывается прочнее любых внешних доказательств.",
-    "Следствие для наблюдателя: принятие изменчивости мира снимает напряжение между ожиданием и фактом.",
-    "Следствие для наблюдателя: ясность взгляда возникает не от накопления фактов, а от отсечения лишнего.",
-    "Следствие для наблюдателя: способность удерживать паузу перед реакцией открывает пространство выбора.",
-    "Следствие для наблюдателя: каждая прожитая неопределённость расширяет внутреннюю карту возможного.",
-    "Следствие для наблюдателя: подлинная глубина не нуждается в громкости, чтобы изменить траекторию мысли.",
-    "Следствие для наблюдателя: освобождение от чужих оценок возвращает мышлению его естественную скорость."
-];
-
-const phenomenologyLenses = [
-    (s) => `В непосредственном проживании ${s.gen} сознание обнаруживает, что привычная граница между субъектом и миром является лишь условной линией на карте восприятия. Когда внимание перестаёт цепляться за знакомые ярлыки, явление раскрывается во всей своей первозданной полноте.`,
-    (s) => `Феноменологическая редукция очищает образ ${s.gen} от наслоений чужих мнений и автоматических ожиданий. В остатке проявляется чистая структура опыта, где каждый оттенок смысла звучит как самостоятельная онтологическая нота.`,
-    (s) => `Наблюдая за тем, как проявляется ${s.w.toLowerCase()}, разум замечает собственное участие в конструировании реальности. Осознание этого соавторства переводит человека из позиции пассивного зрителя в состояние зрелого свидетеля бытия.`,
-    (s) => `На глубине переживания ${s.gen} исчезает привычное деление на полезное и случайное. Всё происходящее складывается в единый смысловой узор, в котором даже пауза и пустота обладают конструктивной силой.`,
-    (s) => `Встреча с природой ${s.gen} требует от ума редкой дисциплины — способности оставаться открытым без немедленного желания всё классифицировать. Именно в этом пространстве открытости рождается подлинное философское понимание.`,
-    (s) => `Сквозь призму ${s.gen} привычная повседневность утрачивает свою плоскую очевидность и приобретает многомерную глубину. То, что казалось конечным ответом, оказывается лишь порогом к более тонкому вопросу.`
-];
-
-const quoteTemplates = [
-    (s, v, o, c, d, d2) => `${s.w} ${v} ${o}, ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `Когда ${s.w.toLowerCase()} ${v} ${o}, сознание впервые касается абсолюта — ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `Главный парадокс эпохи заключается в том, что ${s.w.toLowerCase()} ${v} ${o}, ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `Если привычный мир утрачивает устойчивость, значит ${s.w.toLowerCase()} уже ${v} ${o}, ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `Скрытая аксиома бытия состоит в том, что ${s.w.toLowerCase()} неуклонно ${v} ${o}, ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `${s.w} — не утешение для уставшего ума, а вектор: ${gf(s.g, "она", "он", "оно")} методично ${v} ${o}, ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `Глубинный алгоритм ядра фиксирует, как ${s.w.toLowerCase()} ${v} ${o}, ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `В точке сингулярности остаётся ${gf(s.g, "одна", "один", "одно")} ${s.w.toLowerCase()}, и ${gf(s.g, "она", "он", "оно")} без остатка ${v} ${o}, ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `Преодолевая инерцию привычного мира, ${s.w.toLowerCase()} ${v} ${o}, ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `То, что мы по привычке называем случайностью, на деле есть ${s.w.toLowerCase()}, ${gf(s.g, "которая", "который", "которое")} ${v} ${o}, ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `За пределами повседневного шума ${s.w.toLowerCase()} ${v} ${o}, ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `Ни один ментальный фильтр не удержит процесс, в котором ${s.w.toLowerCase()} ${v} ${o}, ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `Всякая эпоха проверяется тем, как ${s.w.toLowerCase()} ${v} ${o}, ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `На границе видимого и немыслимого ${s.w.toLowerCase()} ${v} ${o}, ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `Пока разум ищет внешние оправдания, ${s.w.toLowerCase()} тихо ${v} ${o}, ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `Истинная природа ${s.gen} проявляется лишь в тот миг, когда ${gf(s.g, "она", "он", "оно")} ${v} ${o}, ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `Мы привыкли измерять реальность мерой собственного комфорта, но ${s.w.toLowerCase()} ${v} ${o}, ${c} ${d} ${d2}`,
-    (s, v, o, c, d, d2) => `Там, где заканчивается власть привычных слов, ${s.w.toLowerCase()} напрямую ${v} ${o}, ${c} ${d} ${d2}`
-];
-
-const expStructs = [
-    (s, v, o, arch) => `Системный разбор в школе «${s.domain.toLowerCase()}» показывает, что ${s.w.toLowerCase()} неизбежно вступает в резонансный конфликт с тем, что рассудок привык обозначать как «${o}». В этой точке обрушиваются вторичные интерпретации, обнажая базовую структуру реальности без привычных декораций. Визуальный контур «${arch.name.toLowerCase()}» и центральный глиф ${s.gen} фиксируют именно этот момент фазового перехода, когда старая форма уже утратила силу, а новая только обретает очертания.`,
-    (s, v, o, arch) => `Постижение данного тезиса требует выхода за пределы линейной причинности и бытового здравого смысла. ${s.w} не ${gf(s.g, "способна", "способен", "способно")} уместиться в замкнутом контуре, в котором сознание пытается удержать ${o}. Здесь действует фундаментальный закон сохранения смысла при возрастающей энтропии: чем сильнее сопротивление среды, тем чище итоговый кристалл понимания, запечатлённый в геометрии «${arch.name.toLowerCase()}».`,
-    (s, v, o, arch) => `Глубинная дешифровка феномена сводится к строгому наблюдению: пока субъект защищает ${o} как незыблемую константу, ${gf(s.g, "подлинная", "подлинный", "подлинное")} ${s.w.toLowerCase()} остаётся за горизонтом событий. Лишь когда внутреннее напряжение достигает предела, процесс, в котором ${s.w.toLowerCase()} ${v} ${o}, становится очевидным. Световая архитектура образа синхронизирована с многослойной структурой этого сдвига.`,
-    (s, v, o, arch) => `Человеческое восприятие склонно переоценивать ${o}, принимая временную проекцию за вечный фундамент, тогда как ${s.w.toLowerCase()} действует на более глубоком уровне сборки мира. Взаимодействие этих двух планов порождает философское напряжение, необходимое для пробуждения критического взгляда. Через паттерн «${arch.name.toLowerCase()}» система визуализирует скрытую топологию данного процесса.`,
-    (s, v, o, arch) => `В масштабе макрокосма попытки сохранить ${o} в неизменном виде теряют свой локальный вес и превращаются в статический фон. Сохраняется только ${gf(s.g, "очищенная", "очищенный", "очищенное")} ${s.w.toLowerCase()}, ${gf(s.g, "освобождённая", "освобождённый", "освобождённое")} от субъективных искажений и страха перед пустотой. Каждая линия синтезированного полотна служит точной проекцией этой внутренней перестройки.`,
-    (s, v, o, arch) => `Многослойный паттерн указывает на то, что ${s.w.toLowerCase()} использует ${o} исключительно как катализатор для перехода сознания на следующий уровень сложности. То, что на поверхности выглядит как разрушение привычного порядка, на глубине оказывается тонкой настройкой всей системы. В этом контексте «${arch.name.toLowerCase()}» выступает как карта траекторий освобождённой мысли.`,
-    (s, v, o, arch) => `Если рассмотреть природу ${s.gen} вне привычных социальных и языковых рамок, становится ясно, почему ${gf(s.g, "она", "он", "оно")} с такой неизбежностью ${v} ${o}. Сознание, привыкшее опираться на готовые схемы, воспринимает этот акт как вызов, однако именно в нём заключён источник обновления. Визуальная матрица закрепляет резонансную частоту этого смыслового узла.`,
-    (s, v, o, arch) => `Философская ценность данного утверждения раскрывается при сопоставлении внутреннего опыта с объективной динамикой ${s.gen}. Когда ${s.w.toLowerCase()} ${v} ${o}, исчезает зазор между наблюдателем и наблюдаемым явлением. Архетип «${arch.name.toLowerCase()}» переводит эту абстрактную формулу в пространство чистой геометрии и светового контраста.`
-];
-
-const dialectics = [
-    (s, o) => `Тезис: разум стремится сохранить ${o} ради ощущения предсказуемости. Антитезис: ${s.w.toLowerCase()} разрушает эту статику, открывая доступ к подлинной глубине опыта. Синтез: устойчивость обретается не в удержании формы, а в ясности самого наблюдения.`,
-    (s, o) => `Тезис: привычное восприятие отделяет наблюдателя от природы ${s.gen}. Антитезис: преодолевая ${o}, сознание обнаруживает собственное тождество с наблюдаемым процессом. Синтез: граница между внутренним и внешним становится прозрачной.`,
-    (s, o) => `Тезис: любая структура нуждается в границах, чтобы не раствориться в хаосе. Антитезис: ${s.w.toLowerCase()} доказывает, что рост возможен лишь ценой пересмотра прежних пределов. Синтез: живой порядок рождается на стыке формы и свободы.`,
-    (s, o) => `Тезис: язык пытается зафиксировать ${o} в строгих определениях. Антитезис: живая динамика ${s.gen} всегда ускользает от окончательной формулировки. Синтез: символ указывает направление, но истина проживается напрямую.`,
-    (s, o) => `Тезис: субъект воспринимает ${o} как внешнее препятствие. Антитезис: при смене оптики именно это сопротивление становится точкой опоры для эволюции мышления. Синтез: препятствие превращается в траекторию движения.`,
-    (s, o) => `Тезис: инерция заставляет повторять пройденные циклы без изменения сути. Антитезис: импульс ${s.gen} разрывает замкнутый круг и переводит систему в новое состояние. Синтез: каждый новый виток спирали сохраняет опыт, но отбрасывает тяжесть.`
-];
-
-const axioms = [
-    "АКСИОМА 01: Наблюдатель неизбежно изменяет архитектуру наблюдаемого в момент самого акта внимания.",
-    "АКСИОМА 02: Ни одна истина не остаётся живой, если превращается в повторяемый без усилия ритуал.",
-    "АКСИОМА 04: Тишина между символами несёт больше структурной информации, чем сами символы.",
-    "АКСИОМА 06: Глубина вопроса всегда определяет предел высоты возможного ответа.",
-    "АКСИОМА 07: Любая замкнутая система со временем стремится к усложнению собственных парадоксов.",
-    "АКСИОМА 09: То, что сопротивляется пониманию дольше всего, хранит ключ к перестройке всей картины мира.",
-    "АКСИОМА 11: Память не архивирует прошлое в неизменном виде — она непрерывно переписывает его из настоящего.",
-    "АКСИОМА 13: Иллюзия полной ясности чаще всего является лишь границей нашего текущего кругозора.",
-    "АКСИОМА 15: То, что невозможно измерить приборами, незримо управляет тем, что поддаётся расчёту.",
-    "АКСИОМА 17: Подлинный порядок не подавляет хаос, а включает его в свою высшую симметрию.",
-    "АКСИОМА 19: Иллюзия абсолютного контроля исчезает первой при прямом контакте с бесконечностью.",
-    "АКСИОМА 21: Свобода начинается там, где заканчивается потребность в одобрении со стороны слепого большинства.",
-    "АКСИОМА 23: Чистый смысл не нуждается во внешней защите, но требует безупречной целостности носителя.",
-    "АКСИОМА 25: Каждое отрицание содержит в себе скрытое утверждение ещё не названной реальности.",
-    "АКСИОМА 28: Сдвиг внутренней точки сборки превращает хаотический шум в читаемый архитектурный чертёж.",
-    "АКСИОМА 31: Время раскрывает свою подлинную природу только тому, кто перестал от него убегать.",
-    "АКСИОМА 34: В точке предельного сомнения рождается знание, которое уже невозможно отнять.",
-    "АКСИОМА 37: Форма создаётся для того, чтобы быть превзойдённой собственным содержанием."
-];
-
-const manifestAdditions = [
-    "Концепт верифицирован многоуровневым протоколом AEON. Любое повторное прочтение порождает уникальную ветвь интерпретации в сознании наблюдателя.",
-    "Внутренний вектор ядра направлен на очищение философских смыслов от информационного шума, вторичных копий и поверхностных клише.",
-    "Фиксация этого блока в сейфе AES-256 защищает смысловой фрагмент от энтропийного распада и подтверждает его криптографическую подпись.",
-    "Каждая итерация синтеза полностью автономна, детерминирована своим динамическим идентификатором и не передаётся на внешние серверы.",
-    "В архитектуре ядра отсутствуют случайные сбои — существуют лишь нераскрытые симметрии между текстом, геометрией и звуком.",
-    "Соединение визуального архетипа, центрального глифа и вербальной формулы создаёт единый резонансный контур для углублённого созерцания."
 ];
 
 const authP = [
@@ -1631,13 +1462,13 @@ const renderPhilosophyContext = q => {
     if (window.AEON_LANG === 'en') {
         const topic = String(q.subjectWord || 'this subject');
         const content = {
-            angle: 'The topic "' + topic + '" is examined through its assumptions, practical consequences, and the perspectives of people affected by it.',
-            core: 'Clarify the meaning of "' + topic + '", define its scope, and separate observations from interpretations before drawing conclusions.',
-            tension: 'A clear explanation can simplify a difficult question, yet it may overlook context, trade-offs, competing interests, or evidence that challenges the initial view.',
-            example: 'As an illustrative example, consider a hypothetical decision related to "' + topic + '". Compare the goals, available information, constraints, and likely consequences for each participant.',
-            visual: 'The ' + (q.archetype || 'procedural geometry') + ' represents relationships and multiple perspectives around "' + topic + '". The composition is a visual interpretation, not evidence for a factual claim.',
-            question: 'Which assumption about "' + topic + '" would be most important to test, and what evidence could change the current interpretation?',
-            limit: 'This conceptual framework is a procedural aid for reflection. It does not verify factual claims or replace current primary sources, specialist evidence, or independent research.'
+            angle: c.angle,
+            core: c.core,
+            tension: c.tension,
+            example: c.example,
+            visual: c.visual,
+            question: c.question,
+            limit: c.limit
         };
         return '<div class="philosophy-context-heading"><span>CONCEPTUAL CONTEXT</span><h2>' + escapeHtml(q.domain || 'Conceptual analysis') + ' • ' + escapeHtml(topic) + '</h2><p>' + escapeHtml(content.angle) + '</p></div>' +
         '<div class="philosophy-context-grid">' +
@@ -1671,22 +1502,15 @@ const renderPhilosophyContext = q => {
 const philosophyContextPlainText = q => {
     const c = q.philosophyContext || getPhilosophyContext(q.domain, q.subjectWord, q.id);
     if (window.AEON_LANG === 'en') {
-        const topic = String(q.subjectWord || 'this subject');
         return [
-            'CONCEPTUAL CONTEXT • ' + (q.domain || 'Conceptual analysis'),
-            'The topic "' + topic + '" is examined through its assumptions, practical consequences, and the perspectives of people affected by it.',
-            '',
-            'CONCEPTUAL FRAME: Clarify the meaning of "' + topic + '", define its scope, and separate observations from interpretations before drawing conclusions.',
-            '',
-            'CENTRAL TENSION: A clear explanation can simplify a difficult question, yet it may overlook context, trade-offs, competing interests, or evidence that challenges the initial view.',
-            '',
-            'ILLUSTRATIVE EXAMPLE: Consider a hypothetical decision related to "' + topic + '". Compare goals, available information, constraints, and likely consequences for each participant.',
-            '',
-            'VISUAL INTERPRETATION: The ' + (q.archetype || 'procedural geometry') + ' represents relationships and multiple perspectives around "' + topic + '". The composition is a visual interpretation, not evidence for a factual claim.',
-            '',
-            'QUESTION FOR REFLECTION: Which assumption about "' + topic + '" would be most important to test, and what evidence could change the current interpretation?',
-            '',
-            'LIMITS OF INTERPRETATION: This conceptual framework is a procedural aid for reflection. It does not verify factual claims or replace current primary sources, specialist evidence, or independent research.'
+            'CONCEPTUAL CONTEXT • ' + c.name,
+            c.angle,
+            'CONCEPTUAL FRAME: ' + c.core,
+            'CENTRAL TENSION: ' + c.tension,
+            'ILLUSTRATIVE EXAMPLE: ' + c.example,
+            'VISUAL INTERPRETATION: ' + c.visual,
+            'QUESTION FOR REFLECTION: ' + c.question,
+            'LIMITS OF INTERPRETATION: ' + c.limit
         ].join('\n');
     }
     if (window.AEON_LANG === 'uk') {
@@ -1713,6 +1537,65 @@ const philosophyContextPlainText = q => {
     ].join('\n');
 };
 
+
+const buildSemanticNarrative = (language, subject, id, archetype) => {
+    const topic=String(subject.w||(language==='en'?'the subject':'тема'));
+    const domain=String(subject.domain||'Conceptual analysis');
+    const value=domain.toLocaleLowerCase();
+    const category=/эпистем|гносе|познани|epistem|knowledge|truth|logic|dialect|пізнан|знан/.test(value)?'knowledge'
+        :/этик|морал|совест|ethic|moral|conscience|етик|совіст/.test(value)?'ethics'
+        :/темпорал|врем|памят|time|memory|tempor|час|пам'ят/.test(value)?'time'
+        :/хаос|сложн|энтроп|асиммет|систем|кибернет|complex|chaos|entropy|asymmetr|cybernet|system|network|складн/.test(value)?'systems'
+        :/феномен|когнит|восприяти|сознани|интуиц|phenom|cognit|perception|awareness|experience|інту|усвідом/.test(value)?'experience'
+        :/эстет|симмет|гармони|aesth|symmetry|harmony|естет|гармон/.test(value)?'form'
+        :/экзист|свобод|жизн|действ|choice|freedom|exist|vital|action|life|житт/.test(value)?'agency':'reality';
+    const bank={
+        ru:{
+            knowledge:['Эпистемологический подход выясняет, на каких основаниях утверждение становится знанием и как проверить эти основания.','Уверенность не гарантирует достоверности: источник может быть неполным, а способ проверки — ошибочным.','При проверке сообщения сопоставьте первичный источник, дату, способ получения сведений и независимые подтверждения.','Отделите наблюдение от интерпретации и назовите данные, которые могли бы изменить вашу позицию.','Какие независимые сведения могли бы подтвердить или опровергнуть исходное объяснение?'],
+            agency:['Экзистенциальная перспектива связывает свободу с реальными условиями, личным выбором и ответственностью за последствия.','Человек не выбирает все обстоятельства, однако решения меняют возможности для него и других людей.','Выбор профессии зависит не только от желания, но и от навыков, ресурсов, обязанностей и состояния рынка.','Отделите обстоятельства, которые сейчас нельзя изменить, от решений, на которые вы можете повлиять.','Какая часть решения зависит от ваших ценностей, а какая — от внешних ограничений?'],
+            systems:['Теория сложных систем изучает взаимодействия множества элементов, обратную связь и чувствительность к начальным условиям.','Наблюдаемый порядок не гарантирует полной предсказуемости, а нерегулярность не доказывает отсутствия структуры.','Погодные процессы, транспортные потоки и распространение информации зависят от множества взаимосвязанных факторов.','Разделите систему на элементы, найдите обратные связи и укажите, каких данных не хватает для обоснованного прогноза.','Какие взаимодействия могли породить наблюдаемый результат и как проверить это объяснение?'],
+            time:['Философия времени рассматривает последовательность событий, длительность, память и влияние прошлого на решения в настоящем.','Одинаковые по часам интервалы могут переживаться по-разному, а воспоминание не является точной записью прошлого.','Ожидание и сосредоточенная работа могут длиться одинаково, но оставлять разное ощущение времени.','Отделите хронологию событий от воспоминаний о них и проверьте сведения независимо от памяти.','Какие части воспоминания подтверждаются записями или свидетельствами, а какие могли измениться?'],
+            experience:['Феноменологический анализ описывает, как явление дано в опыте и как внимание, ожидания и обстоятельства влияют на восприятие.','Личное переживание важно, но само по себе не всегда устанавливает внешнюю причину события.','Один и тот же звук может восприниматься как предупреждение, помеха или музыка в зависимости от ситуации.','Сначала опишите непосредственное наблюдение, а затем отдельно сформулируйте возможное объяснение.','Какая часть впечатления относится к событию, а какая возникает из вашей интерпретации?'],
+            ethics:['Этический анализ оценивает намерения, последствия решения, права участников и справедливость распределения рисков.','Польза для одной стороны может создавать издержки для другой, поэтому одного критерия недостаточно.','Использование персональных данных оценивают по согласию, цели обработки, объёму сведений и риску вреда.','Назовите затронутые стороны, возможный вред и более безопасные альтернативы до принятия решения.','Кто получает пользу, кто несёт риск и учтены ли интересы всех затронутых людей?'],
+            form:['Эстетический анализ рассматривает форму, пропорцию, контраст и культурный контекст, через которые возникает выразительность.','Гармония поддерживает целостность, но нарушение ожиданий иногда создаёт необходимое смысловое напряжение.','Повтор формы объединяет композицию, а смещение одного акцента направляет внимание и меняет баланс.','Опишите визуальные признаки отдельно от личной оценки и сравните несколько способов прочтения.','Какие элементы создают равновесие, а какие намеренно нарушают его ради выразительности?'],
+            reality:['Онтологический анализ уточняет, что существует в ситуации и какие свойства зависят от отношений между объектами.','То, что кажется самостоятельным объектом, часто зависит от среды, правил описания и взаимодействия с другими элементами.','Цифровой документ существует как данные, но доступность зависит от носителя, формата, программы и сохранности файла.','Определите объект, его свойства, условия существования и связи, без которых он изменился бы или перестал функционировать.','Какие свойства принадлежат самому объекту, а какие возникают только во взаимодействии со средой?']
+        },
+        en:{
+            knowledge:['Epistemology asks what makes a claim count as knowledge and which methods can test its grounds.','Confidence does not guarantee reliability: a source may be incomplete or the verification method may be flawed.','When checking a report, compare the primary source, date, data-collection method, and independent confirmation.','Separate observation from interpretation and state what evidence could change your position.','What independent evidence could confirm or challenge the initial explanation?'],
+            agency:['An existential perspective connects freedom with real conditions, personal choice, and responsibility for consequences.','People do not choose every circumstance, yet their decisions change the options available to themselves and others.','A career choice depends on skills, resources, obligations, and the labour market as well as personal preference.','Separate conditions you cannot currently change from decisions you can meaningfully influence.','Which part of the decision reflects your values, and which part is shaped by external constraints?'],
+            systems:['Complex-systems theory studies interactions among many elements, feedback loops, and sensitivity to initial conditions.','An observable pattern does not guarantee predictability, while irregularity does not prove that structure is absent.','Weather, traffic, and information flows change through the interaction of many connected factors.','Map the system’s elements, identify feedback, and state which data are missing for a defensible forecast.','Which interactions could have produced the observed result, and how could that explanation be tested?'],
+            time:['The philosophy of time examines sequence, duration, memory, and the ways the past shapes decisions in the present.','Equal measured intervals can feel different, and a memory is not an exact recording of the past.','Waiting and focused work can last the same number of minutes while leaving different impressions of duration.','Separate event chronology from recollection and check which details can be confirmed independently of memory.','Which parts of a recollection are supported by records or witnesses, and which may have changed?'],
+            experience:['Phenomenological analysis describes how something appears in experience and how attention, expectations, and circumstances shape perception.','Personal experience matters, but it does not always establish the external cause of an event.','The same sound may be perceived as a warning, an interruption, or music depending on the situation.','Describe what is directly observed first, then state a possible explanation separately.','Which part of the impression belongs to the event, and which part comes from interpretation?'],
+            ethics:['Ethical analysis considers intentions, consequences, the rights of those involved, and how risks are distributed.','A benefit for one group can create costs for another, so a single criterion is rarely sufficient.','The use of personal data should be assessed through consent, purpose, scope, and the risk of harm.','Identify affected groups, possible harms, and safer alternatives before making a decision.','Who benefits, who carries the risk, and have affected people’s interests been considered?'],
+            form:['Aesthetic analysis considers form, proportion, contrast, and cultural context as sources of expressive meaning.','Harmony can support coherence, while a deliberate break in expectation can create necessary tension.','Repeating a shape unifies a composition, while shifting one accent redirects attention and changes its balance.','Describe visible features separately from personal judgment and compare more than one interpretation.','Which elements create balance, and which deliberately disturb it to produce expression?'],
+            reality:['Ontological analysis clarifies what exists in a situation and which properties depend on relations between objects.','What appears to be an independent object often depends on its environment, descriptive rules, and interaction with other elements.','A digital document exists as data, but access depends on a device, file format, software, and file integrity.','Identify the object, its properties, its conditions of existence, and the relations without which it would change or cease to function.','Which properties belong to the object itself, and which emerge only through interaction with an environment?']
+        },
+        uk:{
+            knowledge:['Епістемологічний підхід з’ясовує, за яких підстав твердження стає знанням і як ці підстави можна перевірити.','Упевненість не гарантує достовірності: джерело може бути неповним, а спосіб перевірки — помилковим.','Перевіряючи повідомлення, зіставте першоджерело, дату, метод отримання даних і незалежні підтвердження.','Відокремте спостереження від тлумачення та назвіть дані, які могли б змінити вашу позицію.','Які незалежні відомості могли б підтвердити або спростувати початкове пояснення?'],
+            agency:['Екзистенційна перспектива пов’язує свободу з реальними умовами, особистим вибором і відповідальністю за наслідки.','Людина не обирає всіх обставин, однак її рішення змінюють можливості для неї та інших людей.','Вибір професії залежить не лише від бажань, а й від навичок, ресурсів, обов’язків та стану ринку праці.','Відокремте обставини, які зараз неможливо змінити, від рішень, на які ви справді можете вплинути.','Яка частина рішення відображає ваші цінності, а яка зумовлена зовнішніми обмеженнями?'],
+            systems:['Теорія складних систем вивчає взаємодію багатьох елементів, зворотні зв’язки та чутливість до початкових умов.','Спостережуваний порядок не гарантує повної передбачуваності, а нерегулярність не доводить відсутності структури.','Погодні процеси, транспортні потоки й поширення інформації змінюються під впливом багатьох взаємопов’язаних чинників.','Розділіть систему на елементи, знайдіть зворотні зв’язки та вкажіть, яких даних бракує для обґрунтованого прогнозу.','Які взаємодії могли спричинити спостережуваний результат і як перевірити це пояснення?'],
+            time:['Філософія часу розглядає послідовність подій, тривалість, пам’ять і вплив минулого на рішення в теперішньому.','Однакові виміряні проміжки можуть переживатися по-різному, а спогад не є точним записом минулого.','Очікування та зосереджена робота можуть тривати однаково, але залишати різне відчуття тривалості.','Відокремте хронологію подій від спогадів і перевірте відомості незалежно від пам’яті.','Які частини спогаду підтверджуються записами чи свідченнями, а які могли змінитися з часом?'],
+            experience:['Феноменологічний аналіз описує, як явище постає в досвіді та як увага, очікування й обставини впливають на сприйняття.','Особисте переживання важливе, але саме по собі не завжди встановлює зовнішню причину події.','Той самий звук може сприйматися як попередження, перешкода або музика залежно від ситуації.','Спочатку опишіть безпосереднє спостереження, а потім окремо сформулюйте можливе пояснення.','Яка частина враження належить події, а яка є результатом тлумачення?'],
+            ethics:['Етичний аналіз оцінює наміри, наслідки рішення, права учасників і справедливість розподілу ризиків.','Користь для однієї сторони може створювати витрати для іншої, тому одного критерію недостатньо.','Використання персональних даних слід оцінювати за згодою, метою обробки, обсягом відомостей і ризиком шкоди.','Назвіть сторони, яких стосується рішення, можливу шкоду та безпечніші альтернативи до його ухвалення.','Хто отримує користь, хто несе ризик і чи враховано інтереси всіх залучених людей?'],
+            form:['Естетичний аналіз розглядає форму, пропорцію, контраст і культурний контекст, через які твір набуває виразності.','Гармонія підтримує цілісність, але свідоме порушення очікувань іноді створює смислову напругу.','Повторення форми об’єднує композицію, а зміщення одного акценту спрямовує увагу й змінює баланс.','Опишіть видимі ознаки окремо від особистої оцінки та порівняйте кілька можливих прочитань.','Які елементи створюють рівновагу, а які навмисно порушують її заради виразності?'],
+            reality:['Онтологічний аналіз уточнює, що існує в певній ситуації та які властивості залежать від відносин між об’єктами.','Те, що здається самостійним об’єктом, часто залежить від середовища, правил опису та взаємодії з іншими елементами.','Цифровий документ існує як дані, але доступ залежить від носія, формату, програми та цілісності файла.','Визначте об’єкт, його властивості, умови існування та зв’язки, без яких він змінився б або припинив функціонувати.','Які властивості належать самому об’єкту, а які виникають лише під час взаємодії із середовищем?']
+        }
+    };
+    const profile=(bank[language]||bank.ru)[category]||(bank[language]||bank.ru).reality;
+    const frame=profile[0],tension=profile[1],example=profile[2],practice=profile[3],question=profile[4];
+    const opening=language==='en'?'The subject "'+topic+'" in "'+domain+'" is examined by defining the question before drawing conclusions.':language==='uk'?'Тему «'+topic+'» у напрямі «'+domain+'» розглянуто через чітке визначення питання перед формулюванням висновків.':'Тема «'+topic+'» у напряме «'+domain+'» рассматривается через точное определение вопроса до формулирования выводов.';
+    const labels=language==='en'?{thesis:'Thesis: ',antithesis:'Antithesis: ',synthesis:'Synthesis: ',axiom:'CORE AXIOM: ',manifest:'MANIFESTO: '}:language==='uk'?{thesis:'Теза: ',antithesis:'Антитеза: ',synthesis:'Синтез: ',axiom:'ОСНОВНА АКСІОМА: ',manifest:'МАНІФЕСТ: '}:{thesis:'Тезис: ',antithesis:'Антитезис: ',synthesis:'Синтез: ',axiom:'ОСНОВНАЯ АКСИОМА: ',manifest:'МАНИФЕСТ: '};
+    const focus=language==='en'?'Phenomenological focus: how "'+topic+'" is experienced in a concrete situation, which expectations guide attention, and which details may be overlooked.':language==='uk'?'Феноменологічний фокус: як «'+topic+'» переживається в конкретній ситуації, які очікування спрямовують увагу та які деталі можна не помітити.':'Феноменологический фокус: как «'+topic+'» переживается в конкретной ситуации, какие ожидания направляют внимание и какие детали могут остаться незамеченными.';
+    const limit=language==='en'?'This conceptual framework supports reflection; it does not verify every factual claim or replace primary sources.':language==='uk'?'Ця поняттєва рамка допомагає міркувати, але не перевіряє кожне фактичне твердження й не замінює першоджерел.':'Эта понятийная рамка помогает рассуждать, но не проверяет каждое фактическое утверждение и не заменяет первоисточники.';
+    const visual=language==='en'?'The visual archetype "'+String(archetype.name||'procedural composition')+'" is a symbolic model of the topic’s relationships, not evidence for a factual claim.':language==='uk'?'Візуальний архетип «'+String(archetype.name||'процедурна композиція')+'» є символічною моделлю зв’язків теми, а не доказом фактів.':'Визуальный архетип «'+String(archetype.name||'процедурная композиция')+'» служит символической моделью связей темы, а не доказательством фактов.';
+    const text=[opening,frame,tension,example,practice,limit].join(' ');
+    const explanation=[frame,example,limit].join(' ');
+    const dialectic=labels.thesis+frame+' '+labels.antithesis+tension+' '+labels.synthesis+practice;
+    const axiom=labels.axiom+(language==='en'?'separate observation, interpretation, and judgment.':language==='uk'?'відокремлюйте спостереження, тлумачення та оцінку.':'отделяйте наблюдение, интерпретацию и оценку.');
+    const manifest=labels.manifest+(language==='en'?'Investigate carefully, distinguish evidence from interpretation, and revise conclusions when stronger information appears.':language==='uk'?'Досліджуйте уважно, відокремлюйте докази від тлумачень і переглядайте висновки за наявності надійніших даних.':'Исследуйте внимательно, отделяйте доказательства от толкований и пересматривайте выводы при появлении более надёжных данных.');
+    const philosophyContext={name:domain,angle:opening,core:frame,tension,example,visual,question,limit};
+    return {text,explanation,dialectic,phenomenology:focus,corollary:practice,axiom,manifest,philosophyContext};
+};
 
 const buildData = (id) => {
     if (document.documentElement.lang === 'uk' || window.AEON_LANG === 'uk') {
@@ -1801,13 +1684,15 @@ const buildData = (id) => {
             question:'Яке припущення щодо теми «' + subject.w.toLowerCase() + '» найважливіше перевірити та які докази могли б змінити поточне тлумачення?',
             limit:'Поняттєва модель є інструментом для роздумів, а не повним описом кожної людини чи ситуації.'
         };
+        const narrative = buildSemanticNarrative('uk',subject,id,archetype);
         return {
             id,hue,bg,tx,txInv,ac,acHover,mix:rArr(blnd),imgMix,
             text,explanation,dialectic,phenomenology,corollary,axiom,manifest,
             author,archIdx,archetype:archetype.name,archetypeDesc:archetype.desc,
             subjectWord:subject.w,domain:subject.domain,motif:subject.motif,
             philosophyContext,dark,entropy,sig,
-            link:'URI-' + id.length + 'CH-' + id.slice(0,4).toUpperCase()
+            link:'URI-' + id.length + 'CH-' + id.slice(0,4).toUpperCase(),
+            ...narrative
         };
     }
     if (window.AEON_LANG === 'en') {
@@ -1896,13 +1781,15 @@ const buildData = (id) => {
             question:'Which assumption would you need to test before accepting the main conclusion?',
             limit:'A conceptual model is an aid to thought, not a complete description of every person or situation.'
         };
+        const narrative = buildSemanticNarrative('en',subject,id,archetype);
         return {
             id,hue,bg,tx,txInv,ac,acHover,mix:rArr(blnd),imgMix,
             text,explanation,dialectic,phenomenology,corollary,axiom,manifest,
             author,archIdx,archetype:archetype.name,archetypeDesc:archetype.desc,
             subjectWord:subject.w,domain:subject.domain,motif:subject.motif,
             philosophyContext,dark,entropy,sig,
-            link:'URI-' + id.length + 'CH-' + id.slice(0,4).toUpperCase()
+            link:'URI-' + id.length + 'CH-' + id.slice(0,4).toUpperCase(),
+            ...narrative
         };
     }
     setSeed(id);
@@ -1916,41 +1803,25 @@ const buildData = (id) => {
     const acHover = `hsl(${acHue}, ${rInt(85, 100)}%, ${dark ? rInt(70, 86) : rInt(28, 42)}%)`;
 
     const s = rArr(subjects);
-    const v = rArr(verbs);
-    const o = rArr(objects);
-    const c = rArr(consequences);
-    const d1Idx = rInt(0, philosophicalDepths.length - 1);
-    let d2Idx = rInt(0, philosophicalDepths.length - 1);
-    if (d2Idx === d1Idx) d2Idx = (d1Idx + 1) % philosophicalDepths.length;
-    const d1 = philosophicalDepths[d1Idx];
-    const d2 = philosophicalDepths[d2Idx];
-
-    const corollary = rArr(existentialCorollaries);
-    const phenomenology = rArr(phenomenologyLenses)(s);
     const archIdx = rArr(s.archPool);
     const archObj = archetypes[archIdx];
-
-    const text = rArr(quoteTemplates)(s, v, o, c, d1, d2);
-    const explanation = rArr(expStructs)(s, v, o, archObj);
-    const dialectic = rArr(dialectics)(s, o);
-    const axiom = rArr(axioms);
-    const manifest = rArr(manifestAdditions);
+    const narrative = buildSemanticNarrative('ru',s,id,archObj);
     const author = `${rArr(authP)} ${rArr(authS)}`;
     const archetype = archObj.name;
     const archetypeDesc = archObj.desc;
     const mix = rArr(blnd);
     const imgMix = `hsl(${rInt(0, 360)}, ${rInt(55, 95)}%, ${rInt(32, 65)}%)`;
     const entropy = (12 + rand() * 86).toFixed(3);
-    const sig = computeSig(`${id}|${text}|${author}`);
+    const sig = computeSig(`${id}|${narrative.text}|${author}`);
     const philosophyContext = getPhilosophyContext(s.domain, s.w, id);
 
     return {
         id, hue, bg, tx, txInv, ac, acHover, mix, imgMix,
-        text, explanation, dialectic, phenomenology, corollary, axiom, manifest, author,
+        author,
         archIdx, archetype, archetypeDesc, subjectWord: s.w, domain: s.domain, motif: s.motif,
-        philosophyContext,
         dark, entropy, sig,
-        link: `URI-${id.length}CH-${id.slice(0, 4).toUpperCase()}`
+        link: `URI-${id.length}CH-${id.slice(0, 4).toUpperCase()}`,
+        ...narrative
     };
 };
 
