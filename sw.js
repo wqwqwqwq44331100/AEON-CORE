@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aeon-core-shell-v54';
+const CACHE_NAME = 'aeon-core-shell-v55';
 const BASE_PATH = new URL('./', self.location.href).pathname;
 const APP_FILES = [
     BASE_PATH,
@@ -13,7 +13,7 @@ const APP_FILES = [
     BASE_PATH + 'manifest.en.webmanifest',
     BASE_PATH + 'manifest.uk.webmanifest',
     BASE_PATH + 'icon.svg',
-    BASE_PATH + '1.png',
+    BASE_PATH + 'AEON_CORE_Asset_Rights_Register_2027-01-01.png',
     BASE_PATH + 'AEON_CORE_Asset_Rights_Register_2027-01-01.html',
     BASE_PATH + 'AEON_CORE_Font_Rights_Register_2027-01-02.html',
     BASE_PATH + 'AEON_CORE_Font_Rights_Register_2027-01-02.svg',
