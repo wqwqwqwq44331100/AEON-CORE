@@ -58,7 +58,10 @@ if(russianWords<englishWords*0.72)errors.push('Russian project handbook is subst
 if(ukrainianWords<englishWords*0.72)errors.push('Ukrainian project handbook is substantially shorter than the English source: '+ukrainianWords+'/'+englishWords+' words.');
 const knowledgeGraph=read('assets/js/31-knowledge-graph.js');
 for(const marker of ["tab:'KNOWLEDGE MAP'","tab:'КАРТА ЗНАНИЙ'","tab:'МАПА ЗНАНЬ'","schema:'AEON_CORE_KNOWLEDGE_GRAPH'","data-tool-tab"])if(!knowledgeGraph.includes(marker))errors.push('Knowledge map feature is incomplete: '+marker+'.');
-for(const locale of ['ru','en','uk'])if(!read('docs/'+locale+'/legal/ASSET-RIGHTS.md').includes('icon.svg')||!read('docs/'+locale+'/legal/ASSET-RIGHTS.md').includes('1.png'))errors.push('Asset rights register is incomplete for '+locale+'.');
+for(const locale of ['ru','en','uk']){
+    const assetRights=read('docs/'+locale+'/legal/ASSET-RIGHTS.md');
+    if(!assetRights.includes('icon.svg')||!assetRights.includes('AEON_CORE_Asset_Rights_Register_2027-01-01.png')||!assetRights.includes('AEON-Axis-Regular.woff2')||!assetRights.includes('AEON_CORE_Font_Rights_Register_2027-01-02.html'))errors.push('Asset and typeface rights register is incomplete for '+locale+'.');
+}
 const browserSmoke=read('scripts/browser-smoke.mjs');
 if(!browserSmoke.includes('const untranslatedEnglish=')||!browserSmoke.includes('const untranslatedRussian=')||!browserSmoke.includes('const untranslatedUkrainian='))errors.push('Chromium smoke tests must audit visible text and accessible attributes in all three languages.');
 const renderer=read('assets/js/05-core-renderer.js');
@@ -85,7 +88,7 @@ if(researchLab.includes('window.AEON_TRANSLATE(output.value'))errors.push('Resea
 if(!researchLab.includes('Збирання даних')||!researchLab.includes('Центральне запитання огляду')||!researchLab.includes('Обмежте роботу одним явищем'))errors.push('Research Lab Ukrainian matrix and literature review content is incomplete.');
 const storyboard=read('assets/js/30-storyboard-studio.js');
 if(!storyboard.includes('const beats={')||!storyboard.includes('uk:[')||!storyboard.includes('const formatIntro={')||!storyboard.includes('Мета: послідовно пояснити складну тему')||!storyboard.includes('Мета: провести глядача')||!storyboard.includes('Мета: створити емоційний ритм')||!storyboard.includes('Мета: поділити матеріал')||!storyboard.includes('generatedVariation')||!storyboard.includes("window.addEventListener('aeon:languagechange',()=>{"))errors.push('Storyboard must provide native trilingual scene beats and safe language-change regeneration.');
-if(!read('assets/js/04-audio-engine.js').includes('Створити наступну музичну композицію'))errors.push('Audio controls are missing their Ukrainian accessible name.');
+if(!read('assets/js/04-audio-engine.js').includes('Створити наступну музичну композицію')||!coreEngine.includes('const coreToastTranslations = new Map(')||!coreEngine.includes('const localizeCoreToast = value =>'))errors.push('Audio controls or the Core toast localization layer are incomplete.');
 const readingTools=read('assets/js/07-reading-tools.js');
 if(!readingTools.includes('const updateReaderLanguage=')||!readingTools.includes("window.addEventListener('aeon:languagechange',updateReaderLanguage)")||!readingTools.includes('ПРОСТІР ЧИТАННЯ')||!readingTools.includes('КОПІЮВАТИ'))errors.push('Reading tools must refresh native localized controls, statistics, and labels when the language changes.');
 if(!read('assets/js/09-core-depth.js').includes("window.addEventListener('aeon:languagechange',syncPinControl)"))errors.push('Core Depth pin controls must update their labels when the language changes.');
