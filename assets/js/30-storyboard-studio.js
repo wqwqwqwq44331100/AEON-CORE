@@ -198,11 +198,11 @@
         if(!status.textContent)status.textContent=l.ready;
     };
     const clean=value=>value.trim().replace(/\s+/g,' ').slice(0,1000);
-    const create=(preserveVariation=false)=>{
+    const create=(preserveVariation=false,selectedVariation=variation)=>{
         const lang=language(),l=current(),subject=clean(topic.value)||(lang==='en'?'A new idea':lang==='uk'?'Нова ідея':'Новая идея');
         const sceneCount=Number(count.value)||6;
         const sequence=beats[lang];
-        const start=(variation*3+subject.length)%sequence.length;
+        const start=(selectedVariation*3+subject.length)%sequence.length;
         const formatLabel=l.formats.find(item=>item[0]===format.value)?.[1]||format.value;
         const toneText=tones[lang][tone.value];
         const formatIntro={
@@ -258,7 +258,7 @@
         );
         output.value=sections.join('\n');
         generatedOutput=output.value;
-        generatedVariation=variation;
+        generatedVariation=selectedVariation;
         status.textContent=l.generated;
         if(!preserveVariation)variation++;
         save();
@@ -308,7 +308,7 @@
     window.addEventListener('aeon:languagechange',()=>{
         const regenerate=Boolean(generatedOutput&&output.value===generatedOutput);
         render();
-        if(regenerate){variation=generatedVariation;create(true);}
+        if(regenerate)create(true,generatedVariation);
         else status.textContent=current().ready;
     });
 })();
