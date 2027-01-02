@@ -20,7 +20,7 @@ The signature image is presented as a signature mark in the register, not as a p
 
 ## AEON Axis typeface
 
-The original display typeface is stored at `assets/fonts/AEON-Axis-Regular.woff2` and is identified as AEON Axis Regular 1.000. The site enables it on the Russian, English, and Ukrainian application routes only. Its stylesheet is `assets/css/14-aeon-axis.css`.
+The custom 5×7 geometric grid display typeface is stored at `assets/fonts/AEON-Axis-Regular.woff2` and is identified as AEON Axis Regular 1.000, a project-authored 5×7 geometric display face. The site enables it on the Russian, English, and Ukrainian application routes only. Its stylesheet is `assets/css/14-aeon-axis.css`.
 
 The typeface rights card is available as the [HTML register](../../../AEON_CORE_Font_Rights_Register_2027-01-02.html) and [SVG artwork](../../../AEON_CORE_Font_Rights_Register_2027-01-02.svg). The rights holder is Ivan Rozumnyi. The proprietary AEON CORE project license governs its use; separate redistribution, repackaging, sale, or use outside the project requires written permission.
 
