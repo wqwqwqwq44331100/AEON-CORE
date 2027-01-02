@@ -3096,9 +3096,13 @@ const renderVaultModalContent = () => {
 };
 
 
+const renderStatsModalContent = () => `<p>${aeonCoreText('Диагностика локальных подсистем ядра в реальном времени:','Live diagnostics of local Core subsystems:','Діагностика локальних підсистем ядра в реальному часі:')}</p><div class="status-grid"><div class="status-item">${aeonCoreText('Процедурный философский движок','Procedural philosophy engine','Процедурний філософський рушій')}<br><span class="status-ok">● ONLINE • MULTI-LAYER</span></div><div class="status-item">${aeonCoreText('Генератор идентификаторов','Identifier generator','Генератор ідентифікаторів')}<br><span class="status-ok">● ACTIVE • 6–20 CHARS CSPRNG</span></div><div class="status-item">AES-256-GCM + SHA-512 Vault<br><span class="status-ok">● ${isVaultLocked?aeonCoreText('ЗАБЛОКИРОВАН','LOCKED','ЗАБЛОКОВАНО'):aeonCoreText('АКТИВЕН','ACTIVE','АКТИВНО')}</span></div><div class="status-item">${aeonCoreText('Локальная память','Local memory storage','Локальна пам’ять')}<br><span class="status-ok">● READY (${isVaultLocked?'ENCRYPTED':db.length+' '+aeonCoreText('БЛОКОВ','BLOCKS','БЛОКІВ')})</span></div></div><p>${aeonCoreText('Внешний мониторинг доступности узла:','External service availability monitor:','Зовнішній моніторинг доступності вузла:')} <a href="https://stats.uptimerobot.com/xDl8ZDkokp" target="_blank" rel="noopener noreferrer" style="color:var(--ac);">UptimeRobot Monitor ↗</a></p>`;
+
 let modalCloseTimer = null;
+window.AEON_ACTIVE_MODAL_TYPE = null;
 window.openModal = (type) => {
     if (!Object.prototype.hasOwnProperty.call(legalData, type)) return;
+    window.AEON_ACTIVE_MODAL_TYPE = type;
     if (modalCloseTimer) {
         clearTimeout(modalCloseTimer);
         modalCloseTimer = null;
@@ -3106,13 +3110,25 @@ window.openModal = (type) => {
     if (type === 'vault') {
         legalData.vault.c = renderVaultModalContent();
     } else if (type === 'stats') {
-        legalData.stats.c = `<p>${aeonCoreText('Диагностика локальных подсистем ядра в реальном времени:','Live diagnostics of local Core subsystems:','Діагностика локальних підсистем ядра в реальному часі:')}</p><div class="status-grid"><div class="status-item">${aeonCoreText('Процедурный философский движок','Procedural philosophy engine','Процедурний філософський рушій')}<br><span class="status-ok">● ONLINE • MULTI-LAYER</span></div><div class="status-item">${aeonCoreText('Генератор идентификаторов','Identifier generator','Генератор ідентифікаторів')}<br><span class="status-ok">● ACTIVE • 6–20 CHARS CSPRNG</span></div><div class="status-item">AES-256-GCM + SHA-512 Vault<br><span class="status-ok">● ${isVaultLocked?aeonCoreText('ЗАБЛОКИРОВАН','LOCKED','ЗАБЛОКОВАНО'):aeonCoreText('АКТИВЕН','ACTIVE','АКТИВНО')}</span></div><div class="status-item">${aeonCoreText('Локальная память','Local memory storage','Локальна пам’ять')}<br><span class="status-ok">● READY (${isVaultLocked?'ENCRYPTED':db.length+' '+aeonCoreText('БЛОКОВ','BLOCKS','БЛОКІВ')})</span></div></div><p>${aeonCoreText('Внешний мониторинг доступности узла:','External service availability monitor:','Зовнішній моніторинг доступності вузла:')} <a href="https://stats.uptimerobot.com/xDl8ZDkokp" target="_blank" rel="noopener noreferrer" style="color:var(--ac);">UptimeRobot Monitor ↗</a></p>`;
+        legalData.stats.c = renderStatsModalContent();
     }
     document.getElementById('modal-title').textContent = legalData[type].t;
     document.getElementById('modal-text').innerHTML = legalData[type].c;
     const m = document.getElementById('modal-overlay');
     m.style.display = 'flex';
     setTimeout(() => { m.classList.add('open'); m.style.opacity = '1'; }, 10);
+};
+
+window.AEON_REFRESH_ACTIVE_MODAL = () => {
+    const type = window.AEON_ACTIVE_MODAL_TYPE;
+    if (!type || !Object.prototype.hasOwnProperty.call(legalData,type)) return;
+    if (type === 'vault') legalData.vault.c = renderVaultModalContent();
+    if (type === 'stats') legalData.stats.c = renderStatsModalContent();
+    const title = document.getElementById('modal-title');
+    const body = document.getElementById('modal-text');
+    if (!title || !body) return;
+    title.textContent = legalData[type].t;
+    body.innerHTML = legalData[type].c;
 };
 
 window.closeModal = (e) => {
