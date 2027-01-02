@@ -6,7 +6,7 @@ const errors=[];
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const exists=file=>fs.existsSync(path.join(root,file));
 const jsFiles=["01-core-engine.js","02-studio-engine.js","03-copyright-data.js","04-audio-engine.js","05-core-renderer.js","06-navigation.js","07-reading-tools.js","08-launch-controller.js","09-core-depth.js","10-local-profile.js","11-interface-plus.js","12-workspace-tabs.js","13-workbench-tools.js","14-studio-presets.js","15-site-policy.js","16-profile-transfer.js","17-command-tools.js","18-command-shortcuts.js","19-toolbox.js","20-service-worker.js","21-language.js","22-text-comparison.js","23-sha256-checker.js","24-local-backup.js","25-generation-context.js","26-local-customization.js","27-prompt-library.js","28-ambient-engine.js","29-research-lab.js","30-storyboard-studio.js","31-knowledge-graph.js"];
-const cssFiles=["01-foundation.css","02-core-visuals.css","03-archive-dialogs.css","04-audio-workbench.css","05-studio-security.css","06-navigation-workspace.css","07-controls-reading.css","08-launch-visual-effects.css","09-generated-content.css","10-toolbox-local-features.css","11-ambient-engine.css","12-research-storyboard.css","13-knowledge-graph.css","14-aeon-axis.css"];
+const cssFiles=["01-foundation.css","02-core-visuals.css","03-archive-dialogs.css","04-audio-workbench.css","05-studio-security.css","06-navigation-workspace.css","07-controls-reading.css","08-launch-visual-effects.css","09-generated-content.css","10-toolbox-local-features.css","11-ambient-engine.css","12-research-storyboard.css","13-knowledge-graph.css"];
 const pages=['ru/index.html','en/index.html','uk/index.html'];
 const rawTextTags=new Set(['script','style','textarea','title','xmp','iframe','noembed','noframes','noscript']);
 const excludedLocalizationTextTags=new Set(['script','style','textarea','code','pre','svg']);
@@ -207,7 +207,7 @@ for(const page of pages){
     const rootTag=parsed.tags.find(tag=>tag.name==='html');
     if(!rootTag||rootTag.attributes.lang!==locale)errors.push(page+': language declaration is incorrect.');
     const actualStylesheets=parsed.tags.filter(tag=>tag.name==='link'&&tag.attributes.rel==='stylesheet').map(tag=>tag.attributes.href);
-    const expectedStylesheets=cssFiles.map(file=>'../assets/css/'+file);
+    const expectedStylesheets=cssFiles.map(file=>'../assets/css/'+file).concat(['../assets/css/14-aeon-axis.css?v=20270102-axis-v1']);
     if(JSON.stringify(actualStylesheets)!==JSON.stringify(expectedStylesheets))errors.push(page+': ordered CSS modules are missing or out of sequence.');
     const expectedManifest=locale==='en'?'../manifest.en.webmanifest':locale==='uk'?'../manifest.uk.webmanifest':'../manifest.webmanifest';
     if(!parsed.tags.some(tag=>tag.name==='link'&&tag.attributes.rel==='manifest'&&tag.attributes.href===expectedManifest))errors.push(page+': language-specific web manifest is missing.');
@@ -228,7 +228,7 @@ for(const page of pages){
         }
     }
     for(const name of jsFiles){
-        const expectedSource=name==='05-core-renderer.js'?'../assets/js/05-core-renderer.js?v=20270101-writing-modes-v9':name==='21-language.js'?'../assets/js/21-language.js?v=20270102-axis-semantic-v5':'../assets/js/'+name;
+        const expectedSource=name==='01-core-engine.js'?'../assets/js/01-core-engine.js?v=20270102-semantic-core-v1':name==='05-core-renderer.js'?'../assets/js/05-core-renderer.js?v=20270101-writing-modes-v9':name==='21-language.js'?'../assets/js/21-language.js?v=20270102-axis-semantic-v5':'../assets/js/'+name;
         if(!parsed.scripts.some(script=>script.attributes.src===expectedSource))errors.push(page+': missing script '+name+'.');
     }
     const ids=parsed.tags.map(tag=>tag.attributes.id).filter(value=>typeof value==='string'&&!value.includes(String.fromCharCode(36)));
@@ -379,7 +379,7 @@ if(!read('sw.js').includes("BASE_PATH + 'assets/js/31-knowledge-graph.js'")||!re
 const rightsRegister=read('AEON_CORE_Asset_Rights_Register_2027-01-01.html');
 if(!exists('AEON_CORE_Asset_Rights_Register_2027-01-01.png')||!rightsRegister.includes('src="AEON_CORE_Asset_Rights_Register_2027-01-01.png"')||!rightsRegister.includes('src="icon.svg"')||!rightsRegister.includes('figcaption'))errors.push('Rights register must load the original logo and signed image with a caption.');
 const fontRightsRegister=read('AEON_CORE_Font_Rights_Register_2027-01-02.html');
-if(!exists('assets/fonts/AEON-Axis-Regular.woff2')||!fontRightsRegister.includes('AEON Axis')||!fontRightsRegister.includes('Ivan Rozumnyi')||!fontRightsRegister.includes('AEON_CORE_Font_Rights_Register_2027-01-02.svg'))errors.push('The original AEON Axis typeface and its rights register are incomplete.');
+if(!exists('assets/css/14-aeon-axis.css')||!exists('assets/fonts/AEON-Axis-Regular.woff2')||!fontRightsRegister.includes('AEON Axis')||!fontRightsRegister.includes('Ivan Rozumnyi')||!fontRightsRegister.includes('AEON_CORE_Font_Rights_Register_2027-01-02.svg'))errors.push('The original AEON Axis typeface and its rights register are incomplete.');
 if(!serviceWorker.includes("BASE_PATH + 'assets/fonts/AEON-Axis-Regular.woff2?v=20270102-axis-v1'"))errors.push('The AEON Axis font file is missing from the offline cache.');
 if(!serviceWorker.includes("BASE_PATH + 'AEON_CORE_Asset_Rights_Register_2027-01-01.png'"))errors.push('The signature image is missing from the offline cache.');
 const ambientSource=read('assets/js/28-ambient-engine.js');
@@ -462,7 +462,7 @@ if(!rendererSource.includes("ukrainian ? {orbital:'Орбітальна геом
 const rendererDeclaration=rendererSource.indexOf('function renderWithFormat()');
 const rendererExport=rendererSource.indexOf('window.AEON_GENERATE_STUDIO = renderWithFormat;');
 if(rendererDeclaration<0||rendererExport<rendererDeclaration||rendererSource.includes('const renderWithFormat ='))errors.push('Studio renderer must use a hoisted function declaration before it is exposed on window.');
-if(!serviceWorker.includes("BASE_PATH + 'assets/js/05-core-renderer.js?v=20270101-writing-modes-v9'")||!serviceWorker.includes("BASE_PATH + 'assets/js/21-language.js?v=20270101-trilingual-localization-v4'"))errors.push('Offline cache must precache the versioned Studio renderer and Ukrainian language runtime.');
+if(!serviceWorker.includes("BASE_PATH + 'assets/js/05-core-renderer.js?v=20270101-writing-modes-v9'")||!serviceWorker.includes("BASE_PATH + 'assets/js/21-language.js?v=20270102-axis-semantic-v5'"))errors.push('Offline cache must precache the versioned Studio renderer and Ukrainian language runtime.');
 if(!read('en/index.html').includes('AEON CORE is a local-first creative workspace'))errors.push('English page metadata is incomplete.');
 if(!read('en/index.html').includes('aeon-language-visibility-gate')||!read('uk/index.html').includes('aeon-language-visibility-gate')||!read('ru/index.html').includes('aeon-language-visibility-gate')||!css.includes('html.aeon-language-pending body{visibility:hidden!important}'))errors.push('All language routes must wait for the first core render before revealing the page.');
 if(!language.includes('const revealPage = () => {')||!language.includes('core.childElementCount > 0')||!language.includes("root.classList.remove('aeon-language-pending')"))errors.push('Localized language rendering gates must be released after the first translated core render.');
