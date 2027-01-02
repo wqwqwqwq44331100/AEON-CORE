@@ -377,7 +377,7 @@ if(!knowledgeGraph.includes("AEON_CORE_KNOWLEDGE_GRAPH")||!knowledgeGraph.includ
 if(!knowledgeGraph.includes("tab:'KNOWLEDGE MAP'")||!knowledgeGraph.includes("tab:'МАПА ЗНАНЬ'"))errors.push('Knowledge map localization is incomplete.');
 if(!read('sw.js').includes("BASE_PATH + 'assets/js/31-knowledge-graph.js'")||!read('sw.js').includes("BASE_PATH + 'assets/css/13-knowledge-graph.css'")||!read('sw.js').includes("aeon-core-shell-v53"))errors.push('Knowledge map assets or current offline cache version are missing.');
 const rightsRegister=read('AEON_CORE_Asset_Rights_Register_2027-01-01.html');
-if(!exists('1.png')||!rightsRegister.includes('src="1.png"')||!rightsRegister.includes('src="icon.svg"')||!rightsRegister.includes('figcaption'))errors.push('Rights register must load the original logo and signed image with a caption.');
+if(!exists('AEON_CORE_Asset_Rights_Register_2027-01-01.png')||!rightsRegister.includes('src="AEON_CORE_Asset_Rights_Register_2027-01-01.png"')||!rightsRegister.includes('src="icon.svg"')||!rightsRegister.includes('figcaption'))errors.push('Rights register must load the original logo and signed image with a caption.');
 const ambientSource=read('assets/js/28-ambient-engine.js');
 for(const scene of ['spiral','constellation','ribbons'])if(!ambientSource.includes("'"+scene+"'"))errors.push('Ambient engine scene is missing: '+scene+'.');
 if(!read('assets/js/25-generation-context.js').includes('CAUSAL PATHWAY MAP')||!read('assets/js/25-generation-context.js').includes('КАРТА'))errors.push('Expanded causal analysis generation is missing.');

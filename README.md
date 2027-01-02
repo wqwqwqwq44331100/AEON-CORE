@@ -1,6 +1,6 @@
 # AEON CORE
 
-[Ukrainian](README.uk.md) | [Russian](README.ru.md) | **English**
+[Українська](README.uk.md) | [РУССКИЙ](README.ru.md) | **English**
 
 AEON CORE is a local-first, browser-based workspace for philosophical idea generation, structured writing, procedural visual art, synthesized ambient audio, reading, and personal archiving.
 
