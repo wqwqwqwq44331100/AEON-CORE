@@ -726,7 +726,8 @@ try{
     assert.ok((await englishPage.locator('#music-track-name').textContent()).startsWith('PAUSED:'));
     assert.equal(await englishPage.locator('#toast-area .toast-msg').last().textContent(),'Music paused');
     await englishPage.evaluate(()=>{window.AEON_LANG='uk';document.documentElement.lang='uk';window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language:'uk'}}));});
-    assert.ok((await englishPage.locator('#music-track-name').textContent()).startsWith('ПРИЗУПИНЕНО:'));
+    const pausedUkrainianTrackLabel=await englishPage.locator('#music-track-name').textContent();
+    assert.ok(pausedUkrainianTrackLabel.startsWith('ПРИЗУПИНЕНО:')&&!/[ыэъёЫЭЪЁ]/.test(pausedUkrainianTrackLabel));
     await englishPage.locator('#audio-toggle').click();
     await englishPage.waitForFunction(()=>typeof actx!=='undefined'&&actx&&actx.state==='running',{timeout:10000});
     assert.equal(await englishPage.locator('#toast-area .toast-msg').last().textContent(),'Генеративну музику відновлено');
