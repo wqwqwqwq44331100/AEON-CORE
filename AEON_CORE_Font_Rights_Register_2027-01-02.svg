@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+<title id="title">AEON Axis typeface rights register</title>
+<desc id="desc">Original AEON CORE display typeface rights notice naming Ivan Rozumnyi as the designated rights holder.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07101b"/><stop offset=".55" stop-color="#101d2b"/><stop offset="1" stop-color="#05090f"/></linearGradient>
+<linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4de1ca"/><stop offset=".55" stop-color="#8cdbff"/><stop offset="1" stop-color="#c8b4ff"/></linearGradient>
+<pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#87a3bd" stroke-opacity=".12" stroke-width="1"/></pattern>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+<style>
+@font-face{font-family:'AEON Axis';src:url('assets/fonts/AEON-Axis-Regular.woff2?v=20270102-axis-v1') format('woff2');font-weight:400}
+.axis{font-family:'AEON Axis','Lucida Console',monospace;letter-spacing:8px}
+.body{font-family:Arial,Helvetica,sans-serif;letter-spacing:1.5px}
+.label{font:600 20px Arial,Helvetica,sans-serif;letter-spacing:4px;fill:#91a9bf}
+.value{font:500 28px Arial,Helvetica,sans-serif;fill:#e4eff7}
+</style>
+</defs>
+<rect width="1600" height="1000" fill="url(#bg)"/><rect width="1600" height="1000" fill="url(#grid)"/>
+<circle cx="1300" cy="190" r="260" fill="#45d7c6" opacity=".08" filter="url(#glow)"/>
+<circle cx="1300" cy="190" r="225" fill="none" stroke="url(#accent)" stroke-width="2" opacity=".45"/>
+<circle cx="1300" cy="190" r="174" fill="none" stroke="#8cc7e8" stroke-width="1" stroke-dasharray="3 12" opacity=".45"/>
+<circle cx="1300" cy="190" r="112" fill="none" stroke="#c4b8ff" stroke-width="1" opacity=".35"/>
+<path d="M1300 64L1409 255H1191Z" fill="none" stroke="url(#accent)" stroke-width="4"/><path d="M1300 112L1370 235H1230Z" fill="none" stroke="#b8e9ec" stroke-width="1.5" opacity=".7"/>
+<path d="M1300 144V236M1255 197H1345" stroke="#d1ecf2" stroke-width="2" opacity=".65"/>
+<rect x="66" y="66" width="1468" height="868" rx="18" fill="#06101a" fill-opacity=".76" stroke="#7898ad" stroke-opacity=".55" stroke-width="2"/>
+<path d="M100 220H1500" stroke="url(#accent)" stroke-width="3" opacity=".8"/>
+<text x="112" y="145" class="axis" fill="#b9d4e3" font-size="30">AEON CORE / TYPE ARCHIVE</text>
+<text x="110" y="355" class="axis" fill="#f1f8fb" font-size="126">AEON AXIS</text>
+<text x="116" y="415" class="body" fill="#96b8c9" font-size="24">ORIGINAL DISPLAY TYPEFACE • VERSION 1.000</text>
+<g transform="translate(112 490)">
+<text class="label" x="0" y="0">DESIGNATED RIGHTS HOLDER</text><text class="value" x="0" y="54">Ivan Rozumnyi</text>
+<text class="label" x="0" y="125">COPYRIGHT</text><text class="value" x="0" y="178">© 2027 Ivan Rozumnyi. All rights reserved.</text>
+<text class="label" x="0" y="250">GLYPH COVERAGE</text><text class="value" x="0" y="302">LATIN • CYRILLIC • УКРАЇНСЬКА Є І Ї Ґ</text>
+<text class="label" x="0" y="374">WEB ASSET</text><text class="value" x="0" y="426">assets/fonts/AEON-Axis-Regular.woff2</text>
+</g>
+<g transform="translate(1120 520)">
+<text class="label" x="0" y="0">CREATED</text><text class="value" x="0" y="48">02 JAN 2027</text>
+<text class="label" x="0" y="126">ROLE</text><text class="value" x="0" y="174">INTERFACE DISPLAY</text><text class="value" x="0" y="214">HEADINGS & LABELS</text>
+<path d="M0 278H330" stroke="url(#accent)" stroke-width="3"/><text class="body" x="0" y="328" fill="#a8bdcb" font-size="17">AEON CORE • UKRAINE</text>
+</g>
+<path d="M112 862H1488" stroke="#6d8597" stroke-opacity=".45"/>
+<text x="112" y="898" class="body" fill="#91a9bf" font-size="16">AUTHORS' RIGHTS NOTICE • PROJECT REGISTER • NOT A GOVERNMENT REGISTRATION</text>
+</svg>

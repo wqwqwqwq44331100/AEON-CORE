@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aeon-core-shell-v53';
+const CACHE_NAME = 'aeon-core-shell-v54';
 const BASE_PATH = new URL('./', self.location.href).pathname;
 const APP_FILES = [
     BASE_PATH,
@@ -15,6 +15,8 @@ const APP_FILES = [
     BASE_PATH + 'icon.svg',
     BASE_PATH + '1.png',
     BASE_PATH + 'AEON_CORE_Asset_Rights_Register_2027-01-01.html',
+    BASE_PATH + 'AEON_CORE_Font_Rights_Register_2027-01-02.html',
+    BASE_PATH + 'AEON_CORE_Font_Rights_Register_2027-01-02.svg',
     BASE_PATH + 'assets/css/01-foundation.css',
     BASE_PATH + 'assets/css/02-core-visuals.css',
     BASE_PATH + 'assets/css/03-archive-dialogs.css',
@@ -28,7 +30,9 @@ const APP_FILES = [
     BASE_PATH + 'assets/css/11-ambient-engine.css',
     BASE_PATH + 'assets/css/12-research-storyboard.css',
     BASE_PATH + 'assets/css/13-knowledge-graph.css',
-    BASE_PATH + 'assets/js/01-core-engine.js',
+    BASE_PATH + 'assets/css/14-aeon-axis.css?v=20270102-axis-v1',
+    BASE_PATH + 'assets/fonts/AEON-Axis-Regular.woff2?v=20270102-axis-v1',
+    BASE_PATH + 'assets/js/01-core-engine.js?v=20270102-semantic-core-v1',
     BASE_PATH + 'assets/js/02-studio-engine.js',
     BASE_PATH + 'assets/js/03-copyright-data.js',
     BASE_PATH + 'assets/js/04-audio-engine.js',
@@ -48,7 +52,7 @@ const APP_FILES = [
     BASE_PATH + 'assets/js/18-command-shortcuts.js',
     BASE_PATH + 'assets/js/19-toolbox.js',
     BASE_PATH + 'assets/js/20-service-worker.js',
-    BASE_PATH + 'assets/js/21-language.js?v=20270101-trilingual-localization-v4',
+    BASE_PATH + 'assets/js/21-language.js?v=20270102-axis-semantic-v5',
     BASE_PATH + 'assets/js/22-text-comparison.js',
     BASE_PATH + 'assets/js/23-sha256-checker.js',
     BASE_PATH + 'assets/js/24-local-backup.js',

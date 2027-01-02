@@ -1,0 +1,19 @@
+@font-face{
+    font-family:'AEON Axis';
+    src:url('../fonts/AEON-Axis-Regular.woff2?v=20270102-axis-v1') format('woff2');
+    font-style:normal;
+    font-weight:400;
+    font-display:swap;
+    unicode-range:U+0000-00FF,U+0400-052F,U+2000-206F,U+20AC,U+2116,U+25A0-25FF,U+27F0-27FF,U+2B00-2BFF;
+}
+:root{--aeon-axis-font:'AEON Axis','Lucida Console',monospace}
+h1,h2,h3,.logo,.brand-mark,.brand-name,.workspace-title,.workspace-kicker,.section-title,.section-kicker,.studio-title,.tool-title,.modal-title,.security-title,.eyebrow,.domain-pill,.nav-brand,.nav-label,.command-title,.legal-links a,.legal-links button{
+    font-family:var(--aeon-axis-font);
+    font-weight:400;
+    letter-spacing:.075em;
+    text-rendering:geometricPrecision;
+}
+h1,h2,h3,.workspace-title,.section-title,.studio-title,.tool-title,.modal-title{line-height:1.25}
+.logo,.brand-mark,.brand-name{letter-spacing:.11em}
+button,.button,[role="button"]{font-family:var(--aeon-axis-font);letter-spacing:.045em}
+@media (max-width:640px){h1,h2,h3,.workspace-title,.section-title,.studio-title,.tool-title,.modal-title{letter-spacing:.045em}}
