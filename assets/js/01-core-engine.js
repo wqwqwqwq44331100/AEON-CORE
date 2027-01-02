@@ -2089,12 +2089,12 @@ const copyText = async (value, successMessage) => {
 
 window.copyArchiveLink = (id) => {
     const url = `${location.href.split('#')[0]}#${encodeURIComponent(id)}`;
-    return copyText(url, `Ссылка на блок #${id} скопирована`);
+    return copyText(url,aeonCoreText(`Ссылка на блок #${id} скопирована`,`Link to block #${id} copied`,`Посилання на блок #${id} скопійовано`));
 };
 
 window.copyLink = () => {
     if (!currentBlock) return;
-    return copyText(location.href, `Ссылка скопирована • #${currentBlock.id}`);
+    return copyText(location.href,aeonCoreText(`Ссылка скопирована • #${currentBlock.id}`,`Link copied • #${currentBlock.id}`,`Посилання скопійовано • #${currentBlock.id}`));
 };
 
 window.copyCurrentBlock = () => {
@@ -2138,21 +2138,37 @@ window.toggleThesisSummary = () => {
         return `${(boundary > limit * .65 ? cut.slice(0, boundary) : cut).trim()}…`;
     };
     const items = [
-        ['ГЛАВНЫЙ ТЕЗИС', compact(q.text, 360)],
-        ['КОНТЕКСТ', compact(q.explanation, 520)],
-        ['КЛЮЧЕВОЕ ПРОТИВОРЕЧИЕ', compact(q.dialectic, 460)],
-        ['ВЫВОД', compact(q.corollary, 420)]
+        [aeonCoreText('ГЛАВНЫЙ ТЕЗИС','MAIN THESIS','ГОЛОВНА ТЕЗА'),compact(q.text,360)],
+        [aeonCoreText('КОНТЕКСТ','CONTEXT','КОНТЕКСТ'),compact(q.explanation,520)],
+        [aeonCoreText('КЛЮЧЕВОЕ ПРОТИВОРЕЧИЕ','CENTRAL TENSION','КЛЮЧОВА СУПЕРЕЧНІСТЬ'),compact(q.dialectic,460)],
+        [aeonCoreText('ВЫВОД','TAKEAWAY','ВИСНОВОК'),compact(q.corollary,420)]
     ];
-    panel.innerHTML = `<div class="aeon-thesis-heading"><div><span class="exp-label">КРАТКАЯ СТРУКТУРА</span><strong>Основные идеи текущего блока</strong></div><button type="button" class="aeon-thesis-close" onclick="toggleThesisSummary()" aria-label="Закрыть сводку">×</button></div><div class="aeon-thesis-grid">${items.map(([label, value]) => `<article class="aeon-thesis-item"><span>${escapeHtml(label)}</span><p>${escapeHtml(value || 'Нет отдельного фрагмента для этого раздела.')}</p></article>`).join('')}</div><div class="aeon-thesis-actions"><span>Сводка составлена из текущего материала AEON CORE</span><button type="button" class="btn" onclick="copyThesisSummary()">КОПИРОВАТЬ СВОДКУ</button></div>`;
+    panel.innerHTML = `<div class="aeon-thesis-heading"><div><span class="exp-label">${aeonCoreText('КРАТКАЯ СТРУКТУРА','QUICK STRUCTURE','КОРОТКА СТРУКТУРА')}</span><strong>${aeonCoreText('Основные идеи текущего блока','Key ideas in the current block','Ключові ідеї поточного блока')}</strong></div><button type="button" class="aeon-thesis-close" onclick="toggleThesisSummary()" aria-label="${aeonCoreText('Закрыть сводку','Close summary','Закрити підсумок')}">×</button></div><div class="aeon-thesis-grid">${items.map(([label, value]) => `<article class="aeon-thesis-item"><span>${escapeHtml(label)}</span><p>${escapeHtml(value || aeonCoreText('Нет отдельного фрагмента для этого раздела.','No separate passage is available for this section.','Для цього розділу немає окремого фрагмента.'))}</p></article>`).join('')}</div><div class="aeon-thesis-actions"><span>${aeonCoreText('Сводка составлена из текущего материала AEON CORE','This summary is based on the current AEON CORE material','Підсумок сформовано з поточного матеріалу AEON CORE')}</span><button type="button" class="btn" onclick="copyThesisSummary()">${aeonCoreText('КОПИРОВАТЬ СВОДКУ','COPY SUMMARY','КОПІЮВАТИ ПІДСУМОК')}</button></div>`;
     panel.hidden = false;
     button?.setAttribute('aria-expanded', 'true');
 };
 
 window.copyThesisSummary = () => {
-    if (!currentBlock) return showToast('Сначала создайте смысловой блок');
+    if (!currentBlock) return showToast(aeonCoreText('Сначала создайте смысловой блок','Create a Core block first','Спочатку створіть смисловий блок'));
     const q = currentBlock;
-    const summary = `КРАТКАЯ СВОДКА AEON CORE\n\nГЛАВНЫЙ ТЕЗИС\n${q.text}\n\nКОНТЕКСТ\n${q.explanation}\n\nКЛЮЧЕВОЕ ПРОТИВОРЕЧИЕ\n${q.dialectic}\n\nВЫВОД\n${q.corollary}\n\nID: ${q.id} • SIG: ${q.sig}`;
-    return copyText(summary, 'Краткая сводка скопирована');
+    const summary = [
+        'AEON CORE • ' + aeonCoreText('КРАТКАЯ СВОДКА','QUICK SUMMARY','КОРОТКИЙ ПІДСУМОК'),
+        '',
+        aeonCoreText('ГЛАВНЫЙ ТЕЗИС','MAIN THESIS','ГОЛОВНА ТЕЗА'),
+        q.text,
+        '',
+        aeonCoreText('КОНТЕКСТ','CONTEXT','КОНТЕКСТ'),
+        q.explanation,
+        '',
+        aeonCoreText('КЛЮЧЕВОЕ ПРОТИВОРЕЧИЕ','CENTRAL TENSION','КЛЮЧОВА СУПЕРЕЧНІСТЬ'),
+        q.dialectic,
+        '',
+        aeonCoreText('ВЫВОД','TAKEAWAY','ВИСНОВОК'),
+        q.corollary,
+        '',
+        'ID: ' + q.id + ' • SIG: ' + q.sig
+    ].join('\n');
+    return copyText(summary,aeonCoreText('Краткая сводка скопирована','Quick summary copied','Короткий підсумок скопійовано'));
 };
 
 window.shareAPI = async () => {
@@ -2253,7 +2269,7 @@ let zenReaderStatus=null;
 const zenReaderText=()=>{
     const studioText=document.getElementById('studio-output')?.value?.trim();
     if(studioText)return studioText;
-    if(!currentBlock)return window.AEON_LANG==='en'?'Create a text block or a Studio material to read it here.':'Создайте смысловой блок или материал Студии, чтобы читать его здесь.';
+    if(!currentBlock)return aeonCoreText('Создайте смысловой блок или материал Студии, чтобы читать его здесь.','Create a Core block or Studio material to read here.','Створіть смисловий блок або матеріал Студії, щоб читати його тут.');
     const q=currentBlock;
     return [q.text,q.explanation,q.dialectic,q.phenomenology,q.corollary,q.axiom,q.manifest,typeof philosophyContextPlainText==='function'?philosophyContextPlainText(q):''].filter(Boolean).join('\n\n');
 };
@@ -2272,12 +2288,17 @@ const applyZenReaderPreferences=()=>{
 };
 const updateZenReaderLanguage=()=>{
     if(!zenReaderPanel)return;
-    const english=window.AEON_LANG==='en';
-    const labels=english?{
+    const language=aeonCoreLanguage();
+    const labels=language==='en'?{
         title:'ZEN READING SPACE',subtitle:'A quiet page for focused reading',
         smaller:'Smaller type',larger:'Larger type',line:'Line spacing',width:'Reading width',
         copy:'Copy text',download:'Download TXT',exit:'Return to workspace',
         status:'Local reading view • Your text stays in this browser'
+    }:language==='uk'?{
+        title:'ПРОСТІР ДЗЕН-ЧИТАННЯ',subtitle:'Спокійна сторінка для зосередженого читання',
+        smaller:'Зменшити шрифт',larger:'Збільшити шрифт',line:'Міжрядковий інтервал',width:'Ширина читання',
+        copy:'Копіювати текст',download:'Завантажити TXT',exit:'Повернутися до робочого простору',
+        status:'Локальний режим читання • Текст залишається в цьому браузері'
     }:{
         title:'ПРОСТРАНСТВО ДЗЕН-ЧТЕНИЯ',subtitle:'Спокойная страница для сосредоточенного чтения',
         smaller:'Уменьшить шрифт',larger:'Увеличить шрифт',line:'Межстрочный интервал',width:'Ширина чтения',
@@ -2388,8 +2409,8 @@ const ensureZenReader=()=>{
         }
         if(action==='copy'){
             const value=zenReaderContent.textContent||'';
-            const ok=await copyText(value,window.AEON_LANG==='en'?'Reading text copied':'Текст для чтения скопирован');
-            setZenReaderStatus(ok?(window.AEON_LANG==='en'?'Text copied to clipboard':'Текст скопирован в буфер'):(window.AEON_LANG==='en'?'Copy is unavailable':'Копирование недоступно'));
+            const ok=await copyText(value,aeonCoreText('Текст для чтения скопирован','Reading text copied','Текст для читання скопійовано'));
+            setZenReaderStatus(ok?aeonCoreText('Текст скопирован в буфер','Text copied to clipboard','Текст скопійовано до буфера'):aeonCoreText('Копирование недоступно','Copy is unavailable','Копіювання недоступне'));
             return;
         }
         if(action==='download'){
@@ -2404,7 +2425,7 @@ const ensureZenReader=()=>{
             link.click();
             link.remove();
             setTimeout(()=>URL.revokeObjectURL(url),1000);
-            setZenReaderStatus(window.AEON_LANG==='en'?'Reading text exported':'Текст для чтения сохранён');
+            setZenReaderStatus(aeonCoreText('Текст для чтения сохранён','Reading text exported','Текст для читання збережено'));
             return;
         }
         if(action==='exit')window.toggleZen(false);
@@ -2438,7 +2459,7 @@ window.toggleZen = force => {
     if (zen) refreshZenReader();
     toggleButtons.forEach(button => {
         button.setAttribute('aria-pressed', String(zen));
-        button.setAttribute('aria-label', window.AEON_LANG === 'en' ? (zen ? 'Exit Zen focus mode' : 'Enter Zen focus mode') : (zen ? 'Выйти из режима фокусировки' : 'Включить режим фокусировки'));
+        button.setAttribute('aria-label',zen?aeonCoreText('Выйти из режима фокусировки','Exit Zen focus mode','Вийти з режиму зосередження'):aeonCoreText('Включить режим фокусировки','Enter Zen focus mode','Увімкнути режим зосередження'));
     });
     if (zen) {
         requestAnimationFrame(() => {
@@ -2452,8 +2473,8 @@ window.toggleZen = force => {
     }
     window.dispatchEvent(new CustomEvent('aeon:zenchange',{detail:{active:zen}}));
     showToast(zen
-        ? (window.AEON_LANG === 'en' ? 'Zen focus mode enabled • Press Z or Escape to return' : 'Режим Дзен включён • Нажмите Z или Esc для возврата')
-        : (window.AEON_LANG === 'en' ? 'Full workspace restored' : 'Полный интерфейс восстановлен'));
+        ? aeonCoreText('Режим Дзен включён • Нажмите Z или Esc для возврата','Zen focus mode enabled • Press Z or Escape to return','Режим Дзен увімкнено • Натисніть Z або Esc, щоб повернутися')
+        : aeonCoreText('Полный интерфейс восстановлен','Full workspace restored','Повний інтерфейс відновлено'));
 };
 
 const containZenReaderFocus = event => {
@@ -2522,7 +2543,7 @@ window.delFromLib = async (id) => {
 };
 
 window.clearArchive = async () => {
-    if (!confirm('Безвозвратно удалить все записи и настройки пароля локального сейфа?')) return;
+    if (!confirm(aeonCoreText('Безвозвратно удалить все записи и настройки пароля локального сейфа?','Permanently delete all entries and local vault password settings?','Безповоротно видалити всі записи й налаштування пароля локального сейфа?'))) return;
     try {
         db = [];
         vaultPassphrase = '';
@@ -2579,7 +2600,7 @@ const downloadBlob = (blob, filename) => {
 window.exportEncryptedVault = async () => {
     if (isVaultLocked) return showToast('Сначала откройте сейф');
     if (!db.length) return showToast('Архив пуст');
-    const pass = prompt('Задайте пароль для файла .AEON. Оставьте поле пустым, чтобы использовать ключ этого браузера:');
+    const pass = prompt(aeonCoreText('Задайте пароль для файла .AEON. Оставьте поле пустым, чтобы использовать ключ этого браузера:','Set a password for the .AEON file. Leave this field empty to use this browser key:','Задайте пароль для файла .AEON. Залиште поле порожнім, щоб використати ключ цього браузера:'));
     if (pass === null) return;
     try {
         const secret = pass.trim() || getOrCreateDeviceEntropy();
@@ -2652,7 +2673,7 @@ window.importJSON = (e) => {
             } else if (parsed && (parsed.cipher || parsed.data)) {
                 let secret = getOrCreateDeviceEntropy();
                 if (parsed.enc) {
-                    const entered = prompt('Файл зашифрован. Введите пароль, который задавали при экспорте:');
+                    const entered = prompt(aeonCoreText('Файл зашифрован. Введите пароль, который задавали при экспорте:','This file is encrypted. Enter the password used when exporting it:','Файл зашифровано. Введіть пароль, який ви задали під час експорту:'));
                     if (entered === null) return;
                     secret = entered.trim();
                     if (!secret) throw new Error('empty_password');
@@ -2735,78 +2756,68 @@ const drawLib = () => {
     const toolbar = document.getElementById('archive-toolbar');
     const searchInput = document.getElementById('archive-search');
     const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
-
     if (isVaultLocked) {
         box.style.display = 'none';
         toolbar.style.display = 'none';
         g.innerHTML = `
             <div class="vault-lock-box">
                 <div style="font-size:38px;">🔒</div>
-                <h3 style="letter-spacing:3px; text-transform:uppercase; font-family:var(--f-mono);">Сейф Зашифрован (AES-256-GCM)</h3>
-                <p style="opacity:0.78; font-size:14px;">Сохранённые философские блоки защищены мастер-паролем и ключом PBKDF2-SHA512. Введите ключ доступа для расшифровки.</p>
-                <input type="password" id="vault-unlock-input" class="vault-input" placeholder="Введите пароль сейфа..." onkeydown="if(event.key==='Enter') unlockVaultWithPassphrase()">
+                <h3 style="letter-spacing:3px; text-transform:uppercase; font-family:var(--f-mono);">${aeonCoreText('Сейф зашифрован (AES-256-GCM)','Vault encrypted (AES-256-GCM)','Сейф зашифровано (AES-256-GCM)')}</h3>
+                <p style="opacity:0.78; font-size:14px;">${aeonCoreText('Сохранённые философские блоки защищены мастер-паролем и ключом PBKDF2-SHA512. Введите ключ доступа для расшифровки.','Saved Core blocks are protected by a master password and a PBKDF2-SHA512 key. Enter the access password to decrypt them.','Збережені смислові блоки захищено майстер-паролем і ключем PBKDF2-SHA512. Введіть пароль доступу для розшифрування.')}</p>
+                <input type="password" id="vault-unlock-input" class="vault-input" placeholder="${aeonCoreText('Введите пароль сейфа...','Enter the vault password...','Введіть пароль сейфа...')}" onkeydown="if(event.key==='Enter') unlockVaultWithPassphrase()">
                 <div style="display:flex; gap:10px; width:100%; flex-wrap:wrap;">
-                    <button class="btn btn-primary" style="flex:1;" onclick="unlockVaultWithPassphrase()">Расшифровать Сейф</button>
-                    <button class="btn btn-danger" onclick="clearArchive()">Сбросить Сейф</button>
+                    <button class="btn btn-primary" style="flex:1;" onclick="unlockVaultWithPassphrase()">${aeonCoreText('Расшифровать сейф','Decrypt vault','Розшифрувати сейф')}</button>
+                    <button class="btn btn-danger" onclick="clearArchive()">${aeonCoreText('Сбросить сейф','Reset vault','Скинути сейф')}</button>
                 </div>
             </div>
         `;
         return;
     }
-
     if (!db.length) {
-        g.innerHTML = `<div class="empty-archive"><h3>Пустота</h3><p>Сохраните смысловой блок или импортируйте резервную копию в локальную память.</p></div>`;
+        g.innerHTML = '<div class="empty-archive"><h3>' + aeonCoreText('Пустота','Nothing here yet','Поки що порожньо') + '</h3><p>' + aeonCoreText('Сохраните смысловой блок или импортируйте резервную копию в локальную память.','Save a Core block or import a backup into local storage.','Збережіть смисловий блок або імпортуйте резервну копію до локального сховища.') + '</p></div>';
         box.style.display = 'flex';
         toolbar.style.display = 'none';
         return;
     }
-
     box.style.display = 'flex';
     toolbar.style.display = 'flex';
-
     const mapped = db.slice().reverse().map(raw => normaliseArchiveItem(raw)).filter(Boolean);
     const filtered = mapped.filter(i => {
         if (!query) return true;
-        return (
-            i.text.toLowerCase().includes(query) ||
+        return i.text.toLowerCase().includes(query) ||
             i.author.toLowerCase().includes(query) ||
             i.id.toLowerCase().includes(query) ||
             i.archetype.toLowerCase().includes(query) ||
             i.subjectWord.toLowerCase().includes(query) ||
-            i.domain.toLowerCase().includes(query)
-        );
+            i.domain.toLowerCase().includes(query);
     });
-
     if (!filtered.length) {
-        g.innerHTML = `<div class="empty-archive"><h3>Нет совпадений</h3><p>По запросу «${escapeHtml(query)}» в локальной памяти ничего не найдено.</p></div>`;
+        g.innerHTML = '<div class="empty-archive"><h3>' + aeonCoreText('Нет совпадений','No matches','Збігів не знайдено') + '</h3><p>' + aeonCoreText('По запросу «','For “','За запитом «') + escapeHtml(query) + aeonCoreText('» в локальной памяти ничего не найдено.','” nothing was found in local storage.','» у локальному сховищі нічого не знайдено.') + '</p></div>';
         return;
     }
-
     g.innerHTML = filtered.map((i, idx) => `
         <div class="arch-card" style="background: ${escapeHtml(i.bg)}; color: ${escapeHtml(i.tx)}; animation-delay: ${Math.min(idx * 55, 500)}ms;" onclick="goTo('${i.id}')">
-            <div class="arch-img-wrap">
-                <canvas id="arch-canvas-${i.id}" width="420" height="260"></canvas>
-            </div>
+            <div class="arch-img-wrap"><canvas id="arch-canvas-${i.id}" width="420" height="260"></canvas></div>
             <div class="arch-text-wrap">
                 <div class="arch-meta">
-                    <span>#${escapeHtml(i.id)} (${i.id.length}CH)</span>
+                    <span>#${escapeHtml(i.id)} (${i.id.length} ${aeonCoreText('симв.','chars','симв.')})</span>
                     <span>${escapeHtml(i.archetype)}</span>
                 </div>
                 <p style="font-family: var(--f-serif); font-size: 18.5px; line-height: 1.44; margin-bottom: 16px; overflow-wrap: break-word;">«${escapeHtml(i.text)}»</p>
                 <p style="font-size: 13px; opacity: 0.8; text-align: right; margin-bottom: 18px; font-style: italic;">— ${escapeHtml(i.author)}</p>
                 <div class="arch-card-btns">
-                    <button class="btn" style="flex:1; background: rgba(0,0,0,0.25);" onclick="event.stopPropagation(); copyArchiveLink('${i.id}')">Ссылка</button>
-                    <button class="btn" style="flex:1; border-color: rgba(255,85,85,0.4); color: #ff5555; background: rgba(0,0,0,0.25);" onclick="event.stopPropagation(); delFromLib('${i.id}')">Удалить</button>
+                    <button class="btn" style="flex:1; background: rgba(0,0,0,0.25);" onclick="event.stopPropagation(); copyArchiveLink('${i.id}')">${aeonCoreText('Ссылка','Link','Посилання')}</button>
+                    <button class="btn" style="flex:1; border-color: rgba(255,85,85,0.4); color: #ff5555; background: rgba(0,0,0,0.25);" onclick="event.stopPropagation(); delFromLib('${i.id}')">${aeonCoreText('Удалить','Delete','Видалити')}</button>
                 </div>
             </div>
         </div>
     `).join('');
-
     filtered.forEach(i => {
-        const c = document.getElementById(`arch-canvas-${i.id}`);
-        if (c) renderProceduralArt(c, i);
+        const canvas = document.getElementById('arch-canvas-' + i.id);
+        if (canvas) renderProceduralArt(canvas, i);
     });
 };
+
 
 const visualMotifInsights = {
     mandala: {
@@ -3031,15 +3042,15 @@ const draw = () => {
             </section>
             <div class="quote-explanation stagger-item" style="--stagger:3;">
                 <div>
-                    <span class="exp-label">СИСТЕМНЫЙ АНАЛИЗ КОНТЕКСТА:</span>
+                    <span class="exp-label">${aeonCoreText('СИСТЕМНЫЙ АНАЛИЗ КОНТЕКСТА:','SYSTEMS CONTEXT ANALYSIS:','СИСТЕМНИЙ АНАЛІЗ КОНТЕКСТУ:')}</span>
                     <p>${q.explanation}</p>
                 </div>
                 <div class="dialectic-block">
-                    <span class="exp-label">ДИАЛЕКТИЧЕСКАЯ ТРИАДА:</span>
+                    <span class="exp-label">${aeonCoreText('ДИАЛЕКТИЧЕСКАЯ ТРИАДА:','DIALECTICAL TRIAD:','ДІАЛЕКТИЧНА ТРІАДА:')}</span>
                     <p>${q.dialectic}</p>
                 </div>
                 <div class="phenomenology-block">
-                    <span class="exp-label">ФЕНОМЕНОЛОГИЧЕСКИЙ СРЕЗ:</span>
+                    <span class="exp-label">${aeonCoreText('ФЕНОМЕНОЛОГИЧЕСКИЙ СРЕЗ:','PHENOMENOLOGICAL VIEW:','ФЕНОМЕНОЛОГІЧНИЙ ЗРІЗ:')}</span>
                     <p>${q.phenomenology}</p>
                 </div>
                 <div class="corollary-block">
@@ -3050,7 +3061,7 @@ const draw = () => {
             </div>
             <section class="philosophy-context stagger-item" id="philosophy-context">${renderPhilosophyContext(q)}</section>
             <div class="preview-card stagger-item" style="--stagger:5;" onclick="goTo('${previewNextId}')">
-                <div class="preview-label">Следующая итерация • #${previewNextId} (${previewNextId.length} симв.) • ${nq.domain}:</div>
+                <div class="preview-label">${aeonCoreText('Следующая итерация','Next iteration','Наступна ітерація')} • #${previewNextId} (${previewNextId.length} ${aeonCoreText('симв.','chars','симв.')}) • ${nq.domain}:</div>
                 <div class="preview-text">«${nq.text}» — ${nq.author}</div>
             </div>
         </div>
@@ -3113,25 +3124,26 @@ const legalData = {
 
 const renderVaultModalContent = () => {
     if (isVaultLocked) {
-        return `<p><strong>Статус хранилища:</strong> Заблокировано шифрованием <code>AES-256-GCM</code> с производным ключом <code>PBKDF2-SHA512</code>. Введите мастер-пароль для доступа к сохранённым блокам.</p>
-                <div style="display:flex; flex-direction:column; gap:12px; margin-top:16px;">
-                    <input type="password" id="vault-modal-unlock" class="vault-input" placeholder="Введите мастер-пароль..." onkeydown="if(event.key==='Enter') unlockVaultWithPassphrase()">
-                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                        <button class="btn btn-primary" style="flex:1;" onclick="unlockVaultWithPassphrase()">Расшифровать Сейф</button>
-                        <button class="btn btn-danger" onclick="clearArchive()">Сбросить Сейф</button>
-                    </div>
-                </div>`;
-    }
-    return `<p><strong>Многоуровневая криптография:</strong> Все сохранённые блоки автоматически шифруются алгоритмом <code>AES-256-GCM</code> (210 000 итераций <code>PBKDF2-SHA512</code>, 192-битная соль, 96-битный вектор IV) и проверяются механизмом аутентичности AES-GCM.</p>
-            <p><strong>Персональный мастер-пароль:</strong> Установите собственный пароль для полной блокировки архива при закрытии сессии или используйте экспорт в зашифрованный контейнер <code>.AEON</code>.</p>
+        return `<p><strong>${aeonCoreText('Статус хранилища','Vault status','Стан сховища')}:</strong> ${aeonCoreText('Заблокировано шифрованием','Locked with','Заблоковано шифруванням')} <code>AES-256-GCM</code> ${aeonCoreText('с производным ключом','using a derived key','із похідним ключем')} <code>PBKDF2-SHA512</code>. ${aeonCoreText('Введите мастер-пароль для доступа к сохранённым блокам.','Enter the master password to access saved blocks.','Введіть майстер-пароль, щоб отримати доступ до збережених блоків.')}</p>
             <div style="display:flex; flex-direction:column; gap:12px; margin-top:16px;">
-                <input type="password" id="vault-new-pass" class="vault-input" placeholder="Новый мастер-пароль (минимум 12 символов)..." onkeydown="if(event.key==='Enter') setVaultPassphrase()">
+                <input type="password" id="vault-modal-unlock" class="vault-input" placeholder="${aeonCoreText('Введите мастер-пароль...','Enter the master password...','Введіть майстер-пароль...')}" onkeydown="if(event.key==='Enter') unlockVaultWithPassphrase()">
                 <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                    <button class="btn btn-primary" style="flex:1;" onclick="setVaultPassphrase()">${vaultPassphrase ? 'Обновить Пароль AES-256' : 'Установить Пароль AES-256'}</button>
-                    ${vaultPassphrase ? `<button class="btn" onclick="lockVault()">Заблокировать сейф</button><button class="btn btn-danger" onclick="clearVaultPassphrase()">Снять пароль</button>` : ''}
+                    <button class="btn btn-primary" style="flex:1;" onclick="unlockVaultWithPassphrase()">${aeonCoreText('Расшифровать сейф','Decrypt vault','Розшифрувати сейф')}</button>
+                    <button class="btn btn-danger" onclick="clearArchive()">${aeonCoreText('Сбросить сейф','Reset vault','Скинути сейф')}</button>
                 </div>
             </div>`;
+    }
+    return `<p><strong>${aeonCoreText('Многоуровневая криптография','Layered cryptography','Багаторівнева криптографія')}:</strong> ${aeonCoreText('Все сохранённые блоки автоматически шифруются алгоритмом','All saved blocks are encrypted with','Усі збережені блоки автоматично шифруються алгоритмом')} <code>AES-256-GCM</code> (${aeonCoreText('210 000 итераций','210,000 iterations of','210 000 ітерацій')} <code>PBKDF2-SHA512</code>, 192-${aeonCoreText('битная соль','bit salt','бітна сіль')}, 96-${aeonCoreText('битный вектор IV','bit IV','бітний вектор IV')}) ${aeonCoreText('и проверяются механизмом аутентичности AES-GCM.','and verified by the AES-GCM authentication mechanism.','та перевіряються механізмом автентифікації AES-GCM.')}</p>
+        <p><strong>${aeonCoreText('Персональный мастер-пароль','Personal master password','Персональний майстер-пароль')}:</strong> ${aeonCoreText('Установите собственный пароль для полной блокировки архива при закрытии сессии или используйте экспорт в зашифрованный контейнер','Set your own password to lock the archive when the session ends, or export it to an encrypted','Установіть власний пароль для повного блокування архіву після завершення сеансу або експортуйте його до зашифрованого контейнера')} <code>.AEON</code>.</p>
+        <div style="display:flex; flex-direction:column; gap:12px; margin-top:16px;">
+            <input type="password" id="vault-new-pass" class="vault-input" placeholder="${aeonCoreText('Новый мастер-пароль (минимум 12 символов)...','New master password (at least 12 characters)...','Новий майстер-пароль (щонайменше 12 символів)...')}" onkeydown="if(event.key==='Enter') setVaultPassphrase()">
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-primary" style="flex:1;" onclick="setVaultPassphrase()">${vaultPassphrase?aeonCoreText('Обновить пароль AES-256','Update AES-256 password','Оновити пароль AES-256'):aeonCoreText('Установить пароль AES-256','Set AES-256 password','Установити пароль AES-256')}</button>
+                ${vaultPassphrase?`<button class="btn" onclick="lockVault()">${aeonCoreText('Заблокировать сейф','Lock vault','Заблокувати сейф')}</button><button class="btn btn-danger" onclick="clearVaultPassphrase()">${aeonCoreText('Снять пароль','Remove password','Зняти пароль')}</button>`:''}
+            </div>
+        </div>`;
 };
+
 
 let modalCloseTimer = null;
 window.openModal = (type) => {
