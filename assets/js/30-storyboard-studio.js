@@ -296,8 +296,8 @@
     tone.addEventListener('change',save);
     count.addEventListener('change',save);
     output.addEventListener('input',()=>{if(output.value!==generatedOutput)generatedOutput='';save();});
-    get('aeon-storyboard-generate').addEventListener('click',create);
-    get('aeon-storyboard-variation').addEventListener('click',create);
+    get('aeon-storyboard-generate').addEventListener('click',()=>create());
+    get('aeon-storyboard-variation').addEventListener('click',()=>create());
     get('aeon-storyboard-copy').addEventListener('click',copyText);
     get('aeon-storyboard-download').addEventListener('click',download);
     get('aeon-storyboard-clear').addEventListener('click',()=>{
