@@ -40,7 +40,7 @@ const server=http.createServer((request,response)=>{
 await new Promise(resolve=>server.listen(4173,'127.0.0.1',resolve));
 const browser=await chromium.launch({headless:true});
 const failures=[];
-const stylesheetFiles=["01-foundation.css","02-core-visuals.css","03-archive-dialogs.css","04-audio-workbench.css","05-studio-security.css","06-navigation-workspace.css","07-controls-reading.css","08-launch-visual-effects.css","09-generated-content.css","10-toolbox-local-features.css","11-ambient-engine.css","12-research-storyboard.css","13-knowledge-graph.css"];
+const stylesheetFiles=["01-foundation.css","02-core-visuals.css","03-archive-dialogs.css","04-audio-workbench.css","05-studio-security.css","06-navigation-workspace.css","07-controls-reading.css","08-launch-visual-effects.css","09-generated-content.css","10-toolbox-local-features.css","11-ambient-engine.css","12-research-storyboard.css","13-knowledge-graph.css","14-aeon-axis.css"];
 const untranslatedEnglish=async page=>page.evaluate(()=>{
     const pattern=/[А-Яа-яЁёІіЇїЄєҐґ]/;
     const excluded='script,style,textarea,input,code,pre,svg,[contenteditable="true"]';
@@ -177,15 +177,21 @@ try{
     await rightsPage.goto('http://127.0.0.1:4173/AEON_CORE_Asset_Rights_Register_2027-01-01.html',{waitUntil:'networkidle'});
     assert.equal(await rightsPage.locator('.brand-logo').getAttribute('src'),'icon.svg');
     assert.deepEqual(await rightsPage.locator('#original-logo-table code').allTextContents(),['icon.svg']);
-    assert.deepEqual(await rightsPage.locator('#signature-asset-table code').allTextContents(),['1.png']);
+    assert.deepEqual(await rightsPage.locator('#signature-asset-table code').allTextContents(),['AEON_CORE_Asset_Rights_Register_2027-01-01.png']);
     assert.equal(await rightsPage.locator('#original-logo-title').textContent(),'Original logo');
     assert.equal(await rightsPage.locator('#signature-asset-title').textContent(),'Signature image');
     assert.equal(await rightsPage.locator('#original-code-title').textContent(),'Original source code and other project materials');
     assert.ok(await rightsPage.locator('#copyright-basis-title').isVisible());
-    assert.equal(await rightsPage.locator('.sig-img').getAttribute('src'),'1.png');
+    assert.equal(await rightsPage.locator('.sig-img').getAttribute('src'),'AEON_CORE_Asset_Rights_Register_2027-01-01.png');
     assert.equal(await rightsPage.locator('.sig-caption').textContent(),'Signature: Ivan Rozumnyi (Rights Holder)');
     assert.equal(await rightsPage.locator('.sig-img').evaluate(image=>image.complete&&image.naturalWidth===626&&image.naturalHeight===386),true,'The register signature image must load at its intrinsic dimensions.');
     await rightsPage.close();
+    const fontRightsPage=await browser.newPage();
+    await fontRightsPage.goto('http://127.0.0.1:4173/AEON_CORE_Font_Rights_Register_2027-01-02.html',{waitUntil:'networkidle'});
+    assert.equal(await fontRightsPage.locator('.font-rights-card').getAttribute('src'),'AEON_CORE_Font_Rights_Register_2027-01-02.svg');
+    assert.ok((await fontRightsPage.locator('.font-rights-card').getAttribute('alt')).includes('AEON Axis'));
+    assert.ok((await fontRightsPage.locator('body').innerText()).includes('Ivan Rozumnyi'));
+    await fontRightsPage.close();
     const page=await newPage();
     await page.goto('http://127.0.0.1:4173/ru/',{waitUntil:'networkidle'});
     await assertStylesheets(page);
@@ -428,6 +434,8 @@ try{
     assert.equal(await englishPage.evaluate(()=>window.AEON_CORE_TEXT('ГЛАВНЫЙ ТЕЗИС','MAIN THESIS','ГОЛОВНА ТЕЗА')),'MAIN THESIS');
     const initialCoreContextEnglish=await englishPage.locator('#philosophy-context').innerText();
     assert.ok(initialCoreContextEnglish.length>40&&!/[А-Яа-яЁёІіЇїЄєҐґ]/.test(initialCoreContextEnglish),'The initial Core context must be generated in English.');
+    const fullEnglishCore=await englishPage.locator('#core-render .text-box').innerText();
+    assert.ok(fullEnglishCore.length>250&&!/[А-Яа-яЁёІіЇїЄєҐґ]/.test(fullEnglishCore),'The entire initial Core block must be generated in English.');
     await englishPage.evaluate(()=>window.openModal('privacy'));
     assert.equal(await englishPage.locator('#modal-title').textContent(),'Privacy notice');
     assert.ok(!/[А-Яа-яЁёІіЇєҐґ]/.test(await englishPage.locator('#modal-text').innerText()),'Privacy modal must be English.');
@@ -734,6 +742,8 @@ try{
     assert.equal(await ukrainianPage.evaluate(()=>window.AEON_CORE_TEXT('ГЛАВНЫЙ ТЕЗИС','MAIN THESIS','ГОЛОВНА ТЕЗА')),'ГОЛОВНА ТЕЗА');
     const initialCoreContextUkrainian=await ukrainianPage.locator('#philosophy-context').innerText();
     assert.ok(initialCoreContextUkrainian.length>40&&/[іїєґІЇЄҐ]/.test(initialCoreContextUkrainian)&&!/[ыэъёЫЭЪЁ]/.test(initialCoreContextUkrainian),'The initial Core context must be generated natively in Ukrainian.');
+    const fullUkrainianCore=await ukrainianPage.locator('#core-render .text-box').innerText();
+    assert.ok(fullUkrainianCore.length>250&&/[іїєґІЇЄҐ]/.test(fullUkrainianCore)&&!/[ыэъёЫЭЪЁ]/.test(fullUkrainianCore),'The entire initial Core block must be generated natively in Ukrainian.');
     await ukrainianPage.evaluate(()=>window.openModal('privacy'));
     assert.equal(await ukrainianPage.locator('#modal-title').textContent(),'Повідомлення про конфіденційність');
     assert.ok((await ukrainianPage.locator('#modal-text').innerText()).includes('Локальна обробка'));
