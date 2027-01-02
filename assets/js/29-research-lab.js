@@ -4,7 +4,7 @@
     const panels=dialog?.querySelector('.aeon-toolbox-content');
     if(!dialog||!tabs||!panels||dialog.querySelector('[data-tool-tab="research"]'))return;
     const storageKey='aeon_core_research_lab_v1';
-    const language=()=>window.AEON_LANG==='en'?'en':window.AEON_LANG==='uk'?'uk':'ru';
+    const language=()=>['en','uk'].includes(window.AEON_LANG)?window.AEON_LANG:['en','uk'].includes(document.documentElement.lang)?document.documentElement.lang:'ru';
     const copy={
         ru:{
             tab:'ИССЛЕДОВАНИЯ',
@@ -149,8 +149,10 @@
         uk:['Вплив інтерфейсів на концентрацію уваги','Доступність цифрових навчальних матеріалів','Стійкість міських громадських просторів','Ухвалення рішень за умов інформаційного перевантаження','Візуальна грамотність в інтерактивному середовищі']
     };
     const current=()=>copy[language()];
+    let generatedOutput='';
+    let lastMode='';
     const save=()=>{
-        try{localStorage.setItem(storageKey,JSON.stringify({topic:topic.value.slice(0,240),goal:goal.value.slice(0,1200),method:method.value,scope:scope.value,output:output.value.slice(0,180000)}));}
+        try{localStorage.setItem(storageKey,JSON.stringify({topic:topic.value.slice(0,240),goal:goal.value.slice(0,1200),method:method.value,scope:scope.value,output:output.value.slice(0,180000),generatedMode:generatedOutput&&output.value===generatedOutput?lastMode:''}));}
         catch(error){status.textContent=language()==='en'?'Draft could not be saved in this browser.':language()==='uk'?'Не вдалося зберегти чернетку в цьому браузері.':'Не удалось сохранить черновик в этом браузере.';}
     };
     const setOptions=(select,items,selected)=>{
@@ -185,57 +187,134 @@
         if(!status.textContent)status.textContent=l.ready;
     };
     const clean=value=>value.trim().replace(/\s+/g,' ').slice(0,1200);
+
     const build=(mode)=>{
-        const lang=language(),l=current(),subject=clean(topic.value)|| (lang==='en'?'A study of a selected topic':'Исследование выбранной темы');
-        const objective=clean(goal.value)||(lang==='en'?'Identify the main mechanisms, conditions, and measurable outcomes related to the topic.':lang==='uk'?'Визначити основні механізми, умови та вимірювані результати, пов’язані з темою.':'Выявить основные механизмы, условия и измеримые результаты, связанные с темой.');
+        const lang=language(),l=current();
+        const subject=clean(topic.value)||({
+            ru:'Исследование выбранной темы',
+            en:'A study of a selected topic',
+            uk:'Дослідження вибраної теми'
+        }[lang]);
+        const objective=clean(goal.value)||({
+            ru:'Выявить основные механизмы, условия и измеримые результаты, связанные с темой.',
+            en:'Identify the main mechanisms, conditions, and measurable outcomes related to the topic.',
+            uk:'Визначити основні механізми, умови та вимірювані результати, пов’язані з темою.'
+        }[lang]);
         const approach=words[method.value][lang];
-        const scopeText={
-            ru:{focused:'Ограничьте работу одним явлением, контекстом и чётко заданной группой или единицей анализа.',comparative:'Сопоставьте не менее двух случаев по одинаковым критериям и объясните, почему сравнение корректно.',longitudinal:'Зафиксируйте временные точки, стабильные показатели и возможные внешние изменения.',exploratory:'Сначала уточните карту понятий и неопределённости; не делайте широких выводов по ограниченным наблюдениям.'},
-            en:{focused:'Limit the work to one phenomenon, context, and clearly defined group or unit of analysis.',comparative:'Compare at least two cases using shared criteria and explain why the comparison is valid.',longitudinal:'Define time points, stable indicators, and possible external changes.',exploratory:'First map concepts and uncertainty; do not draw broad conclusions from limited observations.'},
-            uk:{focused:'Обмежте роботу одним явищем, контекстом і чітко визначеною групою або одиницею аналізу.',comparative:'Порівняйте щонайменше два випадки за однаковими критеріями та поясніть коректність порівняння.',longitudinal:'Визначте часові точки, сталі показники та можливі зовнішні зміни.',exploratory:'Спочатку окресліть поняття й невизначеність; не робіть широких висновків з обмежених спостережень.'}
-        }[lang][scope.value];
+        const locale={
+            ru:{
+                title:{brief:'ПАСПОРТ ИССЛЕДОВАНИЯ',matrix:'МАТРИЦА МЕТОДОВ И ИЗМЕРЕНИЙ',review:'КАРТА ЛИТЕРАТУРНОГО ОБЗОРА'},
+                question:'Исследовательский вопрос',questionBody:'Каким образом и при каких условиях тема «'+subject+'» связана с поставленной целью?',
+                objective:'Цель и границы',hypothesis:'Рабочая гипотеза',hypothesisBody:'Изменение выбранных условий может быть связано с измеримым изменением целевого результата. Это проверяемое предположение, а не установленный факт.',
+                concepts:'Понятия и переменные',conceptsBody:'Определите центральное понятие, наблюдаемые индикаторы, независимые факторы, зависимые результаты и возможные смешивающие переменные. Укажите способ измерения или кодирования каждого элемента.',
+                methodology:'Методология',sampling:'Выборка и материалы',samplingBody:'Определите генеральную совокупность, критерии включения и исключения, логику отбора, источники данных, версии инструментов и порядок ведения записей.',
+                analysis:'Стратегия анализа',analysisBody:'Опишите очистку данных, кодирование или статистические тесты, критерии сравнения, представление неопределённости и работу с противоречивыми наблюдениями.',
+                quality:'Контроль качества',qualityBody:'Заранее задайте индикаторы, фиксируйте отклонения, сохраняйте воспроизводимый ход анализа и отделяйте поисковые результаты от подтверждающих тестов.',
+                ethics:'Этика и меры защиты',ethicsBody:'Проверьте информированное согласие, минимизацию данных, конфиденциальность, доступность, риск вреда и возможность отказаться от участия.',
+                limits:'Ограничения и результаты',limitsBody:'Укажите, что дизайн не позволяет доказать, какие допущения остаются неопределёнными и какие результаты будут подготовлены: набор данных, анализ, отчёт или прототип.',
+                selectedMethod:'Выбранный метод',unit:'Единица анализа',unitBody:'Определите, является ли единицей анализа человек, команда, документ, событие, система или временной интервал.',
+                collection:'Сбор данных',collectionBody:'Укажите инструмент, основу выборки, график сбора, метаданные и проверки качества.',
+                variables:'Переменные и индикаторы',variablesBody:'Независимый фактор: рассматриваемое условие или воздействие.\nЗависимый результат: измеряемый показатель.\nКонтрольные переменные: альтернативные влияния, которые необходимо учитывать.\nОперациональное определение: точное правило измерения каждого понятия.',
+                procedure:'Процедура анализа',procedureBody:'Определите преобразования, правила кодирования, группы сравнения, обработку пропусков и критерии интерпретации значимых различий.',
+                validity:'Угрозы достоверности',validityBody:'Необходимо явно отслеживать смещение отбора, ошибки измерения, смешивающие факторы, влияние наблюдателя, малую выборку и изменение контекста.',
+                central:'Центральный вопрос обзора',centralBody:'Что известно по теме «'+subject+'», в чём сходятся результаты и какие вопросы остаются дискуссионными?',
+                groups:'Группы поисковых понятий',groupsBody:'Основное понятие: '+subject+'\nТермины механизмов: причины, пути воздействия, посредники и эффекты.\nКонтекстные термины: группа, регион, период и условия.\nТермины методов: измерение, сравнение, оценка и воспроизведение.',
+                inclusion:'Правила включения и исключения',inclusionBody:'До отбора задайте период публикации, язык, популяцию, методы, тип документа, релевантность и минимальные требования к качеству описания.',
+                extraction:'Таблица извлечения данных',extractionBody:'Для каждого источника фиксируйте вопрос, дизайн, выборку, измерения, основной результат, неопределённость, ограничения, финансирование и конфликт интересов.',
+                synthesis:'Тематический синтез',synthesisBody:'Группируйте свидетельства по механизмам, контекстам, методам и результатам. Сопоставляйте сходства и различия, а не просто перечисляйте публикации.',
+                gaps:'Пробелы в исследованиях',gapsBody:'Ищите недостаточно представленные группы, короткие периоды наблюдения, несогласованные измерения, отсутствие повторений и необъяснённые противоречия.',
+                verification:'Проверка и обобщение',verificationBody:'Отдавайте приоритет первичным исследованиям и официальным наборам данных, проверяйте библиографию и методы, отделяйте утверждение источника от собственной интерпретации. Генератор не ищет и не проверяет публикации.',
+                scope:{focused:'Ограничьте работу одним явлением, контекстом и чётко заданной группой или единицей анализа.',comparative:'Сопоставьте не менее двух случаев по одинаковым критериям и объясните, почему сравнение корректно.',longitudinal:'Зафиксируйте временные точки, стабильные показатели и возможные внешние изменения.',exploratory:'Сначала уточните карту понятий и неопределённости; не делайте широких выводов по ограниченным наблюдениям.'}
+            },
+            en:{
+                title:{brief:'RESEARCH DESIGN BRIEF',matrix:'METHOD AND MEASUREMENT MATRIX',review:'LITERATURE REVIEW MAP'},
+                question:'Research question',questionBody:'How and under what conditions does “'+subject+'” relate to the stated objective?',
+                objective:'Objective and scope',hypothesis:'Working hypothesis',hypothesisBody:'A clearly defined change in the selected conditions may be associated with a measurable difference in the target outcome. Treat this as a proposition to test, not an established fact.',
+                concepts:'Concepts and variables',conceptsBody:'Define the central concept, observable indicators, independent factors, dependent outcomes, and relevant confounders. State how each item will be measured or coded.',
+                methodology:'Methodology',sampling:'Sampling and materials',samplingBody:'Specify the population, inclusion and exclusion criteria, sampling logic, data sources, instrument versions, and record-keeping procedure.',
+                analysis:'Analysis strategy',analysisBody:'Describe data cleaning, coding or statistical tests, comparison criteria, uncertainty reporting, and a plan for contradictory observations.',
+                quality:'Quality controls',qualityBody:'Predefine indicators, record deviations, retain a reproducible analysis trail, and separate exploratory findings from confirmatory tests.',
+                ethics:'Ethics and safeguards',ethicsBody:'Check informed consent, data minimization, privacy, accessibility, risk of harm, and the ability to withdraw where participants are involved.',
+                limits:'Limitations and expected outputs',limitsBody:'State what the design cannot establish, which assumptions remain uncertain, and what deliverables will be produced: dataset, analysis, report, or prototype.',
+                selectedMethod:'Selected method',unit:'Unit of analysis',unitBody:'Define whether the unit is a person, team, document, event, system, or time interval.',
+                collection:'Data collection',collectionBody:'Specify the instrument, sampling frame, collection schedule, metadata, and quality checks.',
+                variables:'Variables and indicators',variablesBody:'Independent factor: the condition or exposure being examined.\nDependent outcome: the result to be measured.\nControl variables: alternative influences to record.\nOperational definition: the exact rule used to measure each concept.',
+                procedure:'Analysis procedure',procedureBody:'Define transformations, coding rules, comparison groups, treatment of missing values, and the threshold for interpreting meaningful differences.',
+                validity:'Threats to validity',validityBody:'Selection bias, measurement error, confounding, observer effects, small samples, and context changes should be tracked explicitly.',
+                central:'Central review question',centralBody:'What is known about “'+subject+'”, where do findings converge, and which questions remain contested?',
+                groups:'Search concept groups',groupsBody:'Core concept: '+subject+'\nMechanism terms: causes, pathways, mediators, and effects.\nContext terms: population, location, period, and setting.\nMethod terms: measurement, comparison, evaluation, and replication.',
+                inclusion:'Inclusion and exclusion rules',inclusionBody:'Define publication period, language, population, methods, document type, relevance, and minimum reporting quality before screening.',
+                extraction:'Evidence extraction table',extractionBody:'For each source record: question, design, sample, measures, main result, uncertainty, limitations, funding, and conflicts of interest.',
+                synthesis:'Thematic synthesis',synthesisBody:'Group evidence by mechanisms, contexts, methods, and outcomes. Compare similarities and differences rather than listing papers one by one.',
+                gaps:'Research gaps',gapsBody:'Look for underrepresented groups, short follow-up periods, inconsistent measures, missing replications, and unexplained contradictory findings.',
+                verification:'Verification and synthesis',verificationBody:'Prioritize primary studies and official datasets, verify bibliographic details, assess methods, and distinguish a source claim from your interpretation. This generator does not retrieve or verify publications.',
+                scope:{focused:'Limit the work to one phenomenon, context, and clearly defined group or unit of analysis.',comparative:'Compare at least two cases using shared criteria and explain why the comparison is valid.',longitudinal:'Define time points, stable indicators, and possible external changes.',exploratory:'First map concepts and uncertainty; do not draw broad conclusions from limited observations.'}
+            },
+            uk:{
+                title:{brief:'ПАСПОРТ ДОСЛІДЖЕННЯ',matrix:'МАТРИЦЯ МЕТОДІВ І ВИМІРЮВАНЬ',review:'МАПА ОГЛЯДУ ЛІТЕРАТУРИ'},
+                question:'Дослідницьке запитання',questionBody:'Як і за яких умов тема «'+subject+'» пов’язана з визначеною метою?',
+                objective:'Мета та межі',hypothesis:'Робоча гіпотеза',hypothesisBody:'Зміна вибраних умов може бути пов’язана з вимірюваною зміною цільового результату. Розглядайте це як припущення для перевірки, а не як установлений факт.',
+                concepts:'Поняття та змінні',conceptsBody:'Визначте центральне поняття, спостережувані показники, незалежні чинники, залежні результати та можливі змішувальні змінні. Укажіть спосіб вимірювання або кодування кожного елемента.',
+                methodology:'Методологія',sampling:'Вибірка та матеріали',samplingBody:'Визначте генеральну сукупність, критерії залучення й виключення, логіку добору, джерела даних, версії інструментів і порядок ведення записів.',
+                analysis:'Стратегія аналізу',analysisBody:'Опишіть очищення даних, кодування або статистичні тести, критерії порівняння, подання невизначеності та спосіб роботи із суперечливими спостереженнями.',
+                quality:'Контроль якості',qualityBody:'Заздалегідь визначте показники, фіксуйте відхилення, зберігайте відтворюваний перебіг аналізу й відокремлюйте пошукові результати від підтверджувальних тестів.',
+                ethics:'Етика та заходи захисту',ethicsBody:'Перевірте інформовану згоду, мінімізацію даних, конфіденційність, доступність, ризик шкоди та можливість відмовитися від участі.',
+                limits:'Обмеження й очікувані результати',limitsBody:'Зазначте, чого цей дизайн не дає змоги встановити, які припущення залишаються невизначеними та які результати буде підготовлено: набір даних, аналіз, звіт або прототип.',
+                selectedMethod:'Обраний метод',unit:'Одиниця аналізу',unitBody:'Визначте, чи є одиницею аналізу людина, команда, документ, подія, система або часовий інтервал.',
+                collection:'Збирання даних',collectionBody:'Укажіть інструмент, основу вибірки, графік збирання, метадані та перевірки якості.',
+                variables:'Змінні та показники',variablesBody:'Незалежний чинник: умова або вплив, що розглядається.\nЗалежний результат: показник, який потрібно виміряти.\nКонтрольні змінні: альтернативні впливи, які слід зафіксувати.\nОпераційне визначення: точне правило вимірювання кожного поняття.',
+                procedure:'Процедура аналізу',procedureBody:'Визначте перетворення даних, правила кодування, групи порівняння, обробку пропущених значень і поріг інтерпретації змістовних відмінностей.',
+                validity:'Загрози валідності',validityBody:'Потрібно явно відстежувати зміщення добору, помилки вимірювання, змішувальні чинники, вплив спостерігача, малу вибірку та зміни контексту.',
+                central:'Центральне запитання огляду',centralBody:'Що відомо про тему «'+subject+'», у чому збігаються результати та які питання залишаються дискусійними?',
+                groups:'Групи пошукових понять',groupsBody:'Основне поняття: '+subject+'\nТерміни механізмів: причини, шляхи впливу, посередники та ефекти.\nКонтекстні терміни: група, місце, період та умови.\nТерміни методів: вимірювання, порівняння, оцінювання та відтворення.',
+                inclusion:'Критерії залучення та виключення',inclusionBody:'До початку відбору визначте період публікацій, мову, популяцію, методи, тип документа, релевантність і мінімальні вимоги до якості опису.',
+                extraction:'Таблиця вилучення даних',extractionBody:'Для кожного джерела фіксуйте запитання, дизайн, вибірку, вимірювання, основний результат, невизначеність, обмеження, фінансування та конфлікти інтересів.',
+                synthesis:'Тематичний синтез',synthesisBody:'Групуйте свідчення за механізмами, контекстами, методами та результатами. Порівнюйте подібності й відмінності, а не просто перелічуйте публікації.',
+                gaps:'Прогалини в дослідженнях',gapsBody:'Шукайте недостатньо представлені групи, короткі періоди спостереження, неузгоджені вимірювання, відсутність повторних досліджень і непояснені суперечливі результати.',
+                verification:'Перевірка та узагальнення',verificationBody:'Надавайте перевагу первинним дослідженням і офіційним наборам даних, перевіряйте бібліографічні відомості й методи, відокремлюйте твердження джерела від власної інтерпретації. Цей генератор не шукає й не перевіряє публікації.',
+                scope:{focused:'Обмежте роботу одним явищем, контекстом і чітко визначеною групою або одиницею аналізу.',comparative:'Порівняйте щонайменше два випадки за однаковими критеріями та поясніть коректність порівняння.',longitudinal:'Визначте часові точки, сталі показники та можливі зовнішні зміни.',exploratory:'Спочатку окресліть поняття й невизначеність; не робіть широких висновків з обмежених спостережень.'}
+            }
+        }[lang];
+        const scopeText=locale.scope[scope.value];
         const section=(title,body)=>title+'\n'+body;
-        let documentTitle='',sections=[];
+        let sections=[];
         if(mode==='brief'){
-            documentTitle=lang==='en'?'RESEARCH DESIGN BRIEF':lang==='uk'?'ПАСПОРТ ДОСЛІДЖЕННЯ':'ПАСПОРТ ИССЛЕДОВАНИЯ';
-            const content=[
-                ['01 · '+(lang==='en'?'Research question':'Исследовательский вопрос'),lang==='en'?'How and under what conditions does “'+subject+'” relate to the stated objective?':'Каким образом и при каких условиях тема «'+subject+'» связана с поставленной целью?'],
-                ['02 · '+(lang==='en'?'Objective and scope':'Цель и границы'),objective+'\n'+scopeText],
-                ['03 · '+(lang==='en'?'Working hypothesis':'Рабочая гипотеза'),lang==='en'?'A clearly defined change in the selected conditions may be associated with a measurable difference in the target outcome. Treat this as a proposition to test, not an established fact.':'Изменение выбранных условий может быть связано с измеримым изменением целевого результата. Это проверяемое предположение, а не установленный факт.'],
-                ['04 · '+(lang==='en'?'Concepts and variables':'Понятия и переменные'),lang==='en'?'Define the central concept, observable indicators, independent factors, dependent outcomes, and relevant confounders. State how each item will be measured or coded.':'Определите центральное понятие, наблюдаемые индикаторы, независимые факторы, зависимые результаты и возможные смешивающие переменные. Укажите способ измерения или кодирования каждого элемента.'],
-                ['05 · '+(lang==='en'?'Methodology':'Методология'),approach],
-                ['06 · '+(lang==='en'?'Sampling and materials':'Выборка и материалы'),lang==='en'?'Specify the population, inclusion and exclusion criteria, sampling logic, data sources, instrument versions, and record-keeping procedure.':'Определите генеральную совокупность, критерии включения и исключения, логику отбора, источники данных, версии инструментов и порядок ведения записей.'],
-                ['07 · '+(lang==='en'?'Analysis strategy':'Стратегия анализа'),lang==='en'?'Describe data cleaning, coding or statistical tests, comparison criteria, uncertainty reporting, and a plan for contradictory observations.':'Опишите очистку данных, кодирование или статистические тесты, критерии сравнения, представление неопределённости и работу с противоречивыми наблюдениями.'],
-                ['08 · '+(lang==='en'?'Quality controls':'Контроль качества'),lang==='en'?'Predefine indicators, record deviations, retain a reproducible analysis trail, and separate exploratory findings from confirmatory tests.':'Заранее задайте индикаторы, фиксируйте отклонения, сохраняйте воспроизводимый ход анализа и отделяйте поисковые результаты от подтверждающих тестов.'],
-                ['09 · '+(lang==='en'?'Ethics and safeguards':'Этика и меры защиты'),lang==='en'?'Check informed consent, data minimization, privacy, accessibility, risk of harm, and the ability to withdraw where participants are involved.':'Проверьте информированное согласие, минимизацию данных, конфиденциальность, доступность, риск вреда и возможность отказаться от участия.'],
-                ['10 · '+(lang==='en'?'Limits and expected outputs':'Ограничения и результаты'),lang==='en'?'State what the design cannot establish, which assumptions remain uncertain, and what deliverables will be produced: dataset, analysis, report, or prototype.':'Укажите, что дизайн не позволяет доказать, какие допущения остаются неопределёнными и какие результаты будут подготовлены: набор данных, анализ, отчёт или прототип.']
-            ];
-            sections=content.map(item=>section(item[0],item[1]));
-        }else if(mode==='matrix'){
-            documentTitle=lang==='en'?'METHOD AND MEASUREMENT MATRIX':lang==='uk'?'МАТРИЦЯ МЕТОДІВ І ВИМІРЮВАНЬ':'МАТРИЦА МЕТОДОВ И ИЗМЕРЕНИЙ';
             sections=[
-                section(lang==='en'?'Research objective':'Цель исследования',objective),
-                section(lang==='en'?'Selected method':'Выбранный метод',approach),
-                section(lang==='en'?'Unit of analysis':'Единица анализа',lang==='en'?'Define whether the unit is a person, team, document, event, system, or time interval.':'Определите, является ли единицей анализа человек, команда, документ, событие, система или временной интервал.'),
-                section(lang==='en'?'Data collection':'Сбор данных',lang==='en'?'Specify the instrument, sampling frame, collection schedule, metadata, and quality checks.':'Укажите инструмент, основу выборки, график сбора, метаданные и проверки качества.'),
-                section(lang==='en'?'Variables and indicators':'Переменные и индикаторы',lang==='en'?'Independent factor: the condition or exposure being examined.\nDependent outcome: the result to be measured.\nControl variables: alternative influences to record.\nOperational definition: the exact rule used to measure each concept.':'Независимый фактор: рассматриваемое условие или воздействие.\nЗависимый результат: измеряемый показатель.\nКонтрольные переменные: альтернативные влияния, которые необходимо учитывать.\nОперациональное определение: точное правило измерения каждого понятия.'),
-                section(lang==='en'?'Analysis procedure':'Процедура анализа',lang==='en'?'Define transformations, coding rules, comparison groups, treatment of missing values, and the threshold for interpreting meaningful differences.':'Определите преобразования, правила кодирования, группы сравнения, обработку пропусков и критерии интерпретации значимых различий.'),
-                section(lang==='en'?'Threats to validity':'Угрозы достоверности',lang==='en'?'Selection bias, measurement error, confounding, observer effects, small samples, and context changes should be tracked explicitly.':'Необходимо явно отслеживать смещение отбора, ошибки измерения, смешивающие факторы, влияние наблюдателя, малую выборку и изменение контекста.')
+                section('01 · '+locale.question,locale.questionBody),
+                section('02 · '+locale.objective,objective+'\n'+scopeText),
+                section('03 · '+locale.hypothesis,locale.hypothesisBody),
+                section('04 · '+locale.concepts,locale.conceptsBody),
+                section('05 · '+locale.methodology,approach),
+                section('06 · '+locale.sampling,locale.samplingBody),
+                section('07 · '+locale.analysis,locale.analysisBody),
+                section('08 · '+locale.quality,locale.qualityBody),
+                section('09 · '+locale.ethics,locale.ethicsBody),
+                section('10 · '+locale.limits,locale.limitsBody)
+            ];
+        }else if(mode==='matrix'){
+            sections=[
+                section(locale.objective,objective),
+                section(locale.selectedMethod,approach),
+                section(locale.unit,locale.unitBody),
+                section(locale.collection,locale.collectionBody),
+                section(locale.variables,locale.variablesBody),
+                section(locale.procedure,locale.procedureBody),
+                section(locale.validity,locale.validityBody)
             ];
         }else{
-            documentTitle=lang==='en'?'LITERATURE REVIEW MAP':lang==='uk'?'КАРТА ОГЛЯДУ ЛІТЕРАТУРИ':'КАРТА ЛИТЕРАТУРНОГО ОБЗОРА';
             sections=[
-                section(lang==='en'?'Central review question':'Центральный вопрос обзора',lang==='en'?'What is known about “'+subject+'”, where do findings converge, and which questions remain contested?':'Что известно по теме «'+subject+'», в чём сходятся результаты и какие вопросы остаются дискуссионными?'),
-                section(lang==='en'?'Search concept groups':'Группы поисковых понятий',lang==='en'?'Core concept: '+subject+'\nMechanism terms: causes, pathways, mediators, and effects.\nContext terms: population, location, period, and setting.\nMethod terms: measurement, comparison, evaluation, and replication.':'Основное понятие: '+subject+'\nТермины механизмов: причины, пути воздействия, посредники и эффекты.\nКонтекстные термины: группа, регион, период и условия.\nТермины методов: измерение, сравнение, оценка и воспроизведение.'),
-                section(lang==='en'?'Inclusion and exclusion rules':'Правила включения и исключения',lang==='en'?'Define publication period, language, population, methods, document type, relevance, and minimum reporting quality before screening.':'До отбора задайте период публикации, язык, популяцию, методы, тип документа, релевантность и минимальные требования к качеству описания.'),
-                section(lang==='en'?'Evidence extraction table':'Таблица извлечения данных',lang==='en'?'For each source record: question, design, sample, measures, main result, uncertainty, limitations, funding, and conflicts of interest.':'Для каждого источника фиксируйте вопрос, дизайн, выборку, измерения, основной результат, неопределённость, ограничения, финансирование и конфликт интересов.'),
-                section(lang==='en'?'Thematic synthesis':'Тематический синтез',lang==='en'?'Group evidence by mechanisms, contexts, methods, and outcomes. Compare similarities and differences rather than listing papers one by one.':'Группируйте свидетельства по механизмам, контекстам, методам и результатам. Сопоставляйте сходства и различия, а не просто перечисляйте публикации.'),
-                section(lang==='en'?'Research gaps':'Пробелы в исследованиях',lang==='en'?'Look for underrepresented groups, short follow-up periods, inconsistent measures, missing replications, and unexplained contradictory findings.':'Ищите недостаточно представленные группы, короткие периоды наблюдения, несогласованные измерения, отсутствие повторений и необъяснённые противоречия.'),
-                section(lang==='en'?'Verification and synthesis':'Проверка и обобщение',lang==='en'?'Prioritize primary studies and official datasets, verify bibliographic details, assess methods, and distinguish a source claim from your interpretation. This generator does not retrieve or verify publications.':'Отдавайте приоритет первичным исследованиям и официальным наборам данных, проверяйте библиографию и методы, отделяйте утверждение источника от собственной интерпретации. Генератор не ищет и не проверяет публикации.')
+                section(locale.central,locale.centralBody),
+                section(locale.groups,locale.groupsBody),
+                section(locale.inclusion,locale.inclusionBody),
+                section(locale.extraction,locale.extractionBody),
+                section(locale.synthesis,locale.synthesisBody),
+                section(locale.gaps,locale.gapsBody),
+                section(locale.verification,locale.verificationBody)
             ];
         }
-        output.value=[documentTitle,subject,'',...sections,'',l.note].join('\n\n');
-        if(window.AEON_LANG==='uk'&&typeof window.AEON_TRANSLATE==='function')output.value=window.AEON_TRANSLATE(output.value,'uk');
+        output.value=[locale.title[mode],subject,'',...sections].join('\n\n');
+        lastMode=mode;
+        generatedOutput=output.value;
         status.textContent=l.generated;
         save();
     };
@@ -266,6 +345,7 @@
                 if(typeof saved.method==='string')method.value=saved.method;
                 if(typeof saved.scope==='string')scope.value=saved.scope;
                 if(typeof saved.output==='string')output.value=saved.output.slice(0,180000);
+                if(['brief','matrix','review'].includes(saved.generatedMode)){lastMode=saved.generatedMode;generatedOutput=output.value;}
             }
         }catch(error){}
     };
@@ -273,7 +353,7 @@
     goal.addEventListener('input',save);
     method.addEventListener('change',save);
     scope.addEventListener('change',save);
-    output.addEventListener('input',save);
+    output.addEventListener('input',()=>{if(output.value!==generatedOutput)generatedOutput='';save();});
     panel.querySelectorAll('[data-research-build]').forEach(control=>control.addEventListener('click',()=>build(control.dataset.researchBuild)));
     get('aeon-research-random').addEventListener('click',()=>{
         const list=randomTopics[language()];
@@ -288,5 +368,10 @@
     });
     render();
     restore();
-    window.addEventListener('aeon:languagechange',render);
+    window.addEventListener('aeon:languagechange',()=>{
+        const regenerate=Boolean(generatedOutput&&output.value===generatedOutput&&lastMode);
+        render();
+        if(regenerate)build(lastMode);
+        else status.textContent=current().ready;
+    });
 })();
