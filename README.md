@@ -1,6 +1,6 @@
 # AEON CORE
 
-[Українська](README.uk.md) | [Русский](README.ru.md) | **English**
+[Ukrainian](README.uk.md) | [Russian](README.ru.md) | **English**
 
 AEON CORE is a local-first, browser-based workspace for philosophical idea generation, structured writing, procedural visual art, synthesized ambient audio, reading, and personal archiving.
 
@@ -12,9 +12,9 @@ AEON CORE is a local-first, browser-based workspace for philosophical idea gener
 **Public contact:** exmoril.one@gmail.com  
 **Initial operating and distribution country:** Ukraine
 
-**Security policy:** [Українська](SECURITY.uk.md) | [Русский](SECURITY.ru.md) | [English](SECURITY.md)
+**Security policy:** [Ukrainian](SECURITY.uk.md) | [Russian](SECURITY.ru.md) | [English](SECURITY.md)
 
-**License:** [Українська](LICENSE.uk.md) | [Русский](LICENSE.ru.md) | [English](LICENSE)
+**License:** [Ukrainian](LICENSE.uk.md) | [Russian](LICENSE.ru.md) | [English](LICENSE)
 
 The application is a static client-side project. Its generators use templates, seeded procedural logic, Canvas, and browser APIs. It is not a hosted AI model, chatbot, research engine, or fact-checking service.
 
@@ -23,7 +23,7 @@ The application is a static client-side project. Its generators use templates, s
 - [Documentation index](docs/README.md)
 - [Accessibility statement](docs/en/quality/ACCESSIBILITY.md)
 - [Contributing](CONTRIBUTING.md)
-- [Code of Conduct — English translation](docs/en/community/CODE_OF_CONDUCT.md) · [Каноническая русская версия](docs/ru/community/CODE_OF_CONDUCT.md) · [Український переклад](docs/uk/community/CODE_OF_CONDUCT.md)
+- [Code of Conduct — English version](docs/en/community/CODE_OF_CONDUCT.md) · [Russian canonical version](docs/ru/community/CODE_OF_CONDUCT.md) · [Ukrainian translation](docs/uk/community/CODE_OF_CONDUCT.md)
 - [Privacy and data handling](PRIVACY.md)
 - [Support](SUPPORT.md)
 - [Promotion kit](docs/marketing/PROMOTION_KIT.md)
@@ -145,7 +145,7 @@ The interface also includes swipe navigation, keyboard controls, an automatic ge
 The interface is available in Ukrainian, Russian, and English. The `/uk/`, `/ru/`, and `/en/` routes share the same application modules:
 
 - **AUTO** uses the preferred language reported by the browser.
-- **РУССКИЙ** selects Russian.
+- **RUSSIAN** selects Russian.
 - **ENGLISH** selects English.
 
 The selection is stored in the current browser profile. A website cannot directly read the Windows display-language setting. AUTO uses `navigator.language` and `navigator.languages`; browser language preferences commonly follow the operating-system language, but may be configured independently.
