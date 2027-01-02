@@ -14,6 +14,50 @@ const aeonCoreText = (ru,en,uk) => {
 window.AEON_CORE_LANGUAGE = aeonCoreLanguage;
 window.AEON_CORE_TEXT = aeonCoreText;
 
+
+const coreToastTranslations = new Map([
+    ['Новая уникальная композиция запущена',['A new generative composition has started','Створено нову генеративну композицію']],
+    ['Музыка приостановлена',['Music paused','Музику призупинено']],
+    ['Генеративная музыка продолжена',['Generative music resumed','Генеративну музику відновлено']],
+    ['Не удалось запустить аудио. Проверьте поддержку Web Audio API',['Audio could not start. Check Web Audio API support.','Не вдалося запустити аудіо. Перевірте підтримку Web Audio API.']],
+    ['Авто-синтез остановлен',['Automatic synthesis stopped','Автосинтез зупинено']],
+    ['Авто-синтез запущен (9 сек)',['Automatic synthesis started (9 sec)','Автосинтез запущено (9 с)']],
+    ['Введите мастер-пароль',['Enter the master password','Введіть майстер-пароль']],
+    ['Пароль сейфа должен содержать минимум 4 символа',['The vault password must contain at least 4 characters','Пароль сейфа має містити щонайменше 4 символи']],
+    ['Сейф открыт, но контрольная метка не совпала',['The vault opened, but its integrity marker did not match','Сейф відкрито, але контрольна позначка не збігається']],
+    ['Неверный мастер-пароль или повреждённый файл сейфа',['Incorrect master password or damaged vault file','Неправильний майстер-пароль або пошкоджений файл сейфа']],
+    ['Сначала расшифруйте сейф паролем',['Unlock the vault with its password first','Спочатку розблокуйте сейф за допомогою пароля']],
+    ['Мастер-пароль установлен • Сейф зашифрован AES-256-GCM',['Master password set • Vault encrypted with AES-256-GCM','Майстер-пароль встановлено • Сейф зашифровано за допомогою AES-256-GCM']],
+    ['Не удалось зашифровать сейф: требуется браузер с поддержкой Web Crypto',['Could not encrypt the vault: a browser with Web Crypto support is required','Не вдалося зашифрувати сейф: потрібен браузер із підтримкою Web Crypto']],
+    ['Мастер-пароль снят • Данные защищены ключом этого браузера',['Master password removed • Data protected by this browser’s key','Майстер-пароль знято • Дані захищено ключем цього браузера']],
+    ['Сейф заблокирован • Данные скрыты до ввода пароля',['Vault locked • Data hidden until the password is entered','Сейф заблоковано • Дані приховано до введення пароля']],
+    ['Сначала установите мастер-пароль',['Set a master password first','Спочатку встановіть майстер-пароль']],
+    ['Сейф заблокирован • Откройте «Сейф» и введите мастер-пароль',['Vault locked • Open Vault and enter the master password','Сейф заблоковано • Відкрийте «Сейф» і введіть майстер-пароль']],
+    ['Подписанный постер PNG сохранён',['Signed PNG poster saved','Підписаний постер PNG збережено']],
+    ['Сначала откройте сейф',['Unlock the vault first','Спочатку відкрийте сейф']],
+    ['Архив пуст',['The archive is empty','Архів порожній']],
+    ['Зашифрованный контейнер .AEON экспортирован',['Encrypted .AEON container exported','Зашифрований контейнер .AEON експортовано']],
+    ['Экспорт не выполнен: Web Crypto недоступен',['Export failed: Web Crypto is unavailable','Експорт не виконано: Web Crypto недоступний']],
+    ['Архив JSON экспортирован',['JSON archive exported','Архів JSON експортовано']],
+    ['Трактат сохранён в Markdown (.MD)',['Essay saved as Markdown (.MD)','Трактат збережено у Markdown (.MD)']],
+    ['Не удалось прочитать выбранный файл',['Could not read the selected file','Не вдалося прочитати вибраний файл']],
+    ['Новых записей нет: файл пуст или все блоки уже в архиве',['No new entries: the file is empty or all blocks are already in the archive','Нових записів немає: файл порожній або всі блоки вже є в архіві']]
+]);
+const localizeCoreToast = value => {
+    const message = String(value ?? '');
+    const language = aeonCoreLanguage();
+    if (language === 'ru') return message;
+    const exact = coreToastTranslations.get(message.trim());
+    if (exact) return message.replace(message.trim(),exact[language === 'en' ? 0 : 1]);
+    const volume = message.match(/^Громкость музыки:\s*(\d+)%$/);
+    if (volume) return language === 'en' ? 'Music volume: '+volume[1]+'%' : 'Гучність музики: '+volume[1]+'%';
+    const opened = message.match(/^Сейф открыт • Записей: (\d+)$/);
+    if (opened) return language === 'en' ? 'Vault opened • Entries: '+opened[1] : 'Сейф відкрито • Записів: '+opened[1];
+    const imported = message.match(/^Импортировано блоков: (\d+)$/);
+    if (imported) return language === 'en' ? 'Blocks imported: '+imported[1] : 'Імпортовано блоків: '+imported[1];
+    return typeof window.AEON_TRANSLATE === 'function' ? window.AEON_TRANSLATE(message,language) : message;
+};
+
 const escapeHtml = str => String(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -27,7 +71,7 @@ const isModalOpen = () => {
 };
 
 const showToast = m => {
-    if (typeof m === 'string' && aeonCoreLanguage() !== 'ru' && typeof window.AEON_TRANSLATE === 'function') m = window.AEON_TRANSLATE(m,aeonCoreLanguage());
+    if (typeof m === 'string') m = localizeCoreToast(m);
     const area = document.getElementById('toast-area');
     if (!area) return;
     const d = document.createElement('div');
@@ -3033,7 +3077,7 @@ const renderVaultModalContent = () => {
     if (isVaultLocked) {
         return `<p><strong>${aeonCoreText('Статус хранилища','Vault status','Стан сховища')}:</strong> ${aeonCoreText('Заблокировано шифрованием','Locked with','Заблоковано шифруванням')} <code>AES-256-GCM</code> ${aeonCoreText('с производным ключом','using a derived key','із похідним ключем')} <code>PBKDF2-SHA512</code>. ${aeonCoreText('Введите мастер-пароль для доступа к сохранённым блокам.','Enter the master password to access saved blocks.','Введіть майстер-пароль, щоб отримати доступ до збережених блоків.')}</p>
             <div style="display:flex; flex-direction:column; gap:12px; margin-top:16px;">
-                <input type="password" id="vault-modal-unlock" class="vault-input" placeholder="${aeonCoreText('Введите мастер-пароль...','Enter the master password...','Введіть майстер-пароль...')}" onkeydown="if(event.key==='Enter') unlockVaultWithPassphrase()">
+                <input type="password" id="vault-modal-unlock" class="vault-input" autocomplete="current-password" aria-label="${aeonCoreText('Мастер-пароль','Master password','Майстер-пароль')}" placeholder="${aeonCoreText('Введите мастер-пароль...','Enter the master password...','Введіть майстер-пароль...')}" onkeydown="if(event.key==='Enter') unlockVaultWithPassphrase()">
                 <div style="display:flex; gap:10px; flex-wrap:wrap;">
                     <button class="btn btn-primary" style="flex:1;" onclick="unlockVaultWithPassphrase()">${aeonCoreText('Расшифровать сейф','Decrypt vault','Розшифрувати сейф')}</button>
                     <button class="btn btn-danger" onclick="clearArchive()">${aeonCoreText('Сбросить сейф','Reset vault','Скинути сейф')}</button>
@@ -3043,7 +3087,7 @@ const renderVaultModalContent = () => {
     return `<p><strong>${aeonCoreText('Многоуровневая криптография','Layered cryptography','Багаторівнева криптографія')}:</strong> ${aeonCoreText('Все сохранённые блоки автоматически шифруются алгоритмом','All saved blocks are encrypted with','Усі збережені блоки автоматично шифруються алгоритмом')} <code>AES-256-GCM</code> (${aeonCoreText('210 000 итераций','210,000 iterations of','210 000 ітерацій')} <code>PBKDF2-SHA512</code>, 192-${aeonCoreText('битная соль','bit salt','бітна сіль')}, 96-${aeonCoreText('битный вектор IV','bit IV','бітний вектор IV')}) ${aeonCoreText('и проверяются механизмом аутентичности AES-GCM.','and verified by the AES-GCM authentication mechanism.','та перевіряються механізмом автентифікації AES-GCM.')}</p>
         <p><strong>${aeonCoreText('Персональный мастер-пароль','Personal master password','Персональний майстер-пароль')}:</strong> ${aeonCoreText('Установите собственный пароль для полной блокировки архива при закрытии сессии или используйте экспорт в зашифрованный контейнер','Set your own password to lock the archive when the session ends, or export it to an encrypted','Установіть власний пароль для повного блокування архіву після завершення сеансу або експортуйте його до зашифрованого контейнера')} <code>.AEON</code>.</p>
         <div style="display:flex; flex-direction:column; gap:12px; margin-top:16px;">
-            <input type="password" id="vault-new-pass" class="vault-input" placeholder="${aeonCoreText('Новый мастер-пароль (минимум 12 символов)...','New master password (at least 12 characters)...','Новий майстер-пароль (щонайменше 12 символів)...')}" onkeydown="if(event.key==='Enter') setVaultPassphrase()">
+            <input type="password" id="vault-new-pass" class="vault-input" autocomplete="new-password" aria-label="${aeonCoreText('Новый мастер-пароль','New master password','Новий майстер-пароль')}" placeholder="${aeonCoreText('Новый мастер-пароль (минимум 12 символов)...','New master password (at least 12 characters)...','Новий майстер-пароль (щонайменше 12 символів)...')}" onkeydown="if(event.key==='Enter') setVaultPassphrase()">
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <button class="btn btn-primary" style="flex:1;" onclick="setVaultPassphrase()">${vaultPassphrase?aeonCoreText('Обновить пароль AES-256','Update AES-256 password','Оновити пароль AES-256'):aeonCoreText('Установить пароль AES-256','Set AES-256 password','Установити пароль AES-256')}</button>
                 ${vaultPassphrase?`<button class="btn" onclick="lockVault()">${aeonCoreText('Заблокировать сейф','Lock vault','Заблокувати сейф')}</button><button class="btn btn-danger" onclick="clearVaultPassphrase()">${aeonCoreText('Снять пароль','Remove password','Зняти пароль')}</button>`:''}
