@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aeon-core-shell-v55';
+const CACHE_NAME = 'aeon-core-shell-v56';
 const BASE_PATH = new URL('./', self.location.href).pathname;
 const APP_FILES = [
     BASE_PATH,
@@ -30,8 +30,8 @@ const APP_FILES = [
     BASE_PATH + 'assets/css/11-ambient-engine.css',
     BASE_PATH + 'assets/css/12-research-storyboard.css',
     BASE_PATH + 'assets/css/13-knowledge-graph.css',
-    BASE_PATH + 'assets/css/14-aeon-axis.css?v=20270102-axis-v1',
-    BASE_PATH + 'assets/fonts/AEON-Axis-Regular.woff2?v=20270102-axis-v1',
+    BASE_PATH + 'assets/css/14-aeon-axis.css?v=20270102-axis-v2',
+    BASE_PATH + 'assets/fonts/AEON-Axis-Regular.woff2?v=20270102-axis-v2',
     BASE_PATH + 'assets/js/01-core-engine.js?v=20270102-semantic-core-v1',
     BASE_PATH + 'assets/js/02-studio-engine.js',
     BASE_PATH + 'assets/js/03-copyright-data.js',
