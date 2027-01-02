@@ -2,6 +2,8 @@
 
 [Українська](../../uk/community/CODE_OF_CONDUCT.md) | [English](../../en/community/CODE_OF_CONDUCT.md) | **Русский**
 
+> Это основная версия Кодекса поведения AEON CORE. Переводы: [English](../../en/community/CODE_OF_CONDUCT.md) · [Українська](../../uk/community/CODE_OF_CONDUCT.md).
+
 Цель проекта AEON CORE — поддерживать уважительную, безопасную и конструктивную среду для пользователей и участников разработки.
 
 ## Ожидаемое поведение

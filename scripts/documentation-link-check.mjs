@@ -66,5 +66,11 @@ for(const locale of ['en','ru','uk']){
     const expected=locale==='en'?['[Українська](../uk/README.md)','[Русский](../ru/README.md)']:locale==='ru'?['[Українська](../uk/README.md)','[English](../en/README.md)']:['[Русский](../ru/README.md)','[English](../en/README.md)'];
     for(const marker of expected)if(!content.split(/\r?\n/).slice(0,8).some(line=>line.includes(marker)))errors.push(file+': missing cross-language index link '+marker+'.');
 }
+for(const file of ['CODE_OF_CONDUCT.md','CODE_OF_CONDUCT.ru.md','CODE_OF_CONDUCT.uk.md']){
+    const content=fs.readFileSync(path.join(root,file),'utf8');
+    for(const target of ['docs/ru/community/CODE_OF_CONDUCT.md','docs/en/community/CODE_OF_CONDUCT.md','docs/uk/community/CODE_OF_CONDUCT.md']){
+        if(!content.includes(target))errors.push(file+': missing Code of Conduct destination '+target+'.');
+    }
+}
 if(errors.length){for(const error of errors)console.error('ERROR: '+error);process.exitCode=1;}
 else console.log('Documentation link check passed: '+markdownFiles.length+' Markdown files and '+checkedLinks+' local links checked; all three language switchers point to canonical documents.');

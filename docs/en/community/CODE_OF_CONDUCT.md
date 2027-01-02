@@ -2,6 +2,8 @@
 
 [Українська](../../uk/community/CODE_OF_CONDUCT.md) | [Русский](../../ru/community/CODE_OF_CONDUCT.md) | **English**
 
+> This is an English translation. The authoritative text is maintained in the [Russian Code of Conduct](../../ru/community/CODE_OF_CONDUCT.md).
+
 The AEON CORE project aims to maintain a respectful, safe, and constructive space for users and contributors.
 
 ## Expected behavior

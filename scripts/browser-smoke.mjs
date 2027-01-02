@@ -191,6 +191,9 @@ try{
     await assertStylesheets(page);
     await launch(page);
     await runAccessibilityAudit(page,'Russian route');
+    assert.equal(await page.evaluate(()=>window.AEON_CLASSIFY_STUDIO_TOPIC('Почему корреляция не доказывает причинность?')),'science');
+    assert.equal(await page.evaluate(()=>window.AEON_CLASSIFY_STUDIO_TOPIC('Как программное обеспечение защищает персональные данные?')),'technology');
+    assert.equal(await page.evaluate(()=>window.AEON_CLASSIFY_STUDIO_TOPIC('ordinary topic','law')),'law');
     assert.deepEqual(await untranslatedRussian(page),[],'Russian route contains untranslated Ukrainian text: '+JSON.stringify(await untranslatedRussian(page)));
     await page.locator('#zen-toggle').click();
     await page.waitForFunction(()=>document.body.classList.contains('zen-mode'));
@@ -400,6 +403,9 @@ try{
     assert.equal(new URL(await englishManifest.evaluate(node=>node.href)).pathname,'/manifest.en.webmanifest');
     await launch(englishPage);
     await runAccessibilityAudit(englishPage,'English route');
+    assert.equal(await englishPage.evaluate(()=>window.AEON_CLASSIFY_STUDIO_TOPIC('How do researchers test a scientific hypothesis?')),'science');
+    assert.equal(await englishPage.evaluate(()=>window.AEON_CLASSIFY_STUDIO_TOPIC('How can software protect personal data?')),'technology');
+    assert.equal(await englishPage.evaluate(()=>window.AEON_CLASSIFY_STUDIO_TOPIC('How does climate change affect biodiversity?')),'ecology');
     assert.equal(await englishPage.locator('#aeon-motion-title').textContent(),'VISUAL MOTION ENGINE');
     assert.equal(await englishPage.locator('#aeon-motion-scene-label').textContent(),'SCENE');
     const untranslatedOnLoad=await untranslatedEnglish(englishPage);
@@ -671,6 +677,9 @@ try{
     await ukrainianPage.waitForFunction(()=>Boolean(document.querySelector('#core-render .text-box'))&&!document.documentElement.classList.contains('aeon-language-pending'),null,{timeout:15000});
     await launch(ukrainianPage);
     await runAccessibilityAudit(ukrainianPage,'Ukrainian route');
+    assert.equal(await ukrainianPage.evaluate(()=>window.AEON_CLASSIFY_STUDIO_TOPIC('Як дослідники перевіряють наукову гіпотезу?')),'science');
+    assert.equal(await ukrainianPage.evaluate(()=>window.AEON_CLASSIFY_STUDIO_TOPIC('Як програмне забезпечення захищає персональні дані?')),'technology');
+    assert.equal(await ukrainianPage.evaluate(()=>window.AEON_CLASSIFY_STUDIO_TOPIC('Як клімат впливає на біорізноманіття?')),'ecology');
     assert.equal(await ukrainianPage.evaluate(()=>window.AEON_LANG),'uk');
     assert.deepEqual(await ukrainianPage.locator('#aeon-language-switcher option').allTextContents(),['УКРАЇНСЬКА','РОСІЙСЬКА','АНГЛІЙСЬКА']);
     assert.equal(await ukrainianPage.locator('#aeon-language-switcher').getAttribute('aria-label'),'Мова сайту');

@@ -35,4 +35,4 @@ docs/
     marketing/
 ```
 
-The root-level English files required by GitHub (README, LICENSE, SECURITY, CONTRIBUTING, and Code of Conduct) remain in their standard locations. Translated files will be grouped in their language folders. Old localized file paths will remain as compatibility links where necessary.
+The complete Code of Conduct is maintained in `docs/ru/community/CODE_OF_CONDUCT.md`, which is the canonical source. The root-level `CODE_OF_CONDUCT.md`, `CODE_OF_CONDUCT.ru.md`, and `CODE_OF_CONDUCT.uk.md` remain as compatibility entry points to that source and to the English and Ukrainian translations in their language folders. The full localized documents are maintained in `docs/en/community/`, `docs/ru/community/`, and `docs/uk/community/`.

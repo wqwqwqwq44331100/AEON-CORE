@@ -215,6 +215,12 @@ if (required.every(file => fs.existsSync(root + '/' + file))) {
         if (!ukrainianReadme.includes(marker)) errors.push('README.uk.md does not link to ' + marker + '.');
     }
     if (!read('docs/uk/legal/README.md').includes('UA_COMPLIANCE_CHECKLIST.md')) errors.push('Ukrainian legal index is missing the Ukraine compliance checklist.');
+    for (const file of ['CODE_OF_CONDUCT.md', 'CODE_OF_CONDUCT.ru.md', 'CODE_OF_CONDUCT.uk.md']) {
+        const content = read(file);
+        for (const target of ['docs/ru/community/CODE_OF_CONDUCT.md', 'docs/en/community/CODE_OF_CONDUCT.md', 'docs/uk/community/CODE_OF_CONDUCT.md']) {
+            if (!content.includes(target)) errors.push(file + ' is missing the canonical Code of Conduct destination ' + target + '.');
+        }
+    }
     const notFound = read('404.html');
     if (!notFound.includes('<html lang="uk">') || !notFound.includes('name="robots" content="noindex,follow"')) errors.push('404.html must be a Ukrainian, non-indexed recovery page.');
     if (!notFound.includes('href="./uk/"') || !notFound.includes('href="./ru/"') || !notFound.includes('href="./en/"')) errors.push('404.html must expose all supported language routes.');

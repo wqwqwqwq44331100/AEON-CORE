@@ -23,7 +23,7 @@ The application is a static client-side project. Its generators use templates, s
 - [Documentation index](docs/README.md)
 - [Accessibility statement](docs/en/quality/ACCESSIBILITY.md)
 - [Contributing](CONTRIBUTING.md)
-- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Code of Conduct — English translation](docs/en/community/CODE_OF_CONDUCT.md) · [Каноническая русская версия](docs/ru/community/CODE_OF_CONDUCT.md) · [Український переклад](docs/uk/community/CODE_OF_CONDUCT.md)
 - [Privacy and data handling](PRIVACY.md)
 - [Support](SUPPORT.md)
 - [Promotion kit](docs/marketing/PROMOTION_KIT.md)
@@ -243,7 +243,7 @@ A secure context such as HTTPS or localhost is required for browser features inc
 | `.github/copilot-instructions.md` | Instructions for GitHub Copilot |
 | `docs/` | Product, hosting, release, quality, and promotion handbook |
 | `CONTRIBUTING.md` / `CONTRIBUTING.ru.md` / `CONTRIBUTING.uk.md` | Trilingual contribution guidelines |
-| `CODE_OF_CONDUCT.md` / `.ru.md` | Community behavior policy |
+| `CODE_OF_CONDUCT.md` / `.ru.md` / `.uk.md` | Compatibility entry points to the canonical Russian policy and its English and Ukrainian translations |
 | `PRIVACY.md` / `PRIVACY.ru.md` | Browser data handling notice |
 | `SUPPORT.md` / `SUPPORT.ru.md` | Support and issue reporting guidance |
 | `CITATION.cff` | Software citation metadata |

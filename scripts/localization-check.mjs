@@ -62,6 +62,7 @@ for(const locale of ['ru','en','uk'])if(!read('docs/'+locale+'/legal/ASSET-RIGHT
 const browserSmoke=read('scripts/browser-smoke.mjs');
 if(!browserSmoke.includes('const untranslatedEnglish=')||!browserSmoke.includes('const untranslatedRussian=')||!browserSmoke.includes('const untranslatedUkrainian='))errors.push('Chromium smoke tests must audit visible text and accessible attributes in all three languages.');
 const renderer=read('assets/js/05-core-renderer.js');
+if(!renderer.includes('window.AEON_CLASSIFY_STUDIO_TOPIC=categoryFor')||!renderer.includes('source.?code')||!renderer.includes('біорізноманіт'))errors.push('Studio topic classification must support native English, Russian, and Ukrainian subject terms.');
 if(!renderer.includes('const updateStudioWordCount =')||!renderer.includes('window.AEON_UPDATE_STUDIO_WORD_COUNT=updateStudioWordCount;'))errors.push('Studio word counter is not exposed to every generation path.');
 if(!renderer.includes("if (window.AEON_LANG === 'uk') {")||!renderer.includes('const fields={')||!renderer.includes('УНІВЕРСАЛЬНА ТВОРЧА СТУДІЯ')||!renderer.includes('const styleOpenings={')||!renderer.includes('ЗІТКНЕННЯ ПОЗИЦІЙ ТА УМОВИ СИНТЕЗУ'))errors.push('The Ukrainian Studio lacks its native category-aware material and style builders.');
 for(const marker of [
@@ -91,6 +92,16 @@ const promptEntries=promptLibrary.match(/^\s*\['[^']+','[^']+','[^']+','[^']+','
 const ukrainianPromptBlock=promptLibrary.match(/const ukrainianPrompts\s*=\s*\[([\s\S]*?)\];/);
 const ukrainianPromptEntries=ukrainianPromptBlock?.[1].match(/"(?:\\.|[^"\\])*"/g)||[];
 if(promptEntries.length!==40||ukrainianPromptEntries.length!==40)errors.push('The idea library must contain exactly 40 complete Ukrainian, Russian, and English prompts.');
+const conductMaster=read('docs/ru/community/CODE_OF_CONDUCT.md');
+if(!conductMaster.includes('основная версия Кодекса поведения'))errors.push('The Russian Code of Conduct must be identified as the canonical source.');
+for(const locale of ['en','uk']){
+    const translation=read('docs/'+locale+'/community/CODE_OF_CONDUCT.md');
+    if(!translation.includes('../../ru/community/CODE_OF_CONDUCT.md'))errors.push('The '+locale+' Code of Conduct translation must link to the canonical Russian source.');
+}
+for(const file of ['CODE_OF_CONDUCT.md','CODE_OF_CONDUCT.ru.md','CODE_OF_CONDUCT.uk.md']){
+    const entry=read(file);
+    if(!entry.includes('docs/ru/community/CODE_OF_CONDUCT.md')||!entry.includes('docs/en/community/CODE_OF_CONDUCT.md')||!entry.includes('docs/uk/community/CODE_OF_CONDUCT.md'))errors.push(file+' must route to the canonical Code of Conduct and both translations.');
+}
 if(errors.length){
     for(const error of errors)console.error('ERROR: '+error);
     process.exitCode=1;
