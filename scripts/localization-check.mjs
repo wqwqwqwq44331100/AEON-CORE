@@ -62,6 +62,10 @@ for(const locale of ['ru','en','uk'])if(!read('docs/'+locale+'/legal/ASSET-RIGHT
 const browserSmoke=read('scripts/browser-smoke.mjs');
 if(!browserSmoke.includes('const untranslatedEnglish=')||!browserSmoke.includes('const untranslatedRussian=')||!browserSmoke.includes('const untranslatedUkrainian='))errors.push('Chromium smoke tests must audit visible text and accessible attributes in all three languages.');
 const renderer=read('assets/js/05-core-renderer.js');
+const coreEngine=read('assets/js/01-core-engine.js');
+const studioEngine=read('assets/js/02-studio-engine.js');
+if(!coreEngine.includes('window.AEON_CORE_TEXT = aeonCoreText;')||!coreEngine.includes("if (aeonCoreLanguage() === 'uk')"))errors.push('Core must provide native English and Ukrainian text helpers and a Ukrainian context builder.');
+if(!studioEngine.includes('const applyLegalLocalization=')||!studioEngine.includes('window.addEventListener(\'aeon:languagechange\',applyLegalLocalization)')||!studioEngine.includes('Privacy notice')||!studioEngine.includes('Повідомлення про конфіденційність'))errors.push('Legal and security panels must have native English and Ukrainian text and refresh when the language changes.');
 if(!renderer.includes('window.AEON_CLASSIFY_STUDIO_TOPIC=categoryFor')||!renderer.includes('source.?code')||!renderer.includes('біорізноманіт'))errors.push('Studio topic classification must support native English, Russian, and Ukrainian subject terms.');
 if(!renderer.includes('const updateStudioWordCount =')||!renderer.includes('window.AEON_UPDATE_STUDIO_WORD_COUNT=updateStudioWordCount;'))errors.push('Studio word counter is not exposed to every generation path.');
 if(!renderer.includes("if (window.AEON_LANG === 'uk') {")||!renderer.includes('const fields={')||!renderer.includes('УНІВЕРСАЛЬНА ТВОРЧА СТУДІЯ')||!renderer.includes('const styleOpenings={')||!renderer.includes('ЗІТКНЕННЯ ПОЗИЦІЙ ТА УМОВИ СИНТЕЗУ'))errors.push('The Ukrainian Studio lacks its native category-aware material and style builders.');
