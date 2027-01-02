@@ -4,7 +4,7 @@
     const panels=dialog?.querySelector('.aeon-toolbox-content');
     if(!dialog||!tabs||!panels||dialog.querySelector('[data-tool-tab="storyboard"]'))return;
     const storageKey='aeon_core_storyboard_studio_v1';
-    const language=()=>window.AEON_LANG==='en'?'en':window.AEON_LANG==='uk'?'uk':'ru';
+    const language=()=>['en','uk'].includes(window.AEON_LANG)?window.AEON_LANG:['en','uk'].includes(document.documentElement.lang)?document.documentElement.lang:'ru';
     const copy={
         ru:{
             tab:'РАСКАДРОВКА',
@@ -161,6 +161,8 @@
     const get=id=>document.getElementById(id);
     const topic=get('aeon-storyboard-topic'),format=get('aeon-storyboard-format'),tone=get('aeon-storyboard-tone'),count=get('aeon-storyboard-count'),output=get('aeon-storyboard-output'),status=get('aeon-storyboard-status');
     let variation=0;
+    let generatedOutput='';
+    let generatedVariation=0;
     const current=()=>copy[language()];
     const setOptions=(select,items,selected)=>{
         const previous=selected||select.value;
@@ -169,7 +171,7 @@
         select.value=items.some(item=>item[0]===previous)?previous:items[0][0];
     };
     const save=()=>{
-        try{localStorage.setItem(storageKey,JSON.stringify({topic:topic.value.slice(0,240),format:format.value,tone:tone.value,count:count.value,output:output.value.slice(0,180000),variation}));}
+        try{localStorage.setItem(storageKey,JSON.stringify({topic:topic.value.slice(0,240),format:format.value,tone:tone.value,count:count.value,output:output.value.slice(0,180000),variation,generated:Boolean(generatedOutput&&output.value===generatedOutput),generatedVariation}));}
         catch(error){status.textContent=language()==='en'?'Could not save this draft in the browser.':language()==='uk'?'Не вдалося зберегти чернетку в браузері.':'Не удалось сохранить черновик в браузере.';}
     };
     const render=()=>{
@@ -196,7 +198,7 @@
         if(!status.textContent)status.textContent=l.ready;
     };
     const clean=value=>value.trim().replace(/\s+/g,' ').slice(0,1000);
-    const create=()=>{
+    const create=(preserveVariation=false)=>{
         const lang=language(),l=current(),subject=clean(topic.value)||(lang==='en'?'A new idea':lang==='uk'?'Нова ідея':'Новая идея');
         const sceneCount=Number(count.value)||6;
         const sequence=beats[lang];
@@ -255,8 +257,10 @@
             l.note
         );
         output.value=sections.join('\n');
+        generatedOutput=output.value;
+        generatedVariation=variation;
         status.textContent=l.generated;
-        variation++;
+        if(!preserveVariation)variation++;
         save();
     };
     const copyText=async()=>{
@@ -283,6 +287,7 @@
                 if(typeof saved.count==='string')count.value=saved.count;
                 if(typeof saved.output==='string')output.value=saved.output.slice(0,180000);
                 if(Number.isFinite(saved.variation))variation=Math.max(0,Math.min(10000,saved.variation));
+                if(saved.generated===true&&typeof saved.output==='string'){generatedOutput=output.value;generatedVariation=Number.isFinite(saved.generatedVariation)?Math.max(0,Math.min(10000,saved.generatedVariation)):Math.max(0,variation-1);}
             }
         }catch(error){}
     };
@@ -290,7 +295,7 @@
     format.addEventListener('change',save);
     tone.addEventListener('change',save);
     count.addEventListener('change',save);
-    output.addEventListener('input',save);
+    output.addEventListener('input',()=>{if(output.value!==generatedOutput)generatedOutput='';save();});
     get('aeon-storyboard-generate').addEventListener('click',create);
     get('aeon-storyboard-variation').addEventListener('click',create);
     get('aeon-storyboard-copy').addEventListener('click',copyText);
@@ -300,5 +305,10 @@
     });
     render();
     restore();
-    window.addEventListener('aeon:languagechange',render);
+    window.addEventListener('aeon:languagechange',()=>{
+        const regenerate=Boolean(generatedOutput&&output.value===generatedOutput);
+        render();
+        if(regenerate){variation=generatedVariation;create(true);}
+        else status.textContent=current().ready;
+    });
 })();
