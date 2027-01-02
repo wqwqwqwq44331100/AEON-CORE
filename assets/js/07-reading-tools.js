@@ -78,6 +78,17 @@
         if(kicker)kicker.textContent='AEON CORE • '+t('ПРОСТРАНСТВО ЧТЕНИЯ','READING SPACE','ПРОСТІР ЧИТАННЯ');
         if(!readerTitle.dataset.customTitle)readerTitle.textContent=t('Чтение материала','Reading view','Читання матеріалу');
         closeButton.setAttribute('aria-label',t('Закрыть режим чтения','Close reading view','Закрити режим читання'));
+        if(openButton){
+            openButton.textContent=t('РЕЖИМ ЧТЕНИЯ','READING MODE','РЕЖИМ ЧИТАННЯ');
+            openButton.title=t('Открыть текст в удобном режиме чтения','Open the text in a comfortable reading view','Відкрити текст у зручному режимі читання');
+            openButton.setAttribute('aria-label',openButton.title);
+        }
+        const downloadButton=$('#aeon-text-download');
+        if(downloadButton){
+            downloadButton.textContent=t('СКАЧАТЬ TXT','DOWNLOAD TXT','ЗАВАНТАЖИТИ TXT');
+            downloadButton.title=t('Сохранить сгенерированный текст в TXT','Save generated text as a TXT file','Зберегти згенерований текст у TXT-файл');
+            downloadButton.setAttribute('aria-label',downloadButton.title);
+        }
         $('#aeon-reader-smaller').textContent='A− '+t('МЕНЬШЕ','SMALLER','МЕНШЕ');
         $('#aeon-reader-larger').textContent='A+ '+t('БОЛЬШЕ','LARGER','БІЛЬШЕ');
         $('#aeon-reader-leading').textContent=t('ИНТЕРВАЛ','LINE SPACING','ІНТЕРВАЛ');

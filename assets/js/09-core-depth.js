@@ -27,6 +27,7 @@
         const desktop = window.matchMedia('(min-width: 1121px) and (min-height: 560px)').matches;
         const pinned = desktop && !box.classList.contains('aeon-text-freeflow');
         button.setAttribute('aria-pressed', String(pinned));
+        button.setAttribute('aria-label',t('Закрепить или открепить текстовую панель','Pin or unpin the text panel','Закріпити або відкріпити текстову панель'));
         button.textContent = pinned ? t('⌖ ТЕКСТ ЗАКРЕПЛЁН','⌖ TEXT PINNED','⌖ ТЕКСТ ЗАКРІПЛЕНО') : t('⌖ ЗАКРЕПИТЬ ТЕКСТ','⌖ PIN TEXT','⌖ ЗАКРІПИТИ ТЕКСТ');
         button.title = pinned ? t('Открепить текстовую панель','Unpin the text panel','Відкріпити текстову панель') : t('Закрепить текстовую панель при прокрутке','Pin the text panel while scrolling','Закріпити текстову панель під час прокручування');
     };

@@ -685,9 +685,16 @@ try{
     await englishPage.evaluate(()=>{window.AEON_LANG='uk';document.documentElement.lang='uk';window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language:'uk'}}));});
     assert.ok((await englishPage.locator('.aeon-reader-kicker').textContent()).includes('ПРОСТІР ЧИТАННЯ'));
     assert.equal(await englishPage.locator('#aeon-reader-copy').textContent(),'КОПІЮВАТИ');
+    assert.equal(await englishPage.locator('#aeon-reader-open').textContent(),'РЕЖИМ ЧИТАННЯ');
+    assert.equal(await englishPage.locator('#aeon-reader-open').getAttribute('aria-label'),'Відкрити текст у зручному режимі читання');
+    assert.equal(await englishPage.locator('#aeon-text-download').textContent(),'ЗАВАНТАЖИТИ TXT');
+    assert.equal(await englishPage.locator('#aeon-text-download').getAttribute('aria-label'),'Зберегти згенерований текст у TXT-файл');
     assert.equal(await englishPage.locator('#aeon-reader-content').textContent(),readerOriginal);
     await englishPage.evaluate(()=>{window.AEON_LANG='en';document.documentElement.lang='en';window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language:'en'}}));});
     assert.equal(await englishPage.locator('#aeon-reader-copy').textContent(),'COPY');
+    assert.equal(await englishPage.locator('#aeon-reader-open').textContent(),'READING MODE');
+    assert.equal(await englishPage.locator('#aeon-reader-open').getAttribute('aria-label'),'Open the text in a comfortable reading view');
+    assert.equal(await englishPage.locator('#aeon-text-download').textContent(),'DOWNLOAD TXT');
     await englishPage.locator('#aeon-reader-close').click();
     await englishPage.locator('#music-volume').evaluate(element=>{
         element.value='37';
