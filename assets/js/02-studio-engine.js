@@ -1026,7 +1026,7 @@
         studio.current = null;
         studio.variation = 0;
         document.getElementById('studio-output').value = '';
-        document.getElementById('studio-output-status').textContent = window.AEON_LANG === 'en' ? 'DEFAULT MODE' : 'БАЗОВЫЙ РЕЖИМ';
+        document.getElementById('studio-output-status').textContent = studioText('БАЗОВЫЙ РЕЖИМ','DEFAULT MODE','БАЗОВИЙ РЕЖИМ');
         window.generateNew();
         setTimeout(() => {
             if (currentBlock) {
@@ -1123,7 +1123,16 @@
             }
         }, 120);
     });
-    window.addEventListener('aeon:languagechange', updateSecurityDashboard);
+    window.addEventListener('aeon:languagechange', () => {
+        updateSecurityDashboard();
+        if (studio.active && studio.current) applyCurrentStudio();
+        const securityButton=document.getElementById('security-nav-btn');
+        const studioButton=document.querySelector('.header-actions button:not(#security-nav-btn)');
+        if (securityButton) securityButton.textContent=studioText('Безопасность','Security','Безпека');
+        if (studioButton && studioButton.textContent.trim() !== '') studioButton.textContent=studioText('Студия','Studio','Студія');
+        const securityLink=document.querySelector('[data-security-link]');
+        if (securityLink) securityLink.textContent=studioText('Центр безопасности','Security center','Центр безпеки');
+    });
     window.addEventListener('pageshow', updateSecurityDashboard);
     window.addEventListener('storage', updateSecurityDashboard);
 })();
