@@ -878,10 +878,10 @@
         const ukrainian = studioLanguage() === 'uk';
         const localized=(ru,en,uk)=>english?en:ukrainian?uk:ru;
         const rows = [
-            ['WEB CRYPTO',subtle?localized('ДОСТУПЕН','AVAILABLE','ДОСТУПНА'):localized('НЕДОСТУПЕН','UNAVAILABLE','НЕДОСТУПНА'),subtle],
-            ['SECURE CONTEXT',secure?'HTTPS / SECURE':localized('НЕ ПОДТВЕРЖДЁН','NOT CONFIRMED','НЕ ПІДТВЕРДЖЕНО'),secure],
-            ['LOCAL STORAGE',storage?localized('ДОСТУПЕН','AVAILABLE','ДОСТУПНЕ'):localized('ОГРАНИЧЕН','RESTRICTED','ОБМЕЖЕНЕ'),storage],
-            ['VAULT',isVaultLocked?localized('ЗАБЛОКИРОВАН','LOCKED','ЗАБЛОКОВАНО'):vaultPassphrase?localized('МАСТЕР-ПАРОЛЬ АКТИВЕН','MASTER PASSWORD ACTIVE','МАЙСТЕР-ПАРОЛЬ АКТИВНИЙ'):localized('БЕЗ МАСТЕР-ПАРОЛЯ','NO MASTER PASSWORD','БЕЗ МАЙСТЕР-ПАРОЛЯ'),Boolean(vaultPassphrase)||isVaultLocked]
+            [localized('WEB CRYPTO','WEB CRYPTO','WEB CRYPTO'),subtle?localized('ДОСТУПЕН','AVAILABLE','ДОСТУПНА'):localized('НЕДОСТУПЕН','UNAVAILABLE','НЕДОСТУПНА'),subtle],
+            [localized('ЗАЩИЩЁННЫЙ КОНТЕКСТ','SECURE CONTEXT','ЗАХИЩЕНИЙ КОНТЕКСТ'),secure?'HTTPS / SECURE':localized('НЕ ПОДТВЕРЖДЁН','NOT CONFIRMED','НЕ ПІДТВЕРДЖЕНО'),secure],
+            [localized('ЛОКАЛЬНОЕ ХРАНИЛИЩЕ','LOCAL STORAGE','ЛОКАЛЬНЕ СХОВИЩЕ'),storage?localized('ДОСТУПЕН','AVAILABLE','ДОСТУПНЕ'):localized('ОГРАНИЧЕН','RESTRICTED','ОБМЕЖЕНЕ'),storage],
+            [localized('СЕЙФ','VAULT','СЕЙФ'),isVaultLocked?localized('ЗАБЛОКИРОВАН','LOCKED','ЗАБЛОКОВАНО'):vaultPassphrase?localized('МАСТЕР-ПАРОЛЬ АКТИВЕН','MASTER PASSWORD ACTIVE','МАЙСТЕР-ПАРОЛЬ АКТИВНИЙ'):localized('БЕЗ МАСТЕР-ПАРОЛЯ','NO MASTER PASSWORD','БЕЗ МАЙСТЕР-ПАРОЛЯ'),Boolean(vaultPassphrase)||isVaultLocked]
         ];
         grid.innerHTML = rows.map(([label, value, ok]) => `<div class="security-status-item"><span>${label}</span><strong class="${ok ? 'ok' : 'warn'}">${value}</strong></div>`).join('');
     };
