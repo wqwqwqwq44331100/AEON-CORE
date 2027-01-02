@@ -370,6 +370,12 @@ try{
     await page.locator('#aeon-research-matrix').click();
     const englishResearch=await page.locator('#aeon-research-output').inputValue();
     assert.ok(englishResearch.includes('METHOD AND MEASUREMENT MATRIX')&&!/[А-Яа-яЁёІіЇєҐґ]/.test(englishResearch));
+    await page.evaluate(()=>{window.AEON_LANG='uk';document.documentElement.lang='uk';window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language:'uk'}}));});
+    const switchedResearch=await page.locator('#aeon-research-output').inputValue();
+    assert.ok(switchedResearch.includes('МАТРИЦЯ МЕТОДІВ І ВИМІРЮВАНЬ')&&switchedResearch.includes('Збирання даних'));
+    assert.ok(!switchedResearch.includes('Выбранный метод')&&!/[ыэъёЫЭЪЁ]/.test(switchedResearch));
+    await page.evaluate(()=>{window.AEON_LANG='en';document.documentElement.lang='en';window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language:'en'}}));});
+    assert.ok((await page.locator('#aeon-research-output').inputValue()).includes('METHOD AND MEASUREMENT MATRIX'));
     await clickTab(page,'storyboard');
     assert.equal(await page.locator('#aeon-storyboard-title').textContent(),'STORYBOARD STUDIO');
     await page.locator('#aeon-storyboard-topic').fill('A city adapting to extreme weather');
@@ -377,6 +383,15 @@ try{
     await page.locator('#aeon-storyboard-generate').click();
     const englishStoryboard=await page.locator('#aeon-storyboard-output').inputValue();
     assert.ok(englishStoryboard.includes('AEON CORE STORYBOARD')&&englishStoryboard.includes('SCENE 06')&&!/[А-Яа-яЁёІіЇєҐґ]/.test(englishStoryboard));
+    await page.evaluate(()=>{window.AEON_LANG='uk';document.documentElement.lang='uk';window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language:'uk'}}));});
+    const switchedStoryboard=await page.locator('#aeon-storyboard-output').inputValue();
+    assert.ok(switchedStoryboard.includes('РОЗКАДРУВАННЯ AEON CORE')&&switchedStoryboard.includes('СЦЕНА 06'));
+    await page.evaluate(()=>{window.AEON_LANG='en';document.documentElement.lang='en';window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language:'en'}}));});
+    assert.ok((await page.locator('#aeon-storyboard-output').inputValue()).includes('AEON CORE STORYBOARD'));
+    await page.locator('#aeon-storyboard-output').fill('A manually edited storyboard draft.');
+    await page.evaluate(()=>{window.AEON_LANG='uk';document.documentElement.lang='uk';window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language:'uk'}}));});
+    assert.equal(await page.locator('#aeon-storyboard-output').inputValue(),'A manually edited storyboard draft.');
+    await page.evaluate(()=>{window.AEON_LANG='en';document.documentElement.lang='en';window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language:'en'}}));});
     await clickTab(page,'local-backup');
     assert.equal((await page.locator('#aeon-backup-title').textContent()).trim(),'Backup and recovery');
     assert.equal((await page.locator('#aeon-backup-local-only').textContent()).trim(),'LOCAL ONLY');
@@ -660,6 +675,20 @@ try{
 
     assert.ok(await englishPage.locator('#music-next-track').count());
     assert.equal(await englishPage.locator('#music-next-track').getAttribute('title'),'Create the next composition');
+    await englishPage.evaluate(()=>{window.AEON_LANG='uk';document.documentElement.lang='uk';window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language:'uk'}}));});
+    assert.equal(await englishPage.locator('#music-next-track').getAttribute('title'),'Створити наступну композицію');
+    await englishPage.evaluate(()=>{window.AEON_LANG='en';document.documentElement.lang='en';window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language:'en'}}));});
+    await englishPage.locator('#studio-output').fill('A reader test document with preserved user content.');
+    await englishPage.locator('#aeon-reader-open').click();
+    assert.ok((await englishPage.locator('.aeon-reader-kicker').textContent()).includes('READING SPACE'));
+    const readerOriginal=await englishPage.locator('#aeon-reader-content').textContent();
+    await englishPage.evaluate(()=>{window.AEON_LANG='uk';document.documentElement.lang='uk';window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language:'uk'}}));});
+    assert.ok((await englishPage.locator('.aeon-reader-kicker').textContent()).includes('ПРОСТІР ЧИТАННЯ'));
+    assert.equal(await englishPage.locator('#aeon-reader-copy').textContent(),'КОПІЮВАТИ');
+    assert.equal(await englishPage.locator('#aeon-reader-content').textContent(),readerOriginal);
+    await englishPage.evaluate(()=>{window.AEON_LANG='en';document.documentElement.lang='en';window.dispatchEvent(new CustomEvent('aeon:languagechange',{detail:{language:'en'}}));});
+    assert.equal(await englishPage.locator('#aeon-reader-copy').textContent(),'COPY');
+    await englishPage.locator('#aeon-reader-close').click();
     await englishPage.locator('#music-volume').evaluate(element=>{
         element.value='37';
         element.dispatchEvent(new Event('input',{bubbles:true}));
@@ -771,7 +800,18 @@ try{
     await ukrainianPage.locator('#aeon-research-generate').click();
     const ukrainianResearch=await ukrainianPage.locator('#aeon-research-output').inputValue();
     assert.ok(ukrainianResearch.includes('ПАСПОРТ ДОСЛІДЖЕННЯ'));
+    assert.ok(ukrainianResearch.includes('Дослідницьке запитання')&&ukrainianResearch.includes('Мета та межі'));
     assert.ok(/[іїєґІЇЄҐ]/.test(ukrainianResearch));
+    assert.ok(!ukrainianResearch.includes('Исследовательский вопрос')&&!/[ыэъёЫЭЪЁ]/.test(ukrainianResearch));
+    await ukrainianPage.locator('#aeon-research-matrix').click();
+    const ukrainianMatrix=await ukrainianPage.locator('#aeon-research-output').inputValue();
+    assert.ok(ukrainianMatrix.includes('МАТРИЦЯ МЕТОДІВ І ВИМІРЮВАНЬ')&&ukrainianMatrix.includes('Збирання даних'));
+    assert.ok(!ukrainianMatrix.includes('Выбранный метод')&&!/[ыэъёЫЭЪЁ]/.test(ukrainianMatrix));
+    await ukrainianPage.locator('#aeon-research-review').click();
+    const ukrainianReview=await ukrainianPage.locator('#aeon-research-output').inputValue();
+    assert.ok(ukrainianReview.includes('МАПА ОГЛЯДУ ЛІТЕРАТУРИ')&&ukrainianReview.includes('Центральне запитання огляду'));
+    assert.ok(!ukrainianReview.includes('Центральный вопрос обзора')&&!/[ыэъёЫЭЪЁ]/.test(ukrainianReview));
+    await ukrainianPage.locator('#aeon-research-generate').click();
     await clickTab(ukrainianPage,'storyboard');
     assert.equal(await ukrainianPage.locator('#aeon-storyboard-tab').textContent(),'РОЗКАДРУВАННЯ');
     assert.equal(await ukrainianPage.locator('#aeon-storyboard-title').textContent(),'СТУДІЯ РОЗКАДРУВАННЯ');

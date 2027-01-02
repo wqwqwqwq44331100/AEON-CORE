@@ -79,12 +79,16 @@ for(const marker of [
 ])if(!renderer.includes(marker))errors.push('Active Studio localization is missing: '+marker+'.');
 const runtime=read('assets/js/21-language.js');
 if(!runtime.includes('window.AEON_TRANSLATE = phrase;')||!runtime.includes('const ukrainianDictionary = new Map(')||!runtime.includes('const ukrainianFragments = [')||!runtime.includes("select.id = 'aeon-language-switcher';")||!runtime.includes('<option value="uk">')||!runtime.includes('<option value="ru">')||!runtime.includes('<option value="en">'))errors.push('Three-language runtime dictionaries or language selector options are incomplete.');
-if(!read('assets/js/29-research-lab.js').includes("window.AEON_TRANSLATE(output.value,'uk')"))errors.push('Research laboratory output must pass through Ukrainian localization.');
-if(!read('assets/js/29-research-lab.js').includes("['focused','Вузька предметна галузь']"))errors.push('Research Lab Ukrainian scope terminology is missing.');
+const researchLab=read('assets/js/29-research-lab.js');
+for(const marker of ['Дослідницьке запитання','МАПА ОГЛЯДУ ЛІТЕРАТУРИ','generatedMode',"window.addEventListener('aeon:languagechange'"])if(!researchLab.includes(marker))errors.push('Research Lab native localization is missing: '+marker+'.');
+if(researchLab.includes('window.AEON_TRANSLATE(output.value'))errors.push('Research Lab must generate Ukrainian text natively instead of post-translating Russian output.');
+if(!researchLab.includes('Збирання даних')||!researchLab.includes('Центральне запитання огляду')||!researchLab.includes('Обмежте роботу одним явищем'))errors.push('Research Lab Ukrainian matrix and literature review content is incomplete.');
 const storyboard=read('assets/js/30-storyboard-studio.js');
-if(!storyboard.includes('const beats={')||!storyboard.includes('uk:[')||!storyboard.includes('const formatIntro={')||!storyboard.includes('Мета: послідовно пояснити складну тему')||!storyboard.includes('Мета: провести глядача')||!storyboard.includes('Мета: створити емоційний ритм')||!storyboard.includes('Мета: поділити матеріал'))errors.push('Storyboard must provide native Ukrainian scene beats and format-specific descriptions.');
+if(!storyboard.includes('const beats={')||!storyboard.includes('uk:[')||!storyboard.includes('const formatIntro={')||!storyboard.includes('Мета: послідовно пояснити складну тему')||!storyboard.includes('Мета: провести глядача')||!storyboard.includes('Мета: створити емоційний ритм')||!storyboard.includes('Мета: поділити матеріал')||!storyboard.includes('generatedVariation')||!storyboard.includes("window.addEventListener('aeon:languagechange',()=>{"))errors.push('Storyboard must provide native trilingual scene beats and safe language-change regeneration.');
 if(!read('assets/js/04-audio-engine.js').includes('Створити наступну музичну композицію'))errors.push('Audio controls are missing their Ukrainian accessible name.');
-if(!read('assets/js/07-reading-tools.js').includes('Відкрити текст у зручному режимі читання'))errors.push('Reading tools are missing their Ukrainian accessible labels.');
+const readingTools=read('assets/js/07-reading-tools.js');
+if(!readingTools.includes('const updateReaderLanguage=')||!readingTools.includes("window.addEventListener('aeon:languagechange',updateReaderLanguage)")||!readingTools.includes('ПРОСТІР ЧИТАННЯ')||!readingTools.includes('КОПІЮВАТИ'))errors.push('Reading tools must refresh native localized controls, statistics, and labels when the language changes.');
+if(!read('assets/js/09-core-depth.js').includes("window.addEventListener('aeon:languagechange',syncPinControl)"))errors.push('Core Depth pin controls must update their labels when the language changes.');
 
 const trilingualDocumentation=['AGENTS.md','docs/ru/README.md','docs/ru/marketing/PROMOTION_KIT.md','docs/en/marketing/PROMOTION_KIT.md','docs/uk/marketing/PROMOTION_KIT.md'];
 for(const file of trilingualDocumentation){
