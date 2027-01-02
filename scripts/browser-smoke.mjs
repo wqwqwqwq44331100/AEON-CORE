@@ -106,6 +106,11 @@ const untranslatedUkrainian=async page=>page.evaluate(()=>{
 const assertStylesheets=async page=>{
     const loaded=await page.evaluate(()=>Array.from(document.styleSheets).map(sheet=>sheet.href).filter(Boolean).map(href=>new URL(href).pathname).filter(path=>path.startsWith('/assets/css/')));
     assert.deepEqual(loaded,stylesheetFiles.map(file=>'/assets/css/'+file));
+    const fontLoaded=await page.evaluate(async()=>{
+        const faces=await document.fonts.load('400 16px "AEON Axis"','AEON CORE');
+        return faces.some(face=>face.status==='loaded');
+    });
+    assert.equal(fontLoaded,true,'AEON Axis must load from its local WOFF2 file.');
 };
 const runAccessibilityAudit=async(page,route,checkLightWorkspace=true)=>{
     await page.addScriptTag({content:axe.source});
