@@ -1,10 +1,10 @@
 @font-face{
     font-family:'AEON Axis';
-    src:url('../fonts/AEON-Axis-Regular.woff2?v=20270102-axis-v1') format('woff2');
+    src:url('../fonts/AEON-Axis-Regular.woff2?v=20270102-axis-v2') format('woff2');
     font-style:normal;
     font-weight:400;
     font-display:swap;
-    unicode-range:U+0000-00FF,U+0400-052F,U+2000-206F,U+20AC,U+2116,U+25A0-25FF,U+27F0-27FF,U+2B00-2BFF;
+    unicode-range:U+0020-007E,U+0400-045F,U+0490-0491,U+2013-2014,U+2022,U+2026,U+20AC,U+2116;
 }
 :root{--aeon-axis-font:'AEON Axis','Lucida Console',monospace}
 h1,h2,h3,.logo,.brand-mark,.brand-name,.workspace-title,.workspace-kicker,.section-title,.section-kicker,.studio-title,.tool-title,.modal-title,.security-title,.eyebrow,.domain-pill,.nav-brand,.nav-label,.command-title,.legal-links a,.legal-links button{
